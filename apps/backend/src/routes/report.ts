@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
 import { nanoid } from 'nanoid';
-import { generateReport } from '../services/LLM/llm';
+import { generateReport, generateSlidePresentation } from '../services/LLM/llm';
 import { parseCSV } from '../utils/csv/csvParser';
 import { parseExcel } from '../utils/excel/excelParser';
 import { optionalAuth, verifyAuth, AuthRequest } from '../middleware/auth';
@@ -140,9 +140,9 @@ router.post('/generate', optionalAuth, upload.single('file'), async (req: AuthRe
       }
     }
 
-    // Generate report template with plan-based LLM selection
-    console.log('🤖 Generating report template...');
-    const template = await generateReport({
+    // Generate slide presentation with plan-based LLM selection
+    console.log('🎨 Generating slide presentation...');
+    const slideResult = await generateSlidePresentation({
       csvData,
       story,
       audience,
@@ -151,42 +151,58 @@ router.post('/generate', optionalAuth, upload.single('file'), async (req: AuthRe
       userPlan: req.user?.plan || null, // null = no auth
     });
 
-    console.log('✅ Template generated:', {
-      id: template.id,
-      name: template.name,
-      hasMarkdown: !!template.markdown
+    console.log('✅ Slides generated:', {
+      id: slideResult.id,
+      name: slideResult.name,
+      slideCount: slideResult.slides.length
     });
 
-    // If user is authenticated, save to database (WITHOUT raw CSV data for security)
+    // If user is authenticated, save to database
+    // Store slides as JSON in markdownContent for now (backwards compatible)
     let savedReport = null;
     if (req.user) {
-      console.log('💾 Saving report to database for user:', req.user.id);
+      console.log('💾 Saving slide presentation to database for user:', req.user.id);
       try {
         savedReport = await saveReport({
           userId: req.user.id,
-          name: template.name,
+          name: slideResult.name,
           fileName: file.originalname,
           story,
           audience,
           reportStyle,
-          markdownContent: template.markdown,
-          // csvData, // ❌ NOT stored for security reasons
+          markdownContent: JSON.stringify({ slides: slideResult.slides, format: 'slides' }),
           metadata: {
             rowCount: csvData.length,
             columns: csvData.length > 0 ? Object.keys(csvData[0]) : []
           }
         });
-        console.log('✅ Report saved with ID:', savedReport.id, '(raw CSV data NOT stored for security)');
+        console.log('✅ Slide presentation saved with ID:', savedReport.id);
       } catch (dbError) {
-        console.error('❌ Failed to save report to database:', dbError);
-        // Continue anyway - return the template even if DB save fails
+        console.error('❌ Failed to save slides to database:', dbError);
       }
     }
 
+    // Return slide format response
     const response = {
       success: true,
-      template,
-      reportId: savedReport?.id, // Include DB ID if saved
+      format: 'slides',
+      presentation: {
+        id: savedReport?.id || slideResult.id,
+        name: slideResult.name,
+        slides: slideResult.slides,
+        metadata: {
+          fileName: file.originalname,
+          rowCount: csvData.length,
+          columns: csvData.length > 0 ? Object.keys(csvData[0]) : []
+        }
+      },
+      reportId: savedReport?.id,
+      // Also include legacy template format for backwards compatibility
+      template: {
+        id: slideResult.id,
+        name: slideResult.name,
+        markdown: JSON.stringify({ slides: slideResult.slides, format: 'slides' })
+      },
       metadata: {
         fileName: file.originalname,
         rowCount: csvData.length,

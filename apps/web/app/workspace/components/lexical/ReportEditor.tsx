@@ -16,7 +16,7 @@ import React, { useEffect, useState, useRef } from "react";
 import Toolbar from "./Toolbar";
 import { CollapsibleNode } from "../editor/nodes/CollapsibleNode";
 import { ChartNode } from "../editor/nodes/ChartNode";
-import { Share4, UserAdd, Sparkles } from "clicons-react";
+import { Share4, UserAdd, Sparkles, Download } from "clicons-react";
 import { parseMarkdown } from "../../../../lib/parseMarkdown";
 import { useSideBarStore } from "../../../state/logo-transition/SideBar.store";
 import sideLogo from "../../../../public/sidelogo.png";
@@ -276,6 +276,10 @@ export default function ReportEditor({ template, reportId, readOnly = false }: R
         }
     };
 
+    const handleExportPDF = () => {
+        window.print();
+    };
+
     const handleContentInsert = (content: string, position: "end" | "cursor") => {
         if (!editorRef.current) return;
 
@@ -303,7 +307,7 @@ export default function ReportEditor({ template, reportId, readOnly = false }: R
     return (
         <div className="h-full w-full overflow-y-auto">
             {!readOnly && (
-                <header className="sticky top-0 z-10 p-3 bg-transparent backdrop-blur-md ">
+                <header className="sticky top-0 z-10 p-3 bg-transparent backdrop-blur-md print:hidden">
                     <div className="flex justify-between">
                         <div className="flex items-center gap-5">
                             {!isOpened && (
@@ -357,6 +361,13 @@ export default function ReportEditor({ template, reportId, readOnly = false }: R
                                 <UserAdd size={17} />
                                 Collaborate
                             </button>
+                            <button
+                                className="px-4 py-2 text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors text-sm font-medium flex items-center gap-2"
+                                onClick={handleExportPDF}
+                            >
+                                <Download size={17} />
+                                Export as PDF
+                            </button>
                             <PrimaryButton
                                 className="px-4 py-2 flex items-center gap-2"
                                 onClick={handleShare}
@@ -370,7 +381,7 @@ export default function ReportEditor({ template, reportId, readOnly = false }: R
             )}
 
             <div
-                className={`mx-auto transition-all duration-300 ${isChatOpen
+                className={`mx-auto transition-all duration-300 print:max-w-full print:w-full print:!mr-0 ${isChatOpen
                     ? "max-w-[70%]"
                     : readOnly
                         ? "max-w-[60%]"
@@ -484,14 +495,16 @@ export default function ReportEditor({ template, reportId, readOnly = false }: R
                 </div>
             )}
 
-            <ChatSidebar
-                isOpen={isChatOpen}
-                onClose={() => setChatOpen(false)}
-                reportContent={template.markdown}
-                reportId={reportId}
-                editor={editorRef.current}
-                onContentInsert={handleContentInsert}
-            />
+            <div className="print:hidden">
+                <ChatSidebar
+                    isOpen={isChatOpen}
+                    onClose={() => setChatOpen(false)}
+                    reportContent={template.markdown}
+                    reportId={reportId}
+                    editor={editorRef.current}
+                    onContentInsert={handleContentInsert}
+                />
+            </div>
         </div>
     );
 }

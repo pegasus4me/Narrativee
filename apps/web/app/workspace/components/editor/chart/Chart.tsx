@@ -5,9 +5,15 @@ import { ResponsiveLine } from '@nivo/line';
 import { ResponsiveBar } from '@nivo/bar';
 import { ResponsivePie } from '@nivo/pie';
 import { ResponsiveScatterPlot } from '@nivo/scatterplot';
+import { ResponsiveRadar } from '@nivo/radar';
+import { ResponsiveFunnel } from '@nivo/funnel';
+import { ResponsiveHeatMap } from '@nivo/heatmap';
+
+// All available chart types
+type ChartTypeOption = 'bar' | 'line' | 'area' | 'pie' | 'donut' | 'scatter' | 'radar' | 'funnel' | 'heatmap';
 
 interface ChartConfig {
-  type: 'line' | 'bar' | 'pie' | 'scatter';
+  type: ChartTypeOption;
   title?: string;
   xField?: string;
   yField?: string;
@@ -73,16 +79,14 @@ export default function Chart({ config, csvData }: ChartProps) {
 
     switch (type) {
       case 'line':
+      case 'area':
         // Sort data by x-axis value (ascending order)
         const sortedLineData = [...rawData].sort((a, b) => {
           const aVal = a[xField];
           const bVal = b[xField];
-
-          // If numeric, sort numerically
           if (!isNaN(aVal) && !isNaN(bVal)) {
             return parseFloat(aVal) - parseFloat(bVal);
           }
-          // Otherwise, sort alphabetically
           return String(aVal).localeCompare(String(bVal));
         });
 
@@ -103,8 +107,9 @@ export default function Chart({ config, csvData }: ChartProps) {
         }));
 
       case 'pie':
+      case 'donut':
         return rawData.map((row: any, index: number) => ({
-          id: `${row[xField]}-${index}`, // Use index to ensure unique keys
+          id: `${row[xField]}-${index}`,
           label: row[xField],
           value: parseFloat(row[yField]) || 0,
         }));
@@ -119,6 +124,37 @@ export default function Chart({ config, csvData }: ChartProps) {
             })),
           },
         ];
+
+      case 'radar':
+        // Radar needs keys and indexed data
+        const radarKeys = [...new Set(rawData.map((row: any) => row[yField]))] as string[];
+        return rawData.map((row: any) => ({
+          category: row[xField],
+          [row[yField] || 'value']: parseFloat(row[yField]) || 0,
+        }));
+
+      case 'funnel':
+        return rawData.map((row: any, index: number) => ({
+          id: `${row[xField]}-${index}`,
+          label: row[xField],
+          value: parseFloat(row[yField]) || 0,
+        }));
+
+      case 'heatmap':
+        // Group data for heatmap
+        const heatmapData = rawData.reduce((acc: any[], row: any) => {
+          const existing = acc.find((d: any) => d.id === row[xField]);
+          if (existing) {
+            existing.data.push({ x: row[yField], y: parseFloat(row[yField]) || 0 });
+          } else {
+            acc.push({
+              id: row[xField],
+              data: [{ x: row[yField], y: parseFloat(row[yField]) || 0 }]
+            });
+          }
+          return acc;
+        }, []);
+        return heatmapData.length > 0 ? heatmapData : null;
 
       default:
         return null;
@@ -142,7 +178,7 @@ export default function Chart({ config, csvData }: ChartProps) {
         <h4 className="text-xl font-semibold text-gray-900 mb-4 text-center" style={{ fontFamily: 'var(--font-petrona)' }}>{title}</h4>
       )}
       <div style={{ height: '500px' }} className="bg-white p-6 rounded-lg border border-gray-200">
-        {type === 'line' && (
+        {(type === 'line' || type === 'area') && (
           <ResponsiveLine
             data={chartData}
             margin={{ top: 20, right: 110, bottom: 60, left: 60 }}
@@ -333,6 +369,56 @@ export default function Chart({ config, csvData }: ChartProps) {
                 text: { fontSize: 12, fontWeight: 600 }
               }
             }}
+            animate={false}
+          />
+        )}
+
+        {type === 'donut' && (
+          <ResponsivePie
+            data={chartData}
+            margin={{ top: 40, right: 80, bottom: 80, left: 80 }}
+            innerRadius={0.65}
+            padAngle={1}
+            cornerRadius={4}
+            activeOuterRadiusOffset={8}
+            colors={{ scheme: 'paired' }}
+            borderWidth={0}
+            arcLinkLabelsSkipAngle={10}
+            arcLinkLabelsTextColor="#333333"
+            arcLinkLabelsThickness={2}
+            arcLinkLabelsColor={{ from: 'color' }}
+            arcLabelsSkipAngle={10}
+            arcLabelsTextColor={{ from: 'color', modifiers: [['darker', 2]] }}
+            legends={[
+              {
+                anchor: 'bottom',
+                direction: 'row',
+                translateY: 56,
+                itemsSpacing: 0,
+                itemWidth: 100,
+                itemHeight: 18,
+                itemTextColor: '#999',
+                symbolSize: 18,
+                symbolShape: 'circle',
+              }
+            ]}
+            animate={false}
+          />
+        )}
+
+        {type === 'funnel' && (
+          <ResponsiveFunnel
+            data={chartData}
+            margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+            valueFormat=">-.2s"
+            colors={{ scheme: 'spectral' }}
+            borderWidth={20}
+            borderOpacity={0.5}
+            labelColor={{ from: 'color', modifiers: [['darker', 3]] }}
+            beforeSeparatorLength={40}
+            afterSeparatorLength={40}
+            currentPartSizeExtension={10}
+            currentBorderWidth={40}
             animate={false}
           />
         )}

@@ -27,7 +27,6 @@ export default function Home() {
         <Header />
         {/* Hero Content */}
         <main className="max-w-7xl mx-auto px-4 md:px-8 pt-20 pb-32">
-          <AnnouncementBar />
           <div className="flex flex-col items-center justify-center text-center">
             <h1 className="text-5xl md:text-6xl xl:text-[5.5rem] leading-[1.1] max-w-5xl text-gray-900 tracking-tight" style={{ fontFamily: 'var(--font-urbanist)' }}>
               <span className="font-semibold text-slate-950/50">Turn your <span className="font-semibold text-gray-800">data</span> into</span> <br />

@@ -172,3 +172,28 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  aside {
+    display: none !important;
+  }
+
+  body,
+  html {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Reset any scroll containers to show full content */
+  .overflow-y-auto,
+  .overflow-hidden,
+  .h-screen {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide specific elements if needed */
+  .print\:hidden {
+    display: none !important;
+  }
+}

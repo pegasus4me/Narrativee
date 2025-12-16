@@ -210,7 +210,7 @@ export default function Toolbar() {
   return createPortal(
     <div
       ref={toolbarRef}
-      className="fixed z-50 bg-neutral-400/40 backdrop-blur-md text-black rounded-sm shadow-xl px-2 py-1.5 flex items-center gap-1 transform -translate-x-1/2 -translate-y-full animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="fixed z-50 bg-neutral-400/40 backdrop-blur-md text-black rounded-sm shadow-xl px-2 py-1.5 flex items-center gap-1 transform -translate-x-1/2 -translate-y-full animate-in fade-in slide-in-from-bottom-2 duration-200 print:hidden"
       style={{
         top: `${position.top}px`,
         left: `${position.left}px`,

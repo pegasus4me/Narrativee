@@ -1,6 +1,7 @@
 import { CSVRow } from "../../utils/csv/csvParser";
 import OpenAI from "openai";
 import { promptTemplate } from "./ReportPrompt";
+import { slidePromptTemplate } from "./SlidePrompt";
 import { toCSVString } from "../../utils/tools";
 import { getReportGenerationConfig, type UserPlan } from "../../config/llm.config";
 
@@ -18,6 +19,47 @@ interface ReportTemplate {
   name: string;
   description: string;
   markdown: string; // Now we return raw markdown
+}
+
+// Slide-based presentation types
+interface SlideContent {
+  id: string;
+  type: 'text' | 'bullet' | 'metric' | 'quote';
+  value: string;
+  emphasis?: boolean;
+}
+
+interface ChartConfig {
+  chartType: 'bar' | 'line' | 'pie' | 'scatter';
+  title: string;
+  x: string;
+  y: string;
+  data: Record<string, any>[];
+}
+
+interface Slide {
+  id: string;
+  type: 'title' | 'content' | 'chart' | 'summary' | 'two-column';
+  order: number;
+  title?: string;
+  subtitle?: string;
+  content?: SlideContent[];
+  chartConfig?: ChartConfig;
+  leftContent?: SlideContent[];
+  rightContent?: SlideContent[];
+}
+
+interface SlidePresentation {
+  name: string;
+  slides: Slide[];
+}
+
+interface SlideGenerationResult {
+  id: string;
+  name: string;
+  description: string;
+  slides: Slide[];
+  format: 'slides';
 }
 
 
@@ -185,5 +227,163 @@ Multiple dimensions of the dataset reveal interconnected patterns worth explorin
     name: `${reportStyle.charAt(0).toUpperCase() + reportStyle.slice(1)} Report`,
     description: `Generated ${reportStyle} report`,
     markdown: markdownTemplates[reportStyle]
+  };
+}
+
+// ============================================================
+// NEW: Slide-based Presentation Generation
+// ============================================================
+
+export async function generateSlidePresentation(
+  input: GenerateReportInput
+): Promise<SlideGenerationResult> {
+  const { csvData, story, audience, fileName, reportStyle, userPlan = null } = input;
+
+  // Get LLM config based on user plan
+  const llmConfig = getReportGenerationConfig(userPlan);
+  console.log(`🎨 Slide generation for plan: ${userPlan || 'no-auth'} using ${llmConfig.model}`);
+
+  // Prepare data summary
+  const dataLimit = 2000;
+  const dataToAnalyze =
+    csvData.length > dataLimit ? csvData.slice(0, dataLimit) : csvData;
+
+  const data = {
+    story,
+    audience,
+    fileName,
+    dataSummary: {
+      rowCount: csvData.length,
+      columns: csvData.length > 0 ? Object.keys(csvData[0]) : [],
+      rawCSVContent: toCSVString(dataToAnalyze),
+      isPartialData: csvData.length > dataLimit,
+    },
+    reportStyle,
+  };
+
+  const prompt = slidePromptTemplate(data);
+
+  try {
+    console.log(`🎨 Calling ${llmConfig.model} to generate slides...`);
+    const jsonResponse = await callLLMAPI(prompt, llmConfig);
+    console.log('✅ LLM slide response received');
+
+    // Parse JSON response
+    let presentation: SlidePresentation;
+    try {
+      // Clean up potential JSON issues
+      let cleanJson = jsonResponse.trim();
+      // Remove any markdown code blocks if LLM wrapped the JSON
+      if (cleanJson.startsWith('```json')) {
+        cleanJson = cleanJson.replace(/^```json\n?/, '').replace(/\n?```$/, '');
+      } else if (cleanJson.startsWith('```')) {
+        cleanJson = cleanJson.replace(/^```\n?/, '').replace(/\n?```$/, '');
+      }
+
+      presentation = JSON.parse(cleanJson);
+    } catch (parseError) {
+      console.error('❌ Failed to parse slide JSON:', parseError);
+      console.log('Raw response:', jsonResponse.substring(0, 500));
+      // Return mock slides as fallback
+      return getMockSlides(input);
+    }
+
+    // Validate and ensure slides have proper structure
+    const validatedSlides = presentation.slides.map((slide, index) => ({
+      ...slide,
+      id: slide.id || `slide-${index + 1}`,
+      order: slide.order ?? index,
+    }));
+
+    return {
+      id: reportStyle,
+      name: presentation.name || `${reportStyle.charAt(0).toUpperCase() + reportStyle.slice(1)} Presentation`,
+      description: `Generated ${reportStyle} slide presentation`,
+      slides: validatedSlides,
+      format: 'slides'
+    };
+  } catch (error: any) {
+    console.error("❌ Slide generation error:", error?.message || error);
+    console.log('🔄 Returning mock slides as fallback');
+    return getMockSlides(input);
+  }
+}
+
+// Mock slides for development/testing
+function getMockSlides(input: GenerateReportInput): SlideGenerationResult {
+  const { reportStyle, fileName, story, csvData } = input;
+  const columns = csvData.length > 0 ? Object.keys(csvData[0]) : ['column1', 'column2'];
+
+  const mockSlides: Slide[] = [
+    {
+      id: 'slide-1',
+      type: 'title',
+      order: 0,
+      title: `${reportStyle.charAt(0).toUpperCase() + reportStyle.slice(1)} Analysis`,
+      subtitle: `Analysis of ${fileName}`,
+      content: [
+        { id: 'c1', type: 'text', value: new Date().toLocaleDateString() }
+      ]
+    },
+    {
+      id: 'slide-2',
+      type: 'content',
+      order: 1,
+      title: 'Executive Summary',
+      content: [
+        { id: 'c1', type: 'bullet', value: `Analyzed ${csvData.length} data points`, emphasis: true },
+        { id: 'c2', type: 'bullet', value: `Focus: ${story}` },
+        { id: 'c3', type: 'metric', value: `${csvData.length} Records`, emphasis: true }
+      ]
+    },
+    {
+      id: 'slide-3',
+      type: 'content',
+      order: 2,
+      title: 'Data Overview',
+      content: [
+        { id: 'c1', type: 'text', value: `This dataset contains ${columns.length} columns of information.` },
+        { id: 'c2', type: 'bullet', value: `Columns: ${columns.slice(0, 5).join(', ')}${columns.length > 5 ? '...' : ''}` },
+        { id: 'c3', type: 'bullet', value: `Total rows: ${csvData.length}` }
+      ]
+    },
+    {
+      id: 'slide-4',
+      type: 'chart',
+      order: 3,
+      title: 'Data Distribution',
+      chartConfig: {
+        chartType: 'bar',
+        title: 'Sample Distribution',
+        x: columns[0] || 'category',
+        y: columns[1] || 'value',
+        data: csvData.slice(0, 10).map((row, i) => ({
+          [columns[0] || 'category']: row[columns[0]] || `Item ${i + 1}`,
+          [columns[1] || 'value']: parseFloat(String(row[columns[1]])) || i * 10
+        }))
+      },
+      content: [
+        { id: 'c1', type: 'text', value: 'Distribution of key metrics across the dataset.' }
+      ]
+    },
+    {
+      id: 'slide-5',
+      type: 'summary',
+      order: 4,
+      title: 'Key Takeaways',
+      content: [
+        { id: 'c1', type: 'bullet', value: 'Data analysis reveals significant patterns' },
+        { id: 'c2', type: 'bullet', value: 'Further investigation recommended' },
+        { id: 'c3', type: 'quote', value: 'The data tells an important story about ' + story }
+      ]
+    }
+  ];
+
+  return {
+    id: reportStyle,
+    name: `${reportStyle.charAt(0).toUpperCase() + reportStyle.slice(1)} Presentation`,
+    description: `Generated ${reportStyle} slide presentation (mock)`,
+    slides: mockSlides,
+    format: 'slides'
   };
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export default function AnnouncementBar() {
     return (
-        <div className="w-full flex justify-center">
+        <div className="w-full flex justify-center print:hidden">
             <Link
                 href="#"
                 className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/50 border border-amber-200/50 hover:bg-white hover:border-amber-300 backdrop-blur-sm transition-all duration-300 group cursor-pointer"
