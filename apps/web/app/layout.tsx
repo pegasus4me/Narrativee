@@ -47,6 +47,9 @@ export const metadata: Metadata = {
   description:
     "Work with your AI brand designer on recurring social and ad creative. Bring your brand and a brief, then refine editable assets. Join the early-access waitlist.",
   alternates: { canonical: "/" },
+  icons: {
+    icon: { url: "/icon.png?v=eb971cce", type: "image/png" },
+  },
   openGraph: {
     type: "website",
     url: "https://narrativee.com",
