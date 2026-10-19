@@ -1,0 +1,278 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  getBusinessContext,
+  saveBusinessContext,
+  type BusinessContext,
+} from "@/lib/api/brand-brain";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "../providers/language-context";
+import CustomerCategorySelect from "./CustomerCategorySelect";
+import TargetSegmentsInput from "./TargetSegmentsInput";
+import AgeRangeSelect from "./AgeRangeSelect";
+import { addTargetSegment } from "@/lib/target-segments";
+import {
+  joinOnboardingExpectations,
+  splitOnboardingExpectations,
+} from "@/lib/onboarding-goals";
+import OnboardingGoalsStep from "./OnboardingGoalsStep";
+
+export default function BrandBusinessContext({
+  brandId,
+  submitLabel = "Save context",
+  submitDisabled = false,
+  onSaved,
+  onboardingStep,
+  onContinue,
+}: {
+  brandId: string;
+  submitLabel?: string;
+  submitDisabled?: boolean;
+  onSaved?: () => Promise<void>;
+  onboardingStep?: "goals" | "audience";
+  onContinue?: () => void;
+}) {
+  const { t } = useLanguage();
+  const [context, setContext] = useState<BusinessContext>({
+    customerCategory: "",
+    ageRange: "All ages",
+    customerProfile: "",
+    expectations: "",
+  });
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [segmentDraft, setSegmentDraft] = useState("");
+  const [goals, setGoals] = useState<string[]>([]);
+  const onboarding = onboardingStep !== undefined;
+  const expectations = onboarding
+    ? joinOnboardingExpectations(goals, context.expectations)
+    : context.expectations;
+  const customerProfile = addTargetSegment(
+    context.customerProfile,
+    segmentDraft,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoaded(false);
+    setError(null);
+    setSaved(false);
+    setSegmentDraft("");
+    void getBusinessContext(brandId)
+      .then((value) => {
+        if (cancelled) return;
+        if (onboarding) {
+          const { goals: savedGoals, details } = splitOnboardingExpectations(
+            value.expectations,
+          );
+          setGoals(savedGoals);
+          setContext({ ...value, expectations: details });
+        } else setContext(value);
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (!cancelled)
+          setError("Could not load your customer profile and expectations.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, revision, onboarding]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (
+      !loaded ||
+      busy ||
+      submitDisabled ||
+      !context.customerCategory?.trim() ||
+      !customerProfile ||
+      customerProfile.length > 4000 ||
+      !expectations.trim() ||
+      expectations.length > 4000 ||
+      (onboarding && !goals.length)
+    )
+      return;
+    setBusy(true);
+    setSaved(false);
+    setError(null);
+    try {
+      const savedContext = await saveBusinessContext(brandId, {
+        ...context,
+        customerProfile,
+        expectations,
+      });
+      setContext(
+        onboarding
+          ? {
+              ...savedContext,
+              expectations: splitOnboardingExpectations(
+                savedContext.expectations,
+              ).details,
+            }
+          : savedContext,
+      );
+      setSegmentDraft("");
+      await onSaved?.();
+      setSaved(true);
+    } catch {
+      setError(
+        "Could not save your context. Your answers are still here; please retry.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const loadState = (
+    <>
+      {!loaded && !error && (
+        <p role="status" className="mt-4 text-sm text-muted-foreground">
+          {t("Loading customer context…")}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          {t(error)}
+        </p>
+      )}
+      {!loaded && error && (
+        <Button
+          type="button"
+          className="mt-4"
+          onClick={() => setRevision((value) => value + 1)}
+        >
+          {t("Retry")}
+        </Button>
+      )}
+    </>
+  );
+
+  if (onboardingStep === "goals") {
+    return (
+      <>
+        <OnboardingGoalsStep
+          value={goals}
+          onChange={(next) => {
+            setGoals(next);
+            setSaved(false);
+          }}
+          onContinue={() => onContinue?.()}
+          disabled={!loaded || busy}
+        />
+        {loadState}
+      </>
+    );
+  }
+
+  return (
+    <form onSubmit={(event) => void submit(event)} className="space-y-5">
+      <div>
+        <h2 className="text-lg font-medium">
+          {t(onboarding ? "Your audience" : "Customers & expectations")}
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t(
+            "Saved in Brand Brain so your agents understand who you serve and what you want to achieve. You can update this anytime.",
+          )}
+        </p>
+      </div>
+      <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
+        <CustomerCategorySelect
+          value={context.customerCategory ?? ""}
+          disabled={!loaded || busy}
+          onChange={(customerCategory) => {
+            setContext({ ...context, customerCategory });
+            setSaved(false);
+          }}
+        />
+        <AgeRangeSelect
+          value={context.ageRange ?? "All ages"}
+          disabled={!loaded || busy}
+          onChange={(ageRange) => {
+            setContext({ ...context, ageRange });
+            setSaved(false);
+          }}
+        />
+      </div>
+      <TargetSegmentsInput
+        customerCategory={context.customerCategory}
+        value={context.customerProfile}
+        draft={segmentDraft}
+        disabled={!loaded || busy}
+        onChange={(customerProfile) => {
+          setContext({ ...context, customerProfile });
+          setSaved(false);
+        }}
+        onDraftChange={(draft) => {
+          setSegmentDraft(draft);
+          setSaved(false);
+        }}
+      />
+      <label className="block text-sm font-medium">
+        {t(
+          onboarding
+            ? "Anything else your designer should know? (optional)"
+            : "Expectations",
+        )}
+        <span
+          id={`${brandId}-expectations-help`}
+          className="mt-1 block text-sm font-normal text-muted-foreground"
+        >
+          {t(
+            "What do you want Narrativee to help you achieve? Share your goals, the messages that matter and what a good result looks like.",
+          )}
+        </span>
+        <textarea
+          aria-label={t(
+            onboarding ? "Additional goals and notes" : "Expectations",
+          )}
+          aria-describedby={`${brandId}-expectations-help`}
+          required={!onboarding}
+          maxLength={
+            onboarding ? Math.max(0, 4000 - goals.join("\n").length - 2) : 4000
+          }
+          rows={4}
+          value={context.expectations}
+          disabled={!loaded || busy}
+          onChange={(event) => {
+            setContext({ ...context, expectations: event.target.value });
+            setSaved(false);
+          }}
+          placeholder={t(
+            "e.g. Create clear, reassuring ads that show how our short workouts fit into everyday life. Avoid guilt and unrealistic promises.",
+          )}
+          className="mt-2 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm font-normal outline-none focus:border-foreground disabled:opacity-50"
+        />
+      </label>
+      {loadState}
+      {(loaded || !error) && (
+        <Button
+          type="submit"
+          disabled={
+            !loaded ||
+            busy ||
+            submitDisabled ||
+            !context.customerCategory?.trim() ||
+            !customerProfile ||
+            customerProfile.length > 4000 ||
+            !expectations.trim() ||
+            expectations.length > 4000 ||
+            (onboarding && !goals.length)
+          }
+        >
+          {t(busy ? "Saving…" : submitLabel)}
+        </Button>
+      )}
+      {saved && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t("Context saved in Brand Brain.")}
+        </p>
+      )}
+    </form>
+  );
+}

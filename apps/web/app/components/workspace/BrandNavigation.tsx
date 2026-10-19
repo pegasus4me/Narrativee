@@ -3,20 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import {
-  ChevronDown,
-  ExternalLink,
-  Globe,
-  Plus,
-  Shapes,
-  X,
-} from "lucide-react";
+import { ChevronUp, Globe, Shapes, X } from "lucide-react";
 import { useBrands } from "./BrandProvider";
-import BrandForm from "./BrandForm";
 import BrandFavicon from "./BrandFavicon";
 import RemoveBrandConfirmation from "./RemoveBrandConfirmation";
-import { studioPath, type Brand } from "@/lib/api/brands";
+import { campaignsPath, type Brand } from "@/lib/api/brands";
 import { authLink } from "@/lib/auth-destination";
+import { useLanguage } from "../providers/language-context";
 
 function getSafeDomain(rawUrl?: string | null): string | null {
   if (!rawUrl) return null;
@@ -29,6 +22,7 @@ function getSafeDomain(rawUrl?: string | null): string | null {
 }
 
 export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
+  const { t } = useLanguage();
   const { active, brands, loading, error, legacyId, retry, select } =
     useBrands();
 
@@ -42,13 +36,12 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
           .replace(/^./, (letter) => letter.toUpperCase())
       : active?.name;
   const [open, setOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [removing, setRemoving] = useState<Brand | null>(null);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState({ bottom: 0, left: 0 });
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const href = active?.id
-    ? studioPath(active.id)
+    ? campaignsPath(active.id)
     : `/workspace?analysisId=${encodeURIComponent(legacyId || "")}`;
 
   useEffect(() => {
@@ -93,24 +86,23 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", keyboard);
     };
-  }, [open, creating, removing]);
+  }, [open, removing]);
 
   function toggle() {
     const rect = trigger.current?.getBoundingClientRect();
     if (rect)
       setPosition({
-        top: rect.bottom + 6,
+        bottom: window.innerHeight - rect.top + 6,
         left: Math.min(rect.left, window.innerWidth - 300),
       });
-    setCreating(!active && !brands.length);
     setRemoving(null);
     setOpen(!open);
   }
 
   return (
-    <div className="mx-2 mb-3">
+    <div className="mx-2">
       <div
-        className={`relative flex items-center gap-2 overflow-hidden rounded-md px-1 ${active ? "min-h-2 py-1 text-black" : "h-8 text-black"}`}
+        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md px-4 ${active ? "min-h-2 py-2 text-black" : "h-10 text-black"}`}
       >
         {active && (
           <span
@@ -133,33 +125,35 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
             )}
             <div className="sidebar-copy relative z-10 flex min-w-0 flex-1 flex-col">
               <a
-                className="truncate text-[14px] font-medium leading-5 text-black "
+                className="truncate text-[15px] font-medium leading-5 text-black "
                 href={active.url ?? undefined}
               >
                 {displayName}
               </a>
             </div>
           </>
+        ) : null}
+        {active ? (
+          <button
+            ref={trigger}
+            onClick={toggle}
+            disabled={loading}
+            tabIndex={collapsed ? -1 : 0}
+            aria-label="Business options"
+            aria-expanded={open}
+            className="sidebar-copy relative z-10 flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/15"
+          >
+            <ChevronUp size={15} />
+          </button>
         ) : (
-          <Plus size={17} className="shrink-0" />
+          <Link
+            href="/workspace/onboarding"
+            tabIndex={collapsed ? -1 : 0}
+            className="sidebar-copy relative z-10 flex h-7 flex-1 items-center rounded-md text-left hover:bg-hover-2"
+          >
+            {t(loading ? "Loading business…" : "Set up your business")}
+          </Link>
         )}
-        <button
-          ref={trigger}
-          onClick={toggle}
-          disabled={loading}
-          tabIndex={collapsed ? -1 : 0}
-          aria-label={active ? "Choose or add a brand" : "Add a brand"}
-          aria-expanded={open}
-          className={`sidebar-copy relative z-10 flex h-7 items-center rounded-md ${active ? "w-7 justify-center hover:bg-white/15" : "flex-1 text-left hover:bg-hover-2"}`}
-        >
-          {active ? (
-            <ChevronDown size={15} />
-          ) : loading ? (
-            "Loading brands…"
-          ) : (
-            "Add a brand"
-          )}
-        </button>
       </div>
       {active?.provisional && active.id && (
         <Link
@@ -172,7 +166,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
       )}
       {legacyId && (
         <p className="sidebar-copy px-2 text-xs text-ink-2">
-          Legacy preview. Add a brand to save new work.
+          {t("Legacy preview. Set up your business to save new work.")}
         </p>
       )}
       {error && (
@@ -195,12 +189,15 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
             ref={panel}
             role="dialog"
             aria-modal="true"
-            aria-label="Brand menu"
-            style={{ top: position.top, left: Math.max(8, position.left) }}
+            aria-label="Business menu"
+            style={{
+              bottom: position.bottom,
+              left: Math.max(8, position.left),
+            }}
             className="fixed z-50 max-h-[70vh] w-[288px] overflow-y-auto rounded-xl border border-line bg-surface p-2 shadow-overlay"
           >
             <div className="flex items-center justify-between px-2 text-xs text-ink-3">
-              <span>Your brands</span>
+              <span>{t("Your business")}</span>
               <button
                 aria-label="Close brand menu"
                 onClick={() => {
@@ -218,16 +215,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
                 onCancel={() => setRemoving(null)}
                 onRemoved={() => {
                   setRemoving(null);
-                  setCreating(brands.length === 1);
-                }}
-              />
-            ) : creating ? (
-              <BrandForm
-                submitLabel="Start brand scan"
-                onCreated={(record) => {
-                  select(record, Boolean(record.analysisId));
                   setOpen(false);
-                  trigger.current?.focus();
                 }}
               />
             ) : (
@@ -268,13 +256,6 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
                     </button>
                   </div>
                 ))}
-                <button
-                  onClick={() => setCreating(true)}
-                  className="mt-1 flex w-full font-slack items-center gap-2 rounded-lg bg-secondary px-2 py-2 text-sm text-ink dark:text-black"
-                >
-                  <Plus size={15} />
-                  Add a brand
-                </button>
               </>
             )}
           </div>,

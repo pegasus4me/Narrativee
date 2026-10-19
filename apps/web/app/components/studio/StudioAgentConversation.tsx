@@ -12,6 +12,7 @@ import StudioMessageMarkdown from "./StudioMessageMarkdown";
 import StudioReplyAuthor from "./StudioReplyAuthor";
 import StudioApprovalCard from "./StudioApprovalCard";
 import StudioProposalReview from "./StudioProposalReview";
+import { useLanguage } from "../providers/language-context";
 
 export default function StudioAgentConversation({
   messages,
@@ -38,22 +39,24 @@ export default function StudioAgentConversation({
     feedback: string,
   ) => void;
 }) {
+  const { t } = useLanguage();
   const visibleMessages = messages;
   return (
     <section
       role="region"
-      aria-label="Project conversation"
+      aria-label={t("Project conversation")}
       tabIndex={0}
       className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {!visibleMessages.length && !pending && (
         <div className="px-1 pb-5">
           <p className="text-sm font-medium text-foreground">
-            Your creative project
+            {t("Your creative project")}
           </p>
           <p className="mt-2 text-xs leading-5 text-zinc-500">
-            Choose your product and describe the image you want. Your results
-            and changes stay here.
+            {t(
+              "Choose your product and describe the image you want. Your results and changes stay here.",
+            )}
           </p>
         </div>
       )}
@@ -106,7 +109,7 @@ export default function StudioAgentConversation({
                   className="text-xs text-muted-foreground"
                 >
                   <summary className="cursor-pointer">
-                    Agent work details
+                    {t("Agent work details")}
                   </summary>
                   {content}
                 </details>
@@ -125,7 +128,9 @@ export default function StudioAgentConversation({
             </MessageBubble>
             {liveTeamMessages.length > 0 && (
               <details className="text-xs text-muted-foreground">
-                <summary className="cursor-pointer">Creation details</summary>
+                <summary className="cursor-pointer">
+                  {t("Creation details")}
+                </summary>
                 {liveTeamMessages.map((message, index) => (
                   <div key={index} className="mt-3">
                     <StudioReplyAuthor agent={message.agent} />
@@ -145,8 +150,8 @@ export default function StudioAgentConversation({
                 <StudioMessageMarkdown content={streamingText} />
               ) : (
                 <div className="flex items-center gap-2 text-xs text-foreground  ">
-                  <Loader variant="dither" size={18} label="Thinking" />
-                  <span>{creatorStage ?? "Preparing your creative…"}</span>
+                  <Loader variant="dither" size={18} label={t("Thinking")} />
+                  <span>{creatorStage ?? t("Preparing your creative…")}</span>
                 </div>
               )}
             </StreamingResponse>

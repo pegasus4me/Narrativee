@@ -2,7 +2,7 @@
 
 **A shared creative workspace that turns an idea into campaign-ready assets—and uses confirmed feedback to make the next campaign easier.**
 
-Narrativee helps **small businesses and agencies** choose a product, describe the image they want, and refine it in one creative workspace. The human controls the scene and visual expectations. Agents translate the brief, generate the image, and inspect the finished pixels using the selected references and brand context.
+Narrativee helps **small businesses** choose a product, describe the image they want, and refine it in one creative workspace. The human controls the scene and visual expectations. Agents translate the brief, generate the image, and inspect the finished pixels using the selected references and brand context.
 
 The customer promise is **publishable creatives with less fixing, without repeating the same feedback every week**. Design quality is essential; the recurring value to prove is less effort to complete each campaign.
 
@@ -24,9 +24,9 @@ See the [launch plan](docs/launch/2026-10-08.md) for release gates and verificat
 
 ## First customers
 
-Small businesses and agencies that regularly need social posts and ad creatives. They bring an idea of what to promote, a brand, and source materials; they should not need a polished brief or expertise in prompting image models.
+Small businesses that regularly need social posts and ad creatives. They bring an idea of what to promote, a brand, and source materials; they should not need a polished brief or expertise in prompting image models.
 
-A business owner can direct the agents alone. Agencies use the same workflow for client brands, with brand context and confirmed preferences kept separate for each client. Teammate and client participation should fit into the same review process; invitations, shared permissions, and live coediting remain future capabilities.
+A business owner can direct the agents alone. Brand context and confirmed preferences stay separate for each business. Teammate participation should fit into the same review process; invitations, shared permissions, and live coediting remain future capabilities.
 
 The first paid outcome is **a coherent campaign package ready for approval or publishing**: creative images, copy and captions, and the required channel formats. Publishing integrations and measurable sales or lead performance are later extensions, rather than conditions for completing this first workflow.
 
@@ -67,11 +67,15 @@ Current competitor research uses website analysis. It does not establish which a
 
 ## Brand Brain and the value to prove
 
+Onboarding collects a **customer category** from a dropdown grouped by demographics, interests and behaviours, a **target segment** describing the specific people to reach, and **expectations for Narrativee** after adding a business. These are saved per brand in Brand Brain and remain editable under **Customers & expectations**. Existing customer profiles remain available as the target segment. Studio conversations, research handoffs, campaign planning and image review receive this context. User-provided audience context takes precedence over website inferences; it is not evidence of demand or performance, and the current creative brief can target a different audience or goal.
+
 Brand Brain holds rules, inspiration, feedback, and images. Approved rules guide production; inspiration remains a reference. Explicitly saved feedback can guide later work, while conversations and canvas edits do not yet automatically update memory.
 
 **Products** is a separate Brand Brain category. Save a product name, description, and multiple PNG/JPEG/WebP photos (upload, drop, or paste, up to 8 MB per photo). Products and their photos persist per brand and can be edited or removed. Product descriptions and associated photo IDs reach agent context; campaign planning can inspect supplied photos and select relevant references. Product facts are not universal brand rules, and generation should not mix different products. Shopify catalog import is planned; it is not part of this release.
 
-Feedback applies to the current campaign first. Agents should suggest reusable preferences with a clear confirmation such as **“Remember this for this brand?”** A correction such as “use less text on this ad” should not silently become a rule for every future campaign. Confirmed preferences stay specific to the relevant brand, including for agencies managing multiple clients. The suggested-preference confirmation flow remains to be implemented.
+The onboarding **Your brand** step includes **Extract products**. It uses the configured Firecrawl key to read the brand website and up to three linked product pages, then imports up to four products with titles, descriptions and up to three private photos each. Users can review, edit, add photos or add products manually before continuing. Repeated extraction preserves existing descriptions and does not restore archived products or photos; unreadable pages and photos produce warnings. This is a bounded starter import, not a full catalog sync.
+
+Feedback applies to the current campaign first. Agents should suggest reusable preferences with a clear confirmation such as **“Remember this for this brand?”** A correction such as “use less text on this ad” should not silently become a rule for every future campaign. Confirmed preferences stay specific to the relevant brand. The suggested-preference confirmation flow remains to be implemented.
 
 The differentiation to test is **continuity across campaigns**: approved examples, creative decisions, and confirmed preferences should reduce later briefing and corrections. Agent count and memory alone do not establish a competitive advantage. Customer validation and a demonstrated advantage over Zeely have not been established yet.
 
@@ -83,7 +87,7 @@ The existing catalog defines Starter at $19/month with 500 credits and Pro at $4
 
 ## Customer validation
 
-Test **two real campaign briefs with each of five customers**, including small businesses and agencies. Compare against each customer's existing workflow, including Zeely where they already use it.
+Test **two real campaign briefs with each of five small businesses**. Compare against each customer's existing workflow, including Zeely where they already use it.
 
 Measure:
 
@@ -106,4 +110,3 @@ Prioritize dependable creative quality, useful revisions that preserve approved 
 See [roadmap.md](roadmap.md) for implementation status and priorities.
 
 - meta ads
-- agencies

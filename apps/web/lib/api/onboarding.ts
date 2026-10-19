@@ -18,8 +18,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     cache: "no-store",
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
-  const data = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(data.error || "Unable to save onboarding");
+  const data = (await response.json().catch(() => null)) as
+    | (T & { error?: string })
+    | null;
+  if (!response.ok)
+    throw new Error(
+      data?.error ||
+        `Onboarding is unavailable (HTTP ${response.status}). Please try again.`,
+    );
+  if (!data)
+    throw new Error(
+      "Onboarding returned an invalid response. Please try again.",
+    );
   return data;
 }
 

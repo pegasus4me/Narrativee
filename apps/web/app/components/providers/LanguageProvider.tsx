@@ -1,0 +1,601 @@
+"use client";
+
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+
+import { LanguageContext, type AppLanguage } from "./language-context";
+
+const french: Record<string, string> = {
+  Home: "Accueil",
+  Upgrade: "Passer à l’offre supérieure",
+  Studio: "Studio",
+  Ads: "Publicités",
+  Overview: "Vue d’ensemble",
+  "Upgrade now": "Passer à l’offre supérieure",
+  "View credits and plans": "Voir les crédits et les offres",
+  "Brand brain": "Identité de marque",
+  "New Project": "Nouveau projet",
+  "New creative": "Nouvelle création",
+  "Creating creative…": "Création en cours…",
+  "Could not create the creative": "Impossible de créer ce fichier créatif",
+  "Describe the campaign goal, audience, market, offer and creative direction…":
+    "Décrivez l’objectif, l’audience, le marché, l’offre et la direction créative de la campagne…",
+  "Collapse sidebar": "Réduire la barre latérale",
+  "New Campaign": "Nouvelle campagne",
+  Campaign: "Campagne",
+  Campaigns: "Campagnes",
+  "Campaign folders": "Dossiers de campagne",
+  "Start workflow": "Lancer le workflow",
+  "Stop workflow": "Arrêter le workflow",
+  "Workflow active": "Workflow actif",
+  "Could not update workflow": "Impossible de modifier le workflow",
+  "Campaign name": "Nom de la campagne",
+  "Create campaign": "Créer la campagne",
+  "Create your first campaign": "Créer votre première campagne",
+  "Keep related projects together in a campaign folder.":
+    "Regroupez vos projets dans un dossier de campagne.",
+  "e.g. Summer launch": "Ex. : Lancement d’été",
+  "Search campaigns": "Rechercher des campagnes",
+  "Search campaigns and projects": "Rechercher des campagnes et des projets",
+  "No campaigns found": "Aucune campagne trouvée",
+  "No campaigns yet": "Aucune campagne pour le moment",
+  "Loading campaigns…": "Chargement des campagnes…",
+  "Could not load campaigns": "Impossible de charger les campagnes",
+  "Could not create the campaign": "Impossible de créer la campagne",
+  "Delete campaign": "Supprimer la campagne",
+  "Delete project": "Supprimer le projet",
+  "Campaign deleted": "Campagne supprimée",
+  "Project deleted": "Projet supprimé",
+  "Could not delete the campaign": "Impossible de supprimer la campagne",
+  "Could not delete the project": "Impossible de supprimer le projet",
+  "projects will be moved to Unfiled projects; their work will be kept.":
+    "projets seront déplacés dans les projets non classés ; leur contenu sera conservé.",
+  "This campaign folder will be permanently deleted.":
+    "Ce dossier de campagne sera supprimé définitivement.",
+  "creatives and all project data will be permanently deleted.":
+    "créations et toutes les données du projet seront supprimées définitivement.",
+  "All project conversations, canvases, images, and creatives will be permanently deleted.":
+    "Toutes les conversations, toiles, images et créations du projet seront supprimées définitivement.",
+  "Project deleted, but some stored images could not be removed. They are no longer accessible through Narrativee.":
+    "Projet supprimé, mais certaines images stockées n’ont pas pu être effacées. Elles ne sont plus accessibles dans Narrativee.",
+  "Wait for this project’s current generation to finish first":
+    "Attendez la fin de la génération en cours avant de supprimer ce projet.",
+  "Could not move the project": "Impossible de déplacer le projet",
+  "Campaign not found": "Campagne introuvable",
+  Projects: "Projets",
+  projects: "projets",
+  "No projects yet": "Aucun projet pour le moment",
+  "Back to campaign": "Retour à la campagne",
+  "Open creative": "Ouvrir la création",
+  "Campaign creative": "Création de campagne",
+  "Campaign performance": "Performances de la campagne",
+  "Could not load campaign creative": "Impossible de charger la création",
+  "Could not save the product": "Impossible d’enregistrer le produit",
+  "Creative not found": "Création introuvable",
+  "One product, explored through creative angles and variations.":
+    "Un produit, exploré à travers plusieurs angles et variantes créatives.",
+  "Choose the Brand Brain product this creative is about.":
+    "Choisissez le produit du Brand Brain associé à cette création.",
+  "Choose a product": "Choisir un produit",
+  "Meta performance": "Performances Meta",
+  "Results will appear here after this creative is linked to a Meta ad.":
+    "Les résultats apparaîtront ici lorsque cette création sera associée à une publicité Meta.",
+  "Waiting for Meta connection": "En attente de la connexion Meta",
+  "Creative variations": "Variantes créatives",
+  "No visual variations yet. They will appear here when produced in Studio.":
+    "Aucune variante visuelle pour le moment. Elles apparaîtront ici après leur création dans Studio.",
+  "Could not load Studio visuals": "Impossible de charger les visuels Studio",
+  "Loading visuals…": "Chargement des visuels…",
+  "Back to creative": "Retour à la création",
+  "No visuals yet": "Aucun visuel pour le moment",
+  "Back to campaigns": "Retour aux campagnes",
+  "Campaign for": "Campagne pour",
+  "All projects and creatives for this campaign.":
+    "Tous les projets et les créations de cette campagne.",
+  "Organize your projects into campaigns.":
+    "Organisez vos projets par campagne.",
+  "Create a project to start working on this campaign.":
+    "Créez un projet pour commencer cette campagne.",
+  "Create a project in this campaign to start generating creatives.":
+    "Créez un projet dans cette campagne pour générer des créations.",
+  "Create a campaign, add projects, and keep your creatives organized.":
+    "Créez une campagne, ajoutez des projets et organisez vos créations.",
+  "Creating…": "Création…",
+  "Search chats": "Rechercher des conversations",
+  "No chats found": "Aucune conversation trouvée",
+  "Log out": "Déconnexion",
+  "Logging out…": "Déconnexion…",
+  Account: "Compte",
+  "Open profile menu": "Ouvrir le menu du profil",
+  "Manage plan": "Gérer l’abonnement",
+  "Could not log out. Please try again.":
+    "Impossible de vous déconnecter. Veuillez réessayer.",
+  "Loading business…": "Chargement de l’entreprise…",
+  "Your business": "Votre entreprise",
+  "Legacy preview. Set up your business to save new work.":
+    "Aperçu hérité. Configurez votre entreprise pour enregistrer vos créations.",
+  "Business name": "Nom de l’entreprise",
+  "Customers & expectations": "Clients et attentes",
+  "Customer profile": "Profil client",
+  "Customer category": "Catégorie de clients",
+  "Age range": "Tranche d’âge",
+  "Age ranges": "Tranches d’âge",
+  "Choose one or more age ranges.":
+    "Choisissez une ou plusieurs tranches d’âge.",
+  Done: "Terminé",
+  "All ages": "Tous les âges",
+  "Under 18": "Moins de 18 ans",
+  "Target segment": "Segment ciblé",
+  "Who do you want to reach?": "Qui souhaitez-vous atteindre ?",
+  "Describe a type of customer and what they need. A short sentence is enough.":
+    "Décrivez un type de client et ce qu’il recherche. Une courte phrase suffit.",
+  "For example:": "Par exemple :",
+  "Type a customer group…": "Décrivez un groupe de clients…",
+  "Press Enter or + to add another group. Use × to remove one.":
+    "Appuyez sur Entrée ou + pour ajouter un autre groupe. Utilisez × pour en retirer un.",
+  "Busy parents looking for quick meals on weekdays":
+    "Parents occupés cherchant des repas rapides en semaine",
+  "Students furnishing their first apartment on a budget":
+    "Étudiants qui aménagent leur premier appartement avec un petit budget",
+  "Office workers looking for easy lunches to take to work":
+    "Employés de bureau cherchant des déjeuners faciles à emporter",
+  "Small business owners creating their first online ads":
+    "Dirigeants de petites entreprises qui créent leurs premières publicités en ligne",
+  "Beginners looking for short workouts at home":
+    "Débutants cherchant des séances de sport courtes à la maison",
+  "People starting their first skincare routine":
+    "Personnes qui commencent leur première routine de soins de la peau",
+  "Professionals looking for comfortable clothes for work":
+    "Actifs cherchant des vêtements confortables pour le travail",
+  "Busy households looking for quick weeknight meals":
+    "Foyers occupés cherchant des repas rapides les soirs de semaine",
+  "Renters decorating a small apartment":
+    "Locataires qui décorent un petit appartement",
+  "Remote workers choosing equipment for a home office":
+    "Télétravailleurs qui choisissent du matériel pour leur bureau à domicile",
+  "First-time hikers planning easy weekend trips":
+    "Randonneurs débutants qui préparent des sorties faciles le week-end",
+  "First-time buyers comparing quality and price":
+    "Nouveaux acheteurs qui comparent la qualité et le prix",
+  "People travelling for work who need compact luggage":
+    "Personnes en déplacement professionnel cherchant des bagages compacts",
+  "First-time customers who need help choosing the right product":
+    "Nouveaux clients qui ont besoin d’aide pour choisir le bon produit",
+  "Selected target segments": "Segments ciblés sélectionnés",
+  "Remove segment": "Retirer le segment",
+  "Add segment": "Ajouter le segment",
+  "Select a customer category": "Sélectionnez une catégorie de clients",
+  "Choose the audience group you want to reach, then describe your specific segment below.":
+    "Choisissez le groupe de clients à atteindre, puis décrivez votre segment précis ci-dessous.",
+  "Which people within this category do you want to reach? Describe their situation, needs, motivations or buying barriers. Add age or location if relevant.":
+    "Quelles personnes souhaitez-vous atteindre dans cette catégorie ? Décrivez leur situation, leurs besoins, leurs motivations ou leurs freins à l’achat. Ajoutez l’âge ou la localisation si nécessaire.",
+  Demographics: "Démographie",
+  Interests: "Centres d’intérêt",
+  Behaviours: "Comportements",
+  "Broad audience": "Audience large",
+  "Parents & families": "Parents et familles",
+  Students: "Étudiants",
+  "Working professionals": "Actifs et professionnels",
+  "Business owners & entrepreneurs": "Dirigeants et entrepreneurs",
+  "Fitness & wellness": "Sport et bien-être",
+  "Beauty & skincare": "Beauté et soins de la peau",
+  "Fashion & style": "Mode et style",
+  "Food & drink": "Alimentation et boissons",
+  "Home & garden": "Maison et jardin",
+  "Technology & gaming": "Technologie et jeux vidéo",
+  "Travel & outdoor": "Voyages et plein air",
+  "Online shoppers": "Acheteurs en ligne",
+  "Frequent travellers": "Voyageurs fréquents",
+  "Other / custom audience": "Autre audience / sur mesure",
+  Expectations: "Attentes",
+  "Save context": "Enregistrer le contexte",
+  "Saved in Brand Brain so your agents understand who you serve and what you want to achieve. You can update this anytime.":
+    "Ces informations sont enregistrées dans Brand Brain pour que vos agents comprennent vos clients et vos objectifs. Vous pouvez les modifier à tout moment.",
+  "Who are your customers? Describe their situation, needs, motivations and what might stop them from buying.":
+    "Qui sont vos clients ? Décrivez leur situation, leurs besoins, leurs motivations et leurs freins à l’achat.",
+  "What do you want Narrativee to help you achieve? Share your goals, the messages that matter and what a good result looks like.":
+    "Que souhaitez-vous accomplir avec Narrativee ? Précisez vos objectifs, vos messages essentiels et ce que vous attendez d’un bon résultat.",
+  "e.g. Busy parents who want to exercise at home but struggle to find time and stick to a routine.":
+    "Ex. : Des parents occupés qui souhaitent faire du sport à la maison mais peinent à trouver du temps et à garder une routine.",
+  "e.g. Create clear, reassuring ads that show how our short workouts fit into everyday life. Avoid guilt and unrealistic promises.":
+    "Ex. : Créer des publicités claires et rassurantes qui montrent comment nos séances courtes s’intègrent au quotidien. Éviter la culpabilisation et les promesses irréalistes.",
+  "Loading customer context…": "Chargement du contexte client…",
+  "Context saved in Brand Brain.": "Contexte enregistré dans Brand Brain.",
+  "Could not load your customer profile and expectations.":
+    "Impossible de charger votre profil client et vos attentes.",
+  "Could not save your context. Your answers are still here; please retry.":
+    "Impossible d’enregistrer votre contexte. Vos réponses sont conservées ; veuillez réessayer.",
+  "What are you setting up?": "Que souhaitez-vous configurer ?",
+  "Onboarding progress": "Progression de la configuration",
+  "Your work": "Votre activité",
+  Workspace: "Votre espace",
+  "Your brand": "Votre marque",
+  "Your products": "Vos produits",
+  "Extract up to four products from your website, including their titles, descriptions and photos. Review or edit them before continuing.":
+    "Extrayez jusqu’à quatre produits de votre site, avec leurs titres, descriptions et photos. Vérifiez ou modifiez-les avant de continuer.",
+  "Add your product titles, descriptions and photos so your designer can use them.":
+    "Ajoutez les titres, descriptions et photos de vos produits pour que votre designer puisse les utiliser.",
+  "Extract products": "Extraire les produits",
+  "Extracting products…": "Extraction des produits…",
+  "Reading product pages and saving their photos. This may take a minute.":
+    "Lecture des fiches produits et enregistrement des photos. Cela peut prendre une minute.",
+  "Products and photos are saved in Brand Brain.":
+    "Les produits et leurs photos sont enregistrés dans Brand Brain.",
+  "No new products were found. You can add a product manually below.":
+    "Aucun nouveau produit trouvé. Vous pouvez ajouter un produit manuellement ci-dessous.",
+  "Could not extract products. Please try again.":
+    "Impossible d’extraire les produits. Veuillez réessayer.",
+  "Could not refresh your products. Please retry.":
+    "Impossible d’actualiser vos produits. Veuillez réessayer.",
+  "Loading products…": "Chargement des produits…",
+  "Your goals": "Vos objectifs",
+  "Your audience": "Vos clients",
+  "What do you want to achieve with Narrativee?":
+    "Que souhaitez-vous accomplir avec Narrativee ?",
+  "Select one or more goals. We’ll use them to guide your designer.":
+    "Sélectionnez un ou plusieurs objectifs pour guider votre designer.",
+  "Create ads that convert": "Créer des publicités qui convertissent",
+  "Grow my brand": "Développer ma marque",
+  "Save time creating content": "Gagner du temps sur la création de contenu",
+  "Keep a consistent brand identity": "Garder une identité de marque cohérente",
+  "Explore fresh creative ideas": "Trouver de nouvelles idées créatives",
+  "Create content for my clients": "Créer du contenu pour mes clients",
+  "Tell your designer about the people you want to reach.":
+    "Présentez à votre designer les personnes que vous souhaitez toucher.",
+  "Anything else your designer should know? (optional)":
+    "Autre chose à préciser à votre designer ? (facultatif)",
+  "Additional goals and notes": "Objectifs et précisions supplémentaires",
+  Completed: "Terminé",
+  Back: "Retour",
+  "What best describes your work?": "Quelle est votre activité ?",
+  "Let’s shape Narrativee around the way you create.":
+    "Adaptons Narrativee à votre façon de créer.",
+  "A brand or business": "Une marque ou une entreprise",
+  "I create content and ads for my own business.":
+    "Je crée du contenu et des publicités pour mon entreprise.",
+  "An agency or freelancer": "Une agence ou un indépendant",
+  "I create content and ads for my clients.":
+    "Je crée du contenu et des publicités pour mes clients.",
+  "Give your workspace a name": "Donnez un nom à votre espace",
+  "A home for your brand, your team and your next ideas.":
+    "Un espace pour votre marque, votre équipe et vos prochaines idées.",
+  "Agency name": "Nom de l’agence",
+  "e.g. North Studio": "Ex. : Studio Nord",
+  "How many people are on your team?":
+    "Combien de personnes compte votre équipe ?",
+  "Let’s get to know your brand": "Faisons connaissance avec votre marque",
+  "I have a website": "J’ai un site web",
+  "No website yet": "Pas encore de site web",
+  "Adding your brand…": "Ajout de votre marque…",
+  "Who are you creating for?": "Pour qui créez-vous ?",
+  "Tell your designer about your customers and what you want to achieve.":
+    "Présentez vos clients et vos objectifs à votre designer.",
+  "Your brand research is running. You can fill in your answers while we work.":
+    "L’analyse de votre marque est en cours. Vous pouvez remplir vos réponses en attendant.",
+  "Preparing your workspace…": "Préparation de votre espace…",
+  "You can continue to Studio and finish setting up this brand there.":
+    "Vous pouvez accéder au Studio et y terminer la configuration de cette marque.",
+  "We’ll shape your workspace around the way you manage marketing.":
+    "Nous adapterons votre espace à votre façon de gérer le marketing.",
+  Continue: "Continuer",
+  "Saving…": "Enregistrement…",
+  "Add your business website or name. We’ll research its brand as soon as you continue.":
+    "Ajoutez le site ou le nom de votre entreprise. Nous analyserons sa marque dès que vous continuerez.",
+  Website: "Site web",
+  "Name only": "Nom uniquement",
+  "Add brand": "Ajouter une marque",
+  "e.g. Liquid Death": "Ex. : Liquid Death",
+  "brand.com": "marque.fr",
+  "Brand name": "Nom de la marque",
+  "Brand website": "Site web de la marque",
+  "Which brands are you working on?": "Sur quelles marques travaillez-vous ?",
+  "Add the brands for your workspace. We’ll research each website as soon as you add it.":
+    "Ajoutez les marques de votre espace. Nous analyserons chaque site dès son ajout.",
+  "Access Studio": "Accéder au Studio",
+  "Research in progress…": "Recherche en cours…",
+  "Preparing Studio…": "Préparation du Studio…",
+  Researching: "Recherche en cours",
+  Ready: "Prêt",
+  "Scan needs a retry": "L’analyse doit être relancée",
+  "Scan status unavailable": "Statut de l’analyse indisponible",
+  "Scan starting": "Analyse en cours de démarrage",
+  "Ready to set up manually": "Prêt à configurer manuellement",
+  Language: "Langue",
+  English: "Anglais",
+  French: "Français",
+  Explore: "Découvrir",
+  Solution: "Solution",
+  Pricing: "Tarifs",
+  Login: "Connexion",
+  "Get started": "Commencer",
+  "Amplify my brand →": "Faites rayonner ma marque →",
+  "Get campaign-ready ads without starting from scratch.":
+    "Créez des publicités prêtes pour vos campagnes sans repartir de zéro.",
+  "The shared workspace where your team and AI agents build on your brand, keeping every campaign true to what makes it yours.":
+    "L’espace partagé où votre équipe et des agents IA s’appuient sur votre marque pour créer des campagnes qui lui ressemblent.",
+  "Social platforms": "Réseaux sociaux",
+  "Narrativee creative workspace": "Espace créatif Narrativee",
+  "A designer alongside your team": "Un designer aux côtés de votre équipe",
+  "A creative designer alongside your team":
+    "Un designer créatif aux côtés de votre équipe",
+  "A designer who knows your brand": "Un designer qui connaît votre marque",
+  "Bring your website, logo, imagery and references. Your designer uses your approved brand rules and saved preferences for each new brief.":
+    "Ajoutez votre site, votre logo, vos visuels et vos références. Votre designer suit vos règles de marque et préférences pour chaque nouveau brief.",
+  "A creative partner for your team": "Un partenaire créatif pour votre équipe",
+  "Share your audience, message and objective. Work with your designer on a concept, composition and visual direction that serve the brief.":
+    "Présentez votre audience, votre message et votre objectif. Élaborez avec votre designer un concept et une direction visuelle adaptés au brief.",
+  "Finished creative you can edit": "Des créations finalisées et modifiables",
+  "Keep your actual logo and imagery, with editable text and graphics. Adjust the details in Studio and export your creative when it is ready.":
+    "Conservez votre logo et vos visuels avec des textes et éléments graphiques modifiables. Ajustez votre création dans Studio puis exportez-la.",
+  "Brand context for the next brief":
+    "Le contexte de marque pour le prochain brief",
+  "Save the rules and feedback you want your designer to keep. The next request draws on that context, so you have less to explain again.":
+    "Enregistrez les règles et retours à conserver. Votre designer les prendra en compte dans les prochains briefs.",
+  "Your brand. Your feedback. Better creatives, together.":
+    "Votre marque. Vos retours. De meilleures créations, ensemble.",
+  "Narrativee learns how you like to create, helping you shape social posts and ads with less repeated briefing.":
+    "Narrativee s’adapte à votre façon de créer pour concevoir publications et publicités avec moins de briefs répétitifs.",
+  "What you can create": "Ce que vous pouvez créer",
+  "Ad creative": "Publicité",
+  "Give your next campaign a clear direction.":
+    "Donnez une direction claire à votre prochaine campagne.",
+  "Turn your offer, message and source imagery into a static ad creative that fits your brand and gives you a direction to refine.":
+    "Transformez votre offre, votre message et vos visuels en une publicité statique fidèle à votre marque, prête à être peaufinée.",
+  "Social media": "Réseaux sociaux",
+  "Show up as your brand.": "Exprimez votre marque.",
+  "Create social graphics for announcements, customer stories and everyday updates using your brand's colors, typography and imagery.":
+    "Créez des visuels pour vos annonces, témoignages clients et actualités avec les couleurs, la typographie et les images de votre marque.",
+  Promotions: "Promotions",
+  "Make the next offer feel like you.":
+    "Donnez à votre prochaine offre votre identité.",
+  "Bring a new offer or launch brief to your designer. Shape the message and visual together, then edit and export the finished asset.":
+    "Présentez votre offre ou brief de lancement à votre designer. Travaillez le message et le visuel, puis modifiez et exportez le résultat.",
+  "Meet your creative team": "Rencontrez votre équipe créative",
+  "Bring your website, brand materials and a brief. Work with your research, brand and creative agents in one shared workspace.":
+    "Ajoutez votre site, vos éléments de marque et un brief. Collaborez avec vos agents de recherche, de marque et de création dans un espace partagé.",
+  "Start creating →": "Créer →",
+  "Frequently asked": "Questions fréquentes",
+  "What is Narrativee?": "Qu’est-ce que Narrativee ?",
+  "Narrativee is an AI brand designer being built to help small businesses create recurring social and ad creative. Bring your brand and a brief, then create an editable asset you can refine and export.":
+    "Narrativee est un designer de marque IA conçu pour aider les petites entreprises à créer régulièrement des contenus sociaux et publicitaires. Apportez votre marque et un brief pour créer un visuel modifiable et exportable.",
+  "What is the brand brain?": "Qu’est-ce que l’identité de marque ?",
+  "Brand Brain holds your brand rules, references, imagery and saved feedback. Confirm your brand identity and save the preferences you want to reuse. Your designer receives that context for new briefs; automatic learning from Studio conversations is still in development.":
+    "L’identité de marque rassemble vos règles, références, visuels et retours enregistrés. Confirmez-la et sauvegardez vos préférences. Votre designer s’appuie sur ce contexte pour les nouveaux briefs. L’apprentissage automatique à partir des conversations Studio est en cours de développement.",
+  "What could I make with it?": "Que puis-je créer avec Narrativee ?",
+  "The first offer focuses on static social media and ad creative for an existing brand: announcements, promotional offers and customer stories. We are starting with one editable square creative per brief, with text, graphics and imagery you can adjust in Studio.":
+    "La première version crée des visuels statiques pour les réseaux sociaux et la publicité d’une marque existante : annonces, offres et témoignages clients. Chaque brief produit un visuel carré modifiable dans Studio.",
+  "Can I try it today?": "Puis-je l’essayer dès aujourd’hui ?",
+  "Create an account to try the beta. Scan your website, review your Brand Brain, then brief your creative team in Studio. The first version creates one editable square social post or ad at a time.":
+    "Créez un compte pour essayer la bêta. Analysez votre site, vérifiez votre identité de marque, puis donnez un brief à votre équipe créative dans Studio. La première version crée un visuel carré modifiable à la fois.",
+  "Designed to keep creating.": "Conçu pour continuer à créer.",
+  "Good creative. Simple pricing.": "De belles créations. Des tarifs simples.",
+  "A little spark for your brand. A plan for wherever it goes.":
+    "Une étincelle pour votre marque. Une offre pour la faire grandir.",
+  "We’re in beta. New accounts get 400 credits for a {days}-day free trial, cancel anytime.":
+    "Nous sommes en bêta. Les nouveaux comptes reçoivent 400 crédits pour un essai gratuit de {days} jours, résiliable à tout moment.",
+  "Have a question?": "Une question ?",
+  Product: "Produit",
+  "Explore Narrativee": "Découvrir Narrativee",
+  "Your brand designer": "Votre designer de marque",
+  "Let’s talk": "Parlons-en",
+  "Contact us": "Nous contacter",
+  "Main navigation": "Navigation principale",
+  "Narrativee plans": "Offres Narrativee",
+  "Pay monthly": "Paiement mensuel",
+  "Pay yearly": "Paiement annuel",
+  "Save 20%": "Économisez 20 %",
+  starter: "Découverte",
+  pro: "Pro",
+  Custom: "Sur mesure",
+  "For your brand’s next chapter.": "Pour la prochaine étape de votre marque.",
+  "For brands finding their rhythm.":
+    "Pour les marques qui trouvent leur rythme.",
+  "For a whole world of brands.": "Pour un portefeuille de marques.",
+  "Custom plan": "Offre sur mesure",
+  "Custom pricing, made for your team": "Un tarif adapté à votre équipe",
+  "billed yearly · per month": "facturés par an · par mois",
+  "per month": "par mois",
+  day: "jour",
+  "per business": "par entreprise",
+  "Get in touch": "Nous contacter",
+  credits: "crédits",
+  "every month": "par mois",
+  "2,000 credits every month": "2 000 crédits par mois",
+  "7,000 credits every month": "7 000 crédits par mois",
+  "2 seats included": "2 sièges inclus",
+  "4 seats included": "4 sièges inclus",
+  "Your personal AI brand designer": "Votre designer de marque IA",
+  "A Brand Brain for your business":
+    "Une identité de marque pour votre entreprise",
+  "Social posts and ad creatives": "Publications et créations publicitaires",
+  "Your own logos and imagery": "Vos logos et vos visuels",
+  "Editable text and graphics": "Textes et éléments graphiques modifiables",
+  "Export ready-to-share PNGs": "Export PNG prêt à partager",
+  "Everything in Starter, plus…": "Tout ce qui est inclus dans Découverte, et…",
+  "More room for recurring creative":
+    "Plus de capacité pour créer régulièrement",
+  "Research and creative direction": "Recherche et direction créative",
+  "Saved brand rules and references":
+    "Règles de marque et références enregistrées",
+  "Competitor discovery": "Découverte des concurrents",
+  "A shared creative workspace": "Un espace créatif partagé",
+  "Priority support": "Assistance prioritaire",
+  "Access to new features": "Accès aux nouvelles fonctionnalités",
+  "A plan built around your business": "Une offre adaptée à votre entreprise",
+  "15 seats included": "15 sièges inclus",
+  "Creative workflows for your team":
+    "Des processus créatifs pour votre équipe",
+  "Brand context for every brief": "Le contexte de marque pour chaque brief",
+  "Help getting your team started": "Un accompagnement pour démarrer",
+  "A direct line to our team": "Un contact direct avec notre équipe",
+  "Let’s shape what you need together":
+    "Construisons ensemble l’offre qu’il vous faut",
+  "Start your 7 day trial": "Commencer l’essai gratuit de 7 jours",
+  "Opening billing…": "Ouverture du paiement…",
+  "Please retry.": "Veuillez réessayer.",
+  "Sign in": "Se connecter",
+  "Welcome to Narrativee!": "Bienvenue sur Narrativee !",
+  "Welcome back to Narrativee": "Ravi de vous revoir sur Narrativee",
+  "Continue with Google": "Continuer avec Google",
+  Or: "Ou",
+  Email: "E-mail",
+  Password: "Mot de passe",
+  Forgot: "Oublié ?",
+  "Enter your password": "Saisissez votre mot de passe",
+  "Sign up": "Créer un compte",
+  "Get started for free. No credit card required.":
+    "Commencez gratuitement. Aucune carte bancaire requise.",
+  Name: "Nom",
+  "Create a strong password": "Créez un mot de passe sécurisé",
+  "Create Account": "Créer un compte",
+  "Already have an account?": "Vous avez déjà un compte ?",
+  "Failed to sign in": "Échec de la connexion",
+  "Failed to sign up": "Échec de la création du compte",
+  "Your business website": "Site web de votre entreprise",
+  "Opening…": "Ouverture…",
+  "Enter a valid website.": "Saisissez une adresse web valide.",
+  "Open Brand Brain": "Ouvrir l’identité de marque",
+  "Brand Brain": "Identité de marque",
+  "Invite collaborators": "Inviter des collaborateurs",
+  "Invites coming soon": "Invitations bientôt disponibles",
+  Invite: "Inviter",
+  "Share canvas link": "Partager le lien du canevas",
+  "Link copied!": "Lien copié !",
+  Share: "Partager",
+  "Brand kit": "Kit de marque",
+  Products: "Produits",
+  References: "Références",
+  Feedback: "Retours",
+  "Everything your designer should remember, in one place.":
+    "Tout ce que votre designer doit retenir, au même endroit.",
+  "Brand Brain views": "Sections de l’identité de marque",
+  "Loading brand memory…": "Chargement de l’identité de marque…",
+  "References to explore with your designer.":
+    "Des références à explorer avec votre designer.",
+  "What worked well? What should change next time?":
+    "Qu’est-ce qui a bien fonctionné ? Que faudrait-il changer la prochaine fois ?",
+  "Save feedback": "Enregistrer les retours",
+  "Brand research": "Recherche de marque",
+  "Preparing the brand scan…": "Préparation de l’analyse de marque…",
+  "Reading the website and collecting brand signals…":
+    "Analyse du site et collecte des éléments de marque…",
+  "Building an evidence-based brand diagnosis…":
+    "Élaboration d’un diagnostic de marque fondé sur des éléments concrets…",
+  "Finding relevant competitors…": "Recherche de concurrents pertinents…",
+  "Reading the selected competitor websites…":
+    "Analyse des sites des concurrents sélectionnés…",
+  "Comparing positioning and visual patterns…":
+    "Comparaison des positionnements et des codes visuels…",
+  "Exploring the brand…": "Exploration de la marque…",
+  "Scan the website to understand the brand before exploring directions.":
+    "Analysez le site pour comprendre la marque avant d’explorer des pistes créatives.",
+  "Brand website URL": "Adresse du site de la marque",
+  "Starting…": "Démarrage…",
+  "Retry scan": "Relancer l’analyse",
+  Scan: "Analyser",
+  "Review findings and questions": "Consulter les résultats et les questions",
+  "Compare competitors (optional)": "Comparer des concurrents (facultatif)",
+  "Competitor landscape ready": "Analyse concurrentielle prête",
+  "Open project conversation": "Ouvrir la conversation du projet",
+  "Project conversation": "Conversation du projet",
+  "Back to projects": "Retour aux projets",
+  "Image settings": "Paramètres de l’image",
+  "New creative project": "Nouveau projet créatif",
+  "Restore sidebar width": "Rétablir la largeur du panneau",
+  "Expand sidebar": "Agrandir le panneau",
+  "Collapse conversation": "Réduire la conversation",
+  "Opening project…": "Ouverture du projet…",
+  Retry: "Réessayer",
+  "Start with your website": "Commencer avec votre site web",
+  "Loading studio workspace…": "Chargement de l’espace Studio…",
+  "Try again": "Réessayer",
+  "Select a brand to view studio creatives":
+    "Sélectionnez une marque pour voir les créations Studio",
+  "Choose a brand from the sidebar or create a new one to access your creatives and generate new campaign imagery.":
+    "Choisissez une marque dans la barre latérale pour accéder à vos créations et générer de nouveaux visuels de campagne.",
+  "Created Creatives": "Créations réalisées",
+  "Explore all creative variations generated so far on Studio for":
+    "Explorez toutes les créations réalisées dans Studio pour",
+  "Open Canvas": "Ouvrir le canevas",
+  "New Creative": "Nouvelle création",
+  "Opening Studio…": "Ouverture de Studio…",
+  "Recent Chats & Work": "Conversations et projets récents",
+  "New chat": "Nouvelle conversation",
+  creative: "création",
+  creatives: "créations",
+  "Creatives Board": "Galerie de créations",
+  All: "Tout",
+  Square: "Carré",
+  Portrait: "Portrait",
+  Landscape: "Paysage",
+  "Search creatives…": "Rechercher des créations…",
+  "Search creatives": "Rechercher des créations",
+  "Clear search": "Effacer la recherche",
+  Clear: "Effacer",
+  "No creatives created yet": "Aucune création pour le moment",
+  "Create your first campaign creative with Pixel. Describe your scene, pick formats, and your rendered creatives will automatically appear here in this gallery.":
+    "Créez votre premier visuel de campagne avec Pixel. Décrivez la scène, choisissez les formats et vos créations apparaîtront ici.",
+  "Create my first creative": "Créer ma première création",
+  "No creatives match your filter": "Aucune création ne correspond au filtre",
+  "Try adjusting your search terms or clearing format filters.":
+    "Modifiez votre recherche ou effacez les filtres de format.",
+  "Reset filters": "Réinitialiser les filtres",
+  "Included image models": "Modèles d’image inclus",
+  "Access to all {count} models": "Accès aux {count} modèles",
+  "Your brief is still here.": "Votre brief est toujours là.",
+  "Attach a photo of this product before generating.":
+    "Ajoutez une photo de ce produit avant de générer.",
+  "Selected creative": "Création sélectionnée",
+  "Retouching:": "Retouche :",
+  "Create a new image instead of retouching":
+    "Créer une nouvelle image au lieu de retoucher",
+  "Apply changes": "Appliquer les modifications",
+  Generate: "Générer",
+  "Describe what to change. Everything else stays the same…":
+    "Décrivez les changements souhaités. Le reste ne changera pas…",
+  "Describe the image you want to create…":
+    "Décrivez l’image que vous souhaitez créer…",
+  "Creative brief": "Brief créatif",
+  "Checking generation cost…": "Vérification du coût de génération…",
+  "Your creative project": "Votre projet créatif",
+  "Choose your product and describe the image you want. Your results and changes stay here.":
+    "Choisissez votre produit et décrivez l’image souhaitée. Vos résultats et modifications resteront ici.",
+  "Agent work details": "Détails du travail de l’agent",
+  "Creation details": "Détails de la création",
+  Thinking: "Réflexion",
+  "Preparing your creative…": "Préparation de votre création…",
+  "yourbrand.com": "votremarque.fr",
+  "yourstore.com": "votreboutique.fr",
+  "yourbusiness.com": "votreentreprise.fr",
+};
+
+const STORAGE_KEY = "narrativee-language";
+
+// Keep this module component-only so Fast Refresh preserves Studio drafts and focus.
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<AppLanguage>("en");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === "fr" || saved === "en") setLanguageState(saved);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = useCallback((next: AppLanguage) => {
+    window.localStorage.setItem(STORAGE_KEY, next);
+    setLanguageState(next);
+  }, []);
+
+  const t = useCallback(
+    (text: string) => (language === "fr" ? (french[text] ?? text) : text),
+    [language],
+  );
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}

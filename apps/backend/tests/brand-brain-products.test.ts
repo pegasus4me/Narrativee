@@ -48,6 +48,9 @@ test(
       "0021_billing.sql",
       "0023_brand_products.sql",
       "0024_trial_allowance.sql",
+      "0026_studio_campaigns.sql",
+      "0027_campaign_workflow_state.sql",
+      "0028_studio_project_product.sql",
     ]) {
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     }
@@ -317,6 +320,160 @@ test(
         ).status,
         404,
       );
+      const protectedProduct = await (
+        await call(
+          `${endpoint}/products`,
+          owner.cookie,
+          {
+            name: "Protected product",
+            description: "Keep my edited description",
+          },
+          "POST",
+        )
+      ).json();
+      const originalFetch = globalThis.fetch;
+      const originalKey = process.env.FIRECRAWL_API_KEY;
+      process.env.FIRECRAWL_API_KEY = "test-no-network";
+      let providerCalls = 0;
+      globalThis.fetch = async (input, init) => {
+        if (String(input) !== "https://api.firecrawl.dev/v2/scrape")
+          return originalFetch(input, init);
+        providerCalls++;
+        const request = JSON.parse(String(init?.body));
+        return Response.json({
+          success: true,
+          data: request.url.endsWith("/products/soap")
+            ? {
+                json: {
+                  products: [
+                    {
+                      name: "Extracted soap",
+                      description: "Actual soap description",
+                      url: "/products/soap",
+                      images: [
+                        `data:image/png;base64,${image.toString("base64")}`,
+                        "data:image/png;base64,YmFk",
+                      ],
+                    },
+                  ],
+                },
+              }
+            : {
+                links: [
+                  "https://acme.example/products/soap",
+                  "https://unrelated.example/products/other",
+                ],
+                json: {
+                  products: [
+                    {
+                      name: "Orange chocolate",
+                      description: "Must not restore archived chocolate",
+                      url: "/products/orange",
+                      images: [],
+                    },
+                    {
+                      name: "Protected product",
+                      description: "Must not overwrite manual edits",
+                      url: "/products/protected",
+                      images: [],
+                    },
+                  ],
+                },
+              },
+        });
+      };
+      try {
+        assert.equal(
+          (await call(`${endpoint}/products/extract`, "", {}, "POST")).status,
+          401,
+        );
+        assert.equal(
+          (
+            await call(
+              `${endpoint}/products/extract`,
+              stranger.cookie,
+              {},
+              "POST",
+            )
+          ).status,
+          404,
+        );
+        assert.equal(providerCalls, 0);
+        const extraction = await call(
+          `${endpoint}/products/extract`,
+          owner.cookie,
+          {},
+          "POST",
+        );
+        assert.equal(extraction.status, 200);
+        const result = await extraction.json();
+        assert.equal(result.imported, 1);
+        assert.equal(result.photos, 1);
+        assert.ok(
+          result.warnings.some((warning: string) =>
+            warning.includes("could not be imported"),
+          ),
+        );
+        const library = await (await call(endpoint, owner.cookie)).json();
+        const extracted = library.products.find(
+          (entry: { name: string }) => entry.name === "Extracted soap",
+        );
+        assert.equal(extracted.description, "Actual soap description");
+        assert.equal(
+          library.products.find(
+            (entry: { id: string }) => entry.id === protectedProduct.id,
+          ).description,
+          "Keep my edited description",
+        );
+        assert.equal(library.products.length, 2);
+        const photo = library.assets.find(
+          (asset: { productId: string }) => asset.productId === extracted.id,
+        );
+        assert.ok(photo);
+        assert.equal(photo.sourceUrl, "https://acme.example/products/soap");
+        assert.equal(
+          (await call(`${endpoint}/assets/${photo.id}`, owner.cookie)).status,
+          200,
+        );
+        assert.equal(
+          (await call(`${endpoint}/assets/${photo.id}`, stranger.cookie))
+            .status,
+          404,
+        );
+        const repeated = await (
+          await call(`${endpoint}/products/extract`, owner.cookie, {}, "POST")
+        ).json();
+        assert.equal(repeated.imported, 0);
+        assert.equal(repeated.photos, 0);
+        assert.equal(
+          (await (await call(endpoint, owner.cookie)).json()).assets.length,
+          1,
+        );
+        assert.equal(
+          (
+            await call(
+              `${endpoint}/products/${extracted.id}`,
+              owner.cookie,
+              undefined,
+              "DELETE",
+            )
+          ).status,
+          204,
+        );
+        const afterRemoval = await (
+          await call(`${endpoint}/products/extract`, owner.cookie, {}, "POST")
+        ).json();
+        assert.equal(afterRemoval.imported, 0);
+        assert.equal(afterRemoval.photos, 0);
+        assert.equal(
+          (await (await call(endpoint, owner.cookie)).json()).products.length,
+          1,
+        );
+      } finally {
+        globalThis.fetch = originalFetch;
+        if (originalKey === undefined) delete process.env.FIRECRAWL_API_KEY;
+        else process.env.FIRECRAWL_API_KEY = originalKey;
+      }
     } finally {
       await new Promise<void>((resolve, reject) =>
         server.close((error) => (error ? reject(error) : resolve())),

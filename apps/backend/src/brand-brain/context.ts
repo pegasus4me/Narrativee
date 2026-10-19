@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "../auth/auth";
 import {
   brandProduct,
@@ -6,8 +6,15 @@ import {
   brandBrainItem,
 } from "../auth/schema/schema";
 import { syncWebsiteBrain } from "./website-sync";
+import { businessContextKeys } from "./business-context.schema";
 
 export interface BrandBrainContext {
+  businessContext?: {
+    customerCategory?: string;
+    ageRange?: string;
+    customerProfile: string;
+    expectations: string;
+  };
   products?: Array<{
     id: string;
     name: string;
@@ -34,7 +41,7 @@ export interface BrandBrainContext {
 type Item = Pick<
   typeof brandBrainItem.$inferSelect,
   "kind" | "category" | "content" | "source"
-> & { sourceUrl?: string | null };
+> & { sourceUrl?: string | null; sourceKey?: string | null };
 type Asset = Pick<
   typeof brandBrainAsset.$inferSelect,
   "kind" | "category" | "caption" | "filename"
@@ -47,7 +54,28 @@ export function compileBrandBrainContext(
     Pick<typeof brandProduct.$inferSelect, "id" | "name" | "description">
   > = [],
 ): BrandBrainContext {
+  const businessItems = items.filter(
+    (item) => item.kind === "rule" && item.source === "user",
+  );
   return {
+    businessContext: {
+      ageRange:
+        businessItems.find(
+          (item) => item.sourceKey === businessContextKeys.ageRange,
+        )?.content ?? "All ages",
+      customerCategory:
+        businessItems.find(
+          (item) => item.sourceKey === businessContextKeys.customerCategory,
+        )?.content ?? "",
+      customerProfile:
+        businessItems.find(
+          (item) => item.sourceKey === businessContextKeys.customerProfile,
+        )?.content ?? "",
+      expectations:
+        businessItems.find(
+          (item) => item.sourceKey === businessContextKeys.expectations,
+        )?.content ?? "",
+    },
     products: products.map((product) => ({
       ...product,
       photoIds: assets
@@ -55,7 +83,14 @@ export function compileBrandBrainContext(
         .map((asset) => asset.id!),
     })),
     approvedRules: items
-      .filter((item) => item.kind === "rule" && item.source === "user")
+      .filter(
+        (item) =>
+          item.kind === "rule" &&
+          item.source === "user" &&
+          !Object.values(businessContextKeys).some(
+            (key) => key === item.sourceKey,
+          ),
+      )
       .map(({ category, content, source }) => ({ category, content, source })),
     websiteObservations: items
       .filter((item) => item.source === "discovery")
@@ -98,7 +133,12 @@ export async function loadBrandBrainContext(
           isNull(brandBrainItem.archivedAt),
         ),
       )
-      .orderBy(desc(brandBrainItem.createdAt))
+      .orderBy(
+        desc(
+          sql`case when ${brandBrainItem.sourceKey} in (${businessContextKeys.customerCategory}, ${businessContextKeys.ageRange}, ${businessContextKeys.customerProfile}, ${businessContextKeys.expectations}) then 1 else 0 end`,
+        ),
+        desc(brandBrainItem.createdAt),
+      )
       .limit(100),
     db
       .select()

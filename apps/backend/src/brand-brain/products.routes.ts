@@ -4,12 +4,23 @@ import { z } from "zod";
 import { db } from "../auth/auth";
 import { brandProduct, brandBrainAsset } from "../auth/schema/schema";
 import { BrainError, handle, ownedBrand } from "./brain-http";
+import { extractBrandProducts } from "./product-extraction";
+import { requireTrialAccess } from "../usage/usage.routes";
 
 const input = z.object({
   name: z.string().trim().min(1).max(160),
   description: z.string().trim().min(1).max(4000),
 });
 export const productsRouter = Router({ mergeParams: true });
+
+productsRouter.post(
+  "/extract",
+  requireTrialAccess,
+  handle(async (request, response) => {
+    const brandId = await ownedBrand(request);
+    response.json(await extractBrandProducts(brandId));
+  }),
+);
 
 productsRouter.post(
   "/",

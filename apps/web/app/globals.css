@@ -6,19 +6,39 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* Add 1px to type without changing the root size used by spacing and icons. */
+  --text-xs: calc(0.75rem + 1px);
+  --text-sm: calc(0.875rem + 1px);
+  --text-base: calc(1rem + 1px);
+  --text-lg: calc(1.125rem + 1px);
+  --text-xl: calc(1.25rem + 1px);
+  --text-2xl: calc(1.5rem + 1px);
+  --text-3xl: calc(1.875rem + 1px);
+  --text-4xl: calc(2.25rem + 1px);
+  --text-5xl: calc(3rem + 1px);
+  --text-6xl: calc(3.75rem + 1px);
+  --text-7xl: calc(4.5rem + 1px);
+  --text-8xl: calc(6rem + 1px);
+  --text-9xl: calc(8rem + 1px);
   --font-sans:
-    var(--font-sf-rounded), ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-sf-rounded: var(--font-sf-rounded), ui-rounded, "SF Pro Rounded", sans-serif;
-  --font-urbanist: var(--font-urbanist);
-  --font-manrope: var(--font-manrope);
+    -apple-system, BlinkMacSystemFont, "SF Pro", "SF Pro Display", "SF Pro Text",
+    var(--font-sf-pro), var(--font-sf-rounded), ui-sans-serif, system-ui, sans-serif;
+  --font-sf-pro:
+    -apple-system, BlinkMacSystemFont, "SF Pro", "SF Pro Display", "SF Pro Text",
+    var(--font-sf-pro), var(--font-sf-rounded), ui-sans-serif, system-ui, sans-serif;
+  --font-sf-rounded:
+    var(--font-sf-pro), -apple-system, BlinkMacSystemFont, "SF Pro", "SF Pro Rounded", sans-serif;
+  --font-urbanist: var(--font-sans);
+  --font-manrope: var(--font-sans);
   --font-geist-mono: var(--font-geist-mono);
-  --font-instrument: var(--font-instrument);
-  --font-jetbrains: var(--font-jetbrains);
-  --font-stack: var(--font-stack, var(--font-stack-sans-notch));
-  --font-stack-sans: var(--font-stack, var(--font-stack-sans-notch));
-  --font-stack-sans-notch: var(--font-stack-sans-notch, var(--font-stack));
-  --font-stack-notch: var(--font-stack-sans-notch, var(--font-stack));
-  --font-belleza: var(--font-belleza);
+  --font-instrument: var(--font-sans);
+  --font-jetbrains: var(--font-sans);
+  --font-stack: var(--font-sans);
+  --font-stack-sans: var(--font-sans);
+  --font-stack-sans-notch: var(--font-sans);
+  --font-stack-notch: var(--font-sans);
+  --font-belleza: var(--font-sans);
+  --font-petrona: var(--font-sans);
   --color-brand: #e99ab1;
   --color-secondary: #78ff93;
   --color-tertiary: #ff78e4;
@@ -98,8 +118,15 @@
 :root {
   color-scheme: light;
   /* Font Family Aliases */
-  --font-stack-sans-notch: var(--font-stack);
-  --font-stack-notch: var(--font-stack);
+  --font-sf-rounded: var(--font-sf-pro);
+  --font-petrona: var(--font-sans);
+  --font-instrument: var(--font-sans);
+  --font-manrope: var(--font-sans);
+  --font-belleza: var(--font-sans);
+  --font-stack: var(--font-sans);
+  --font-stack-sans: var(--font-sans);
+  --font-stack-sans-notch: var(--font-sans);
+  --font-stack-notch: var(--font-sans);
 
   /* New Landing Page Structure Variables */
   --landing-background: #151b16;
@@ -228,26 +255,26 @@
 
 .studio-theme {
   color-scheme: light;
-  --text-xs: 0.875rem;
-  --text-sm: 1rem;
-  --text-base: 1.125rem;
-  --text-lg: 1.1875rem;
-  --text-xl: 1.3125rem;
-  --text-2xl: 1.5625rem;
-  --text-3xl: 1.9375rem;
+  --text-xs: calc(0.875rem + 1px);
+  --text-sm: calc(1rem + 1px);
+  --text-base: calc(1.125rem + 1px);
+  --text-lg: calc(1.1875rem + 1px);
+  --text-xl: calc(1.3125rem + 1px);
+  --text-2xl: calc(1.5625rem + 1px);
+  --text-3xl: calc(1.9375rem + 1px);
   font-size: var(--text-base);
-}
-
-.studio-theme [class~="text-[10px]"] {
-  font-size: 11px;
 }
 
 .studio-theme [class~="text-[11px]"] {
   font-size: 12px;
 }
 
-.studio-theme [class~="text-[28px]"] {
-  font-size: 29px;
+.studio-theme [class~="text-[12px]"] {
+  font-size: 13px;
+}
+
+.studio-theme [class~="text-[29px]"] {
+  font-size: 30px;
 }
 
 .light {
@@ -300,8 +327,29 @@
 
   body {
     @apply bg-background text-foreground;
+    font-size: var(--text-base);
     font-family:
-      var(--font-sf-rounded), ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -apple-system,
+      BlinkMacSystemFont,
+      "SF Pro",
+      "SF Pro Display",
+      "SF Pro Text",
+      var(--font-sf-pro),
+      var(--font-sf-rounded),
+      ui-sans-serif,
+      system-ui,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: inherit;
   }
 }
 
@@ -375,18 +423,17 @@
 }
 
 .theme-landing .font-mono {
-  font-family: var(--font-jetbrains), "JetBrains Mono", monospace;
+  font-family: ui-monospace, "SF Mono", var(--font-geist-mono), monospace;
 }
 
 .theme-landing .font-display {
-  font-family: var(--font-instrument), "Instrument Sans", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Landing Page Custom Utilities and Keyframes */
 @layer utilities {
   .font-display {
-    font-family:
-      var(--font-instrument), "Instrument Sans", system-ui, sans-serif;
+    font-family: var(--font-sans);
   }
 
   .text-stroke {
@@ -540,6 +587,11 @@
   .sidebar-copy {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  [data-sidebar-collapsed="true"] .sidebar-row {
+    width: 36px;
+    padding-inline: 8px;
   }
 
   [data-sidebar-collapsed="true"] .sidebar-copy,

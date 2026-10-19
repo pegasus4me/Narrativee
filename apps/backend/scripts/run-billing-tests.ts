@@ -26,11 +26,21 @@ async function main() {
       file: "deployment-schema.test.ts",
       prefix: "deployment_schema_test",
     },
+    onboarding: {
+      file: "onboarding-flow.test.ts",
+      prefix: "onboarding_flow_test",
+    },
+    "analysis-recovery": {
+      file: "analysis-recovery.test.ts",
+      prefix: "analysis_recovery_test",
+    },
   };
   const suites =
     suite === "ci"
       ? [
           "schema",
+          "onboarding",
+          "analysis-recovery",
           "brands",
           "products",
           "studio",

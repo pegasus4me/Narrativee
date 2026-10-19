@@ -1,14 +1,26 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
+import Link from "next/link";
+import { useLanguage } from "../providers/language-context";
 import { getStudioProject, type StudioProject } from "@/lib/api/studio";
 import BrandBrainPanel from "@/app/workspace/brand-brain/BrandBrainPanel";
 import StudioResearchPanel from "./StudioResearchPanel";
 import StudioHeader from "./StudioHeader";
 import StudioProjectName from "./StudioProjectName";
 import { STUDIO_VIEW_EVENT, type StudioView } from "./StudioAgentPanel";
+import { DeleteStudioProjectButton } from "./StudioTrashButton";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/motion/breadcrumb";
 
 export default function StudioWorkspace({
   projectId,
@@ -17,6 +29,8 @@ export default function StudioWorkspace({
   projectId?: string;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
+  const router = useRouter();
   const [project, setProject] = useState<StudioProject | null>(null);
   const [view, setView] = useState<StudioView>("canvas");
   const [error, setError] = useState<string | null>(null);
@@ -62,29 +76,81 @@ export default function StudioWorkspace({
     >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
         <header className="flex h-12 shrink-0 items-center gap-3 px-4">
-          <span className="text-sm font-medium tracking-tight text-neutral-300">
-            Narrativee
-          </span>
-          <span className="text-neutral-300">/</span>
-          <span className="min-w-0 truncate text-sm text-neutral-300">
-            {project?.brandName ?? "Studio"}
-          </span>
-          <span className="text-neutral-300">/</span>
-          {project ? (
-            <StudioProjectName
-              key={project.id}
+          <Link
+            href={
+              project?.campaignId
+                ? `/workspace/campaigns/${project.campaignId}`
+                : "/workspace/studio"
+            }
+            aria-label={t(
+              project?.campaignId ? "Back to campaign" : "Back to campaigns",
+            )}
+            title={project?.campaignTitle ?? t("Campaigns")}
+            className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <ArrowLeft size={16} />
+          </Link>
+          <Breadcrumb className="min-w-0 flex-1">
+            <BreadcrumbList className="flex-nowrap overflow-hidden text-xs">
+              <BreadcrumbItem key="brand" className="min-w-0">
+                <span className="min-w-0 truncate px-2 text-xs text-muted-foreground">
+                  {project?.brandName ?? "Studio"}
+                </span>
+              </BreadcrumbItem>
+              {project?.campaignId && (
+                <BreadcrumbItem
+                  key={`campaign-${project.campaignId}`}
+                  className="min-w-0"
+                >
+                  <BreadcrumbSeparator>&gt;</BreadcrumbSeparator>
+                  <BreadcrumbLink
+                    render={(props) => (
+                      <Link
+                        href={`/workspace/campaigns/${project.campaignId}`}
+                        {...props}
+                      />
+                    )}
+                    className="max-w-40 truncate"
+                  >
+                    {project.campaignTitle ?? t("Campaign")}
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+              )}
+              <BreadcrumbItem key={`project-${project?.id ?? "loading"}`} className="min-w-0">
+                <BreadcrumbSeparator>&gt;</BreadcrumbSeparator>
+                <BreadcrumbPage className="min-w-0 !px-0">
+                  {project ? (
+                    <StudioProjectName
+                      key={project.id}
+                      projectId={project.id}
+                      title={project.title ?? "Untitled"}
+                      onRenamed={(title) => {
+                        setProject((current) =>
+                          current ? { ...current, title } : current,
+                        );
+                        setRevision((value) => value + 1);
+                      }}
+                      onError={setError}
+                    />
+                  ) : (
+                    <span className="text-sm font-semibold">Untitled</span>
+                  )}
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          {project && project.kind !== "discovery" && (
+            <DeleteStudioProjectButton
               projectId={project.id}
               title={project.title ?? "Untitled"}
-              onRenamed={(title) => {
-                setProject((current) =>
-                  current ? { ...current, title } : current,
-                );
-                setRevision((value) => value + 1);
-              }}
-              onError={setError}
+              onDeleted={() =>
+                router.replace(
+                  project.campaignId
+                    ? `/workspace/campaigns/${project.campaignId}`
+                    : "/workspace/studio",
+                )
+              }
             />
-          ) : (
-            <span className="text-md">Untitled</span>
           )}
           <StudioHeader canOpenBrandBrain={Boolean(project)} />
         </header>
@@ -117,6 +183,7 @@ export default function StudioWorkspace({
                 <BrandBrainPanel
                   key={project.brandId}
                   brandId={project.brandId}
+                  website={project.brandUrl}
                 />
               </Dialog.Content>
             </Dialog.Portal>

@@ -6,7 +6,7 @@ import { CheckCircle2, X } from "lucide-react";
 import { Loader } from "@/components/motion/loader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSiteAnalysis, type SiteAnalysis } from "@/lib/api/analysis";
-import { studioPath } from "@/lib/api/brands";
+import { campaignsPath } from "@/lib/api/brands";
 import { useBrands } from "./BrandProvider";
 import BrandScanProgress from "./BrandScanProgress";
 
@@ -84,7 +84,7 @@ export default function BrandScanDialog() {
   }, [analysisId, open]);
 
   function close() {
-    if (active?.id) router.replace(studioPath(active.id));
+    if (active?.id) router.replace(campaignsPath(active.id));
   }
 
   const failed =
@@ -136,7 +136,8 @@ export default function BrandScanDialog() {
             {failed
               ? (analysis?.error ?? "The website scan could not be completed.")
               : complete
-                ? "Your brand context is ready. You can continue working in Studio."
+                ? (analysis?.error ??
+                  "Your brand context is ready. You can continue working in Studio.")
                 : (error ?? statusLabel(analysis))}
           </Dialog.Description>
           {!failed && !error && <BrandScanProgress analysis={analysis} />}

@@ -106,7 +106,7 @@ export function BrandBrainPalette({ brain }: { brain: BrandBrainController }) {
                 onChange={(event) => setHex(event.target.value.toUpperCase())}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
-              <span className="absolute inset-x-2 bottom-2 rounded bg-white/90 py-1 text-center text-[10px] font-medium text-zinc-700 pointer-events-none">
+              <span className="absolute inset-x-2 bottom-2 rounded bg-white/90 py-1 text-center text-[11px] font-medium text-zinc-700 pointer-events-none">
                 Pick color
               </span>
             </label>

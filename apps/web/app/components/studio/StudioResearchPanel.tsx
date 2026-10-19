@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader } from "@/components/motion/loader";
 import { startStudioResearch, type StudioProject } from "@/lib/api/studio";
 import StudioCompetitorPicker from "./StudioCompetitorPicker";
+import { useLanguage } from "../providers/language-context";
 
 const runningStatuses = new Set([
   "queued",
@@ -14,22 +15,22 @@ const runningStatuses = new Set([
   "comparing_competitors",
 ]);
 
-function progressText(status: string): string {
+function progressText(status: string, t: (text: string) => string): string {
   switch (status) {
     case "queued":
-      return "Preparing the brand scan…";
+      return t("Preparing the brand scan…");
     case "scraping":
-      return "Reading the website and collecting brand signals…";
+      return t("Reading the website and collecting brand signals…");
     case "synthesizing":
-      return "Building an evidence-based brand diagnosis…";
+      return t("Building an evidence-based brand diagnosis…");
     case "discovering_competitors":
-      return "Finding relevant competitors…";
+      return t("Finding relevant competitors…");
     case "scanning_competitors":
-      return "Reading the selected competitor websites…";
+      return t("Reading the selected competitor websites…");
     case "comparing_competitors":
-      return "Comparing positioning and visual patterns…";
+      return t("Comparing positioning and visual patterns…");
     default:
-      return "Exploring the brand…";
+      return t("Exploring the brand…");
   }
 }
 
@@ -48,6 +49,7 @@ export default function StudioResearchPanel({
   exploreLabel?: string;
   onboarding?: boolean;
 }) {
+  const { t } = useLanguage();
   const analysis = project.analysis;
   const isRunning = Boolean(analysis && runningStatuses.has(analysis.status));
   const needsCompetitors =
@@ -77,14 +79,18 @@ export default function StudioResearchPanel({
   }
 
   return (
-    <section aria-label="Brand research" className="mb-6 pb-6 p-2">
-      <h2 className="text-sm font-medium text-ink">Brand research</h2>
+    <section aria-label={t("Brand research")} className="mb-6 pb-6 p-2">
+      <h2 className="text-sm font-medium text-ink">{t("Brand research")}</h2>
 
       {isRunning && analysis && (
         <div className="mt-3 space-y-3" role="status" aria-live="polite">
           <div className="flex items-start gap-2 text-sm leading-6 text-ink-2">
-            <Loader variant="dither" size={16} label="Research in progress" />
-            <span>{progressText(analysis.status)}</span>
+            <Loader
+              variant="dither"
+              size={16}
+              label={t("Research in progress")}
+            />
+            <span>{progressText(analysis.status, t)}</span>
           </div>
           <div className="h-1 overflow-hidden rounded-full bg-hover-2">
             <div
@@ -100,8 +106,9 @@ export default function StudioResearchPanel({
       {(!analysis || analysis.status === "failed") && (
         <div className="mt-3 space-y-3">
           <p className="text-sm leading-6 text-ink-2">
-            Scan the website to understand the brand before exploring
-            directions.
+            {t(
+              "Scan the website to understand the brand before exploring directions.",
+            )}
           </p>
           <form
             onSubmit={(event) => {
@@ -116,7 +123,7 @@ export default function StudioResearchPanel({
               value={website}
               onChange={(event) => setWebsite(event.target.value)}
               placeholder="https://company.com"
-              aria-label="Brand website URL"
+              aria-label={t("Brand website URL")}
               className="min-w-0 flex-1 rounded-lg border border-line-strong bg-field px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             />
             <button
@@ -125,10 +132,10 @@ export default function StudioResearchPanel({
               className="rounded-lg bg-ink px-3 py-2 text-sm font-medium text-surface disabled:opacity-50"
             >
               {working || busy
-                ? "Starting…"
+                ? t("Starting…")
                 : analysis?.status === "failed"
-                  ? "Retry scan"
-                  : "Scan"}
+                  ? t("Retry scan")
+                  : t("Scan")}
             </button>
           </form>
         </div>
@@ -141,7 +148,7 @@ export default function StudioResearchPanel({
           </p>
           <details className="text-sm text-ink-2">
             <summary className="cursor-pointer font-medium text-ink">
-              Review findings and questions
+              {t("Review findings and questions")}
             </summary>
             <div className="mt-2 space-y-3">
               {analysis.diagnosis.observations.slice(0, 3).map((item) => (
@@ -162,7 +169,7 @@ export default function StudioResearchPanel({
         (onboarding ? (
           <details className="mt-5 text-sm text-ink-2">
             <summary className="cursor-pointer">
-              Compare competitors (optional)
+              {t("Compare competitors (optional)")}
             </summary>
             <StudioCompetitorPicker analysis={analysis} onUpdated={onUpdated} />
           </details>
@@ -173,7 +180,7 @@ export default function StudioResearchPanel({
       {analysis?.competitorAnalysis && (
         <details className="mt-4 text-sm text-ink-2">
           <summary className="cursor-pointer font-medium text-ink">
-            Competitor landscape ready
+            {t("Competitor landscape ready")}
           </summary>
           <div className="mt-2 space-y-2">
             {analysis.competitorAnalysis.categoryPatterns

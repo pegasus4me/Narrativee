@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React, { act, useState } from "react";
 import { getEnv } from "fabric/node";
+import { LanguageProvider } from "../app/components/providers/LanguageProvider";
 test("the brief selects Brand Brain references, retries loading, and preserves products and retouches", async (t) => {
   const environment = getEnv();
   const window = environment.document.defaultView!;
+  t.mock.getter(window, "localStorage", () => ({ getItem: () => null }));
   const globals = {
     window,
     document: environment.document,
@@ -167,7 +169,13 @@ test("the brief selects Brand Brain references, retries loading, and preserves p
         );
     });
   try {
-    await act(async () => root.render(<Harness />));
+    await act(async () =>
+      root.render(
+        <LanguageProvider>
+          <Harness />
+        </LanguageProvider>,
+      ),
+    );
     assert.equal(
       container
         .querySelector('[aria-label="Generate"]')

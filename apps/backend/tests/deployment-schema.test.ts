@@ -34,7 +34,36 @@ test(
         "INSERT INTO brand_product (brand_id, name, description) VALUES ($1, 'Test product', 'Saved before replay')",
         [brand.id],
       );
+      const campaign = (
+        await pool.query(
+          "INSERT INTO studio_campaign (brand_id, user_id, title) VALUES ($1, 'deployment-test', 'Saved campaign') RETURNING id",
+          [brand.id],
+        )
+      ).rows[0];
+      const project = (
+        await pool.query(
+          "INSERT INTO studio_project (brand_id, user_id, campaign_id) VALUES ($1, 'deployment-test', $2) RETURNING id",
+          [brand.id, campaign.id],
+        )
+      ).rows[0];
       await migrate();
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT campaign_id FROM studio_project WHERE id=$1",
+            [project.id],
+          )
+        ).rows[0].campaign_id,
+        campaign.id,
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT relrowsecurity FROM pg_class WHERE oid='studio_campaign'::regclass",
+          )
+        ).rows[0].relrowsecurity,
+        true,
+      );
       assert.equal(
         (
           await pool.query(

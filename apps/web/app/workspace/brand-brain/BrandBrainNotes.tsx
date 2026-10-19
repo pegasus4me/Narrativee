@@ -22,7 +22,10 @@ export function BrandBrainNotes({
   const [content, setContent] = useState("");
   const items =
     brain.data?.items.filter(
-      (item) => item.kind === kind && categories.includes(item.category),
+      (item) =>
+        item.kind === kind &&
+        categories.includes(item.category) &&
+        !item.sourceKey?.startsWith("business:"),
     ) ?? [];
 
   async function submit(event: FormEvent) {

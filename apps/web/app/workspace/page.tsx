@@ -254,7 +254,7 @@ function WorkspaceContent() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-white/[0.08]">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="size-3" />
               Evidence-Backed Diagnosis
             </span>
@@ -371,7 +371,7 @@ function WorkspaceContent() {
                 <p className="text-xs font-semibold text-neutral-900 dark:text-white">
                   {q.question}
                 </p>
-                <p className="text-[11px] text-neutral-500 dark:text-zinc-400 italic">
+                <p className="text-[12px] text-neutral-500 dark:text-zinc-400 italic">
                   Why this matters: {q.reason}
                 </p>
 
@@ -389,7 +389,7 @@ function WorkspaceContent() {
                             [qIndex]: isSelected ? "" : opt,
                           }))
                         }
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer border ${
+                        className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer border ${
                           isSelected
                             ? "bg-secondary text-black border-secondary"
                             : "bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500"
@@ -425,10 +425,10 @@ function InferenceCard({ inference }: { inference: Inference }) {
   return (
     <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-5 shadow-sm space-y-3">
       <div className="flex items-center justify-between">
-        <span className="inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 capitalize">
+        <span className="inline-flex rounded-md bg-emerald-500/10 px-2 py-0.5 text-[12px] font-medium text-emerald-600 dark:text-emerald-400 capitalize">
           {typeLabels[inference.type] || inference.type}
         </span>
-        <span className="text-[11px] font-medium text-neutral-500 dark:text-zinc-400 tabular-nums">
+        <span className="text-[12px] font-medium text-neutral-500 dark:text-zinc-400 tabular-nums">
           {confidencePct}% confidence
         </span>
       </div>
@@ -442,7 +442,7 @@ function InferenceCard({ inference }: { inference: Inference }) {
           <button
             type="button"
             onClick={() => setShowEvidence((prev) => !prev)}
-            className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+            className="flex items-center gap-1 text-[12px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
           >
             <Quote className="size-3" />
             <span>
@@ -456,10 +456,10 @@ function InferenceCard({ inference }: { inference: Inference }) {
             <div className="mt-2 space-y-2 border-l-2 border-emerald-500/40 pl-3 pt-1">
               {inference.evidence.map((ev, i) => (
                 <div key={i} className="text-xs space-y-0.5">
-                  <p className="text-neutral-700 dark:text-zinc-300 font-mono text-[11px] bg-zinc-100 dark:bg-zinc-800/80 p-2 rounded">
+                  <p className="text-neutral-700 dark:text-zinc-300 font-mono text-[12px] bg-zinc-100 dark:bg-zinc-800/80 p-2 rounded">
                     &ldquo;{ev.sourceText}&rdquo;
                   </p>
-                  <p className="text-[10px] text-neutral-400 dark:text-zinc-500 truncate">
+                  <p className="text-[11px] text-neutral-400 dark:text-zinc-500 truncate">
                     Source: {ev.sourceUrl}
                   </p>
                 </div>
@@ -488,10 +488,10 @@ function ObservationCard({ observation }: { observation: Observation }) {
   return (
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/30 p-4 space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="inline-flex rounded px-2 py-0.5 text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-neutral-600 dark:text-zinc-300">
+        <span className="inline-flex rounded px-2 py-0.5 text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 text-neutral-600 dark:text-zinc-300">
           {typeLabels[observation.type] || observation.type}
         </span>
-        <span className="text-[10px] text-neutral-400 tabular-nums">
+        <span className="text-[11px] text-neutral-400 tabular-nums">
           {Math.round(observation.confidence * 100)}%
         </span>
       </div>
@@ -505,12 +505,12 @@ function ObservationCard({ observation }: { observation: Observation }) {
           <button
             type="button"
             onClick={() => setShowEvidence((prev) => !prev)}
-            className="text-[10px] text-neutral-500 dark:text-zinc-400 hover:text-emerald-500 cursor-pointer underline"
+            className="text-[11px] text-neutral-500 dark:text-zinc-400 hover:text-emerald-500 cursor-pointer underline"
           >
             {showEvidence ? "Hide quote" : "Quoted source"}
           </button>
           {showEvidence && (
-            <p className="mt-1.5 text-[11px] font-mono text-neutral-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/60 p-1.5 rounded">
+            <p className="mt-1.5 text-[12px] font-mono text-neutral-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/60 p-1.5 rounded">
               &ldquo;{observation.evidence[0]?.sourceText}&rdquo;
             </p>
           )}

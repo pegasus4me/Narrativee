@@ -17,7 +17,7 @@ import {
   getBrand,
   listBrands,
   removeBrand,
-  studioPath,
+  campaignsPath,
   type Brand,
 } from "@/lib/api/brands";
 import { getSiteAnalysis } from "@/lib/api/analysis";
@@ -96,7 +96,9 @@ export function BrandProvider({ children }: { children: ReactNode }) {
             error: null,
             legacyId: null,
           });
-          router.replace(studioPath(created.id, Boolean(created.analysisId)));
+          router.replace(
+            campaignsPath(created.id, Boolean(created.analysisId)),
+          );
           return;
         }
         const targetId =
@@ -166,7 +168,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
           active?.id &&
           (analysisId || (!brandId && pendingId))
         )
-          router.replace(studioPath(active.id));
+          router.replace(campaignsPath(active.id));
       } catch (error) {
         if (!cancelled)
           setState({
@@ -205,7 +207,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       brands: [brand, ...current.brands.filter((item) => item.id !== brand.id)],
     }));
     window.sessionStorage.setItem("active_brand_id", brand.id);
-    router.push(studioPath(brand.id, showScan && Boolean(brand.analysisId)));
+    router.push(campaignsPath(brand.id, showScan && Boolean(brand.analysisId)));
   }
 
   async function remove(brand: Brand) {
@@ -240,7 +242,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       // Restricted browser storage must not turn successful deletion into an error.
     }
     if (removingActive)
-      router.replace(next ? studioPath(next.id) : "/workspace/studio");
+      router.replace(next ? campaignsPath(next.id) : "/workspace/campaigns");
     return result.warning;
   }
 

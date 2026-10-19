@@ -1,4 +1,4 @@
-import { studioPath } from "./api/brands";
+import { campaignsPath } from "./api/brands";
 
 export function authDestination(): string {
   if (typeof window === "undefined") return "/workspace/onboarding";
@@ -12,14 +12,17 @@ export function authDestination(): string {
         ([
           "/workspace",
           "/workspace/studio",
+          "/workspace/campaigns",
           "/workspace/discovery",
           "/workspace/onboarding",
-        ].includes(
-          target.pathname,
-        ) ||
-          target.pathname.startsWith("/workspace/studio/"))
+        ].includes(target.pathname) ||
+          target.pathname.startsWith("/workspace/studio/") ||
+          target.pathname.startsWith("/workspace/campaigns/"))
       ) {
-        if (target.pathname === "/workspace" && !target.searchParams.has("analysisId")) {
+        if (
+          target.pathname === "/workspace" &&
+          !target.searchParams.has("analysisId")
+        ) {
           return "/workspace/onboarding";
         }
         if (
@@ -37,7 +40,7 @@ export function authDestination(): string {
   }
   const brandId =
     params.get("brandId") || window.sessionStorage.getItem("pending_brand_id");
-  if (brandId) return studioPath(brandId);
+  if (brandId) return campaignsPath(brandId);
   const analysisId = params.get("analysisId");
   return analysisId
     ? `/workspace?analysisId=${encodeURIComponent(analysisId)}`

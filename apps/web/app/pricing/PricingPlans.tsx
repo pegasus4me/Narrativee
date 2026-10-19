@@ -9,8 +9,10 @@ import { useQuery } from "@tanstack/react-query";
 import { billingRequest, type PlanCatalog } from "@/lib/api/billing";
 import { pricingPlans, PLAN_CREDITS } from "./pricingData";
 import PricingModels from "./PricingModels";
+import { useLanguage } from "../components/providers/language-context";
 
 export default function PricingPlans() {
+  const { t } = useLanguage();
   const [yearly, setYearly] = useState(true);
   const { data: catalog } = useQuery({
     queryKey: ["billing-plans"],
@@ -19,7 +21,7 @@ export default function PricingPlans() {
   });
 
   return (
-    <section aria-label="Narrativee plans">
+    <section aria-label={t("Narrativee plans")}>
       <div className="mb-8 flex items-center justify-center gap-3 sm:mb-16">
         <div
           className="flex items-center gap-[3px] rounded-full border border-[#f0f0f0] bg-neutral-50 p-1"
@@ -35,7 +37,7 @@ export default function PricingPlans() {
                 : "text-[#525252] hover:text-[#171717]"
             }`}
           >
-            Pay monthly
+            {t("Pay monthly")}
           </button>
           <button
             type="button"
@@ -47,15 +49,18 @@ export default function PricingPlans() {
                 : "text-[#525252] hover:text-[#171717]"
             }`}
           >
-            Pay yearly
+            {t("Pay yearly")}
           </button>
         </div>
-        <span className="text-sm font-semibold text-tertiary">Save 20%</span>
+        <span className="text-sm font-semibold text-tertiary">
+          {t("Save 20%")}
+        </span>
       </div>
 
       <div className="mx-auto grid max-w-lg grid-cols-1 items-stretch gap-6 md:max-w-none md:grid-cols-3 lg:gap-8">
         {pricingPlans.map((fallback) => {
-          const planKey = fallback.name.toLowerCase();
+          const planKey =
+            fallback.name === "Custom" ? "agency" : fallback.name.toLowerCase();
           const item = catalog?.plans[planKey as "starter" | "pro" | "agency"];
           const plan = {
             ...fallback,
@@ -75,36 +80,36 @@ export default function PricingPlans() {
               <div className="flex flex-1 flex-col p-6 sm:p-8 lg:p-10">
                 <h2
                   id={`plan-${plan.name.toLowerCase()}`}
-                  className={`m-0 text-[28px] font-bold tracking-tight ${
+                  className={`m-0 text-[29px] font-bold tracking-tight ${
                     plan.name === "Starter" ? "text-tertiary" : "text-[#171717]"
                   }`}
                 >
-                  {plan.name === "Agency"
-                    ? "agencies"
-                    : plan.name.toLowerCase()}
+                  {t(
+                    plan.name === "Custom" ? "Custom" : plan.name.toLowerCase(),
+                  )}
                 </h2>
                 {plan.description && (
-                  <p className="mt-2 text-[15px] leading-normal text-[#737373]">
-                    {plan.description}
+                  <p className="mt-2 text-[16px] leading-normal text-[#737373]">
+                    {t(plan.description)}
                   </p>
                 )}
                 <div className="my-9" aria-live="polite">
                   <div className="flex min-h-[52px] items-baseline gap-2.5">
                     <span className="text-6xl font-bold leading-tight tracking-tight tabular-nums">
                       {plan.monthlyPrice === null
-                        ? "Let’s talk"
+                        ? t("Let’s talk")
                         : `$${yearly ? (plan.monthlyPrice * 0.8).toFixed(2) : plan.monthlyPrice}`}
                     </span>
                   </div>
                   <p className="mt-1.5 min-h-5 text-sm text-[#737373]">
                     {plan.monthlyPrice === null
-                      ? "Custom pricing, made for your team"
+                      ? t("Custom pricing, made for your team")
                       : yearly
-                        ? `$${(plan.monthlyPrice * 0.8 * 12).toFixed(2)} billed yearly · per month`
-                        : `per month · ~$${(plan.monthlyPrice / 30).toFixed(2)}/day`}
+                        ? `$${(plan.monthlyPrice * 0.8 * 12).toFixed(2)} ${t("billed yearly · per month")}`
+                        : `${t("per month")} · ~$${(plan.monthlyPrice / 30).toFixed(2)}/${t("day")}`}
                   </p>
                   <p className="mt-2 text-xl font-bold text-black">
-                    / per brand
+                    / {t("per business")}
                   </p>
                 </div>
 
@@ -115,8 +120,9 @@ export default function PricingPlans() {
                     asChild
                     className="w-full"
                   >
-                    <a href="mailto:contact@narrativee.com?subject=Narrativee%20Agency%20plan">
-                      Get in touch <ArrowUpRight size={16} aria-hidden="true" />
+                    <a href="mailto:contact@narrativee.com?subject=Narrativee%20Custom%20plan">
+                      {t("Get in touch")}{" "}
+                      <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   </Button>
                 ) : (
@@ -153,11 +159,11 @@ export default function PricingPlans() {
                             className="size-[18px] shrink-0 object-contain"
                             unoptimized
                           />
-                          <span>credits</span>
-                          <span>every month</span>
+                          <span>{t("credits")}</span>
+                          <span>{t("every month")}</span>
                         </span>
                       ) : (
-                        <span>{copy}</span>
+                        <span>{t(copy)}</span>
                       )}
                     </li>
                   ))}

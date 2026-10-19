@@ -14,6 +14,7 @@ import { readAsset, removeAsset, uploadAsset } from "./storage";
 import { syncWebsiteBrain } from "./website-sync";
 import { BrainError, handle, ownedBrand } from "./brain-http";
 import { productsRouter } from "./products.routes";
+import { businessContextRouter } from "./business-context.routes";
 
 const uuid = z.string().uuid();
 const category = z.enum([
@@ -56,6 +57,7 @@ brandBrainRouter.use("/:brandId/brain", (request, response, next) => {
   next();
 });
 brandBrainRouter.use("/:brandId/brain/products", productsRouter);
+brandBrainRouter.use("/:brandId/brain/business-context", businessContextRouter);
 
 brandBrainRouter.get(
   "/:brandId/brain",

@@ -80,8 +80,9 @@ export function StudioCanvas({ projectId }: { projectId: string }) {
                   What do you want to create?
                 </h1>
                 <p className="mt-3 hidden text-sm leading-6 text-zinc-500 lg:block">
-                  Choose a product above, describe the scene, and generate your
-                  image. Select a result to request changes.
+                  Choose a product above, then tell the team the campaign goal,
+                  audience, market, offer, and creative direction. Brand Brain
+                  supplies your shared brand context.
                 </p>
               </div>
             </div>

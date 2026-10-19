@@ -48,7 +48,7 @@ export default function VisitorStats() {
   if (!counts) return null;
   return (
     <div
-      className="col-span-full flex items-center justify-center gap-2 text-[11px] font-normal text-neutral-500"
+      className="col-span-full flex items-center justify-center gap-2 text-[12px] font-normal text-neutral-500"
       title="Online: tracked visitors active in the last 2 minutes. Visitors: unique browser identifiers tracked by PostHog. Updated every minute."
     >
       <span

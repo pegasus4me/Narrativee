@@ -2,64 +2,75 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Globe,
-  LoaderCircle,
-  Plus,
-  Shapes,
-} from "lucide-react";
+import { ArrowLeft, LoaderCircle } from "lucide-react";
 import {
   createBrand,
   listBrands,
   rememberBrand,
-  studioPath,
-  type Brand,
+  campaignsPath,
 } from "@/lib/api/brands";
-import {
-  getSiteAnalysis,
-  type AnalysisStatus,
-  type SiteAnalysis,
-} from "@/lib/api/analysis";
+import { getSiteAnalysis } from "@/lib/api/analysis";
 import {
   getOnboardingProfile,
   saveOnboardingProfile,
-  type AgencySize,
   type WorkspaceType,
+  type AgencySize,
 } from "@/lib/api/onboarding";
-import BrandScanProgress from "@/app/components/workspace/BrandScanProgress";
+import BrandBusinessContext from "@/app/components/workspace/BrandBusinessContext";
+import { useLanguage } from "@/app/components/providers/language-context";
 
-const activeStatuses = new Set<AnalysisStatus>([
-  "queued",
-  "scraping",
-  "synthesizing",
-  "discovering_competitors",
-  "scanning_competitors",
-  "comparing_competitors",
-]);
+import OnboardingHeader from "./OnboardingHeader";
+import WorkspaceTypeStep from "./WorkspaceTypeStep";
+import WorkspaceDetailsStep from "./WorkspaceDetailsStep";
+import OnboardingBrandStep from "./OnboardingBrandStep";
+import OnboardingProducts from "./OnboardingProducts";
+import OnboardingBrandStatus, {
+  activeStatuses,
+  type OnboardingBrand,
+} from "./OnboardingBrandStatus";
 
-type BrandItem = {
-  brand: Brand;
-  analysis: SiteAnalysis | null;
-  scanError?: boolean;
-};
+const headings = [
+  [
+    "What best describes your work?",
+    "Let’s shape Narrativee around the way you create.",
+  ],
+  [
+    "Give your workspace a name",
+    "A home for your brand, your team and your next ideas.",
+  ],
+  [
+    "Let’s get to know your brand",
+    "Add your business website or name. We’ll research its brand as soon as you continue.",
+  ],
+  [
+    "What do you want to achieve with Narrativee?",
+    "Select one or more goals. We’ll use them to guide your designer.",
+  ],
+  [
+    "Who are you creating for?",
+    "Tell your designer about the people you want to reach.",
+  ],
+] as const;
 
 export default function OnboardingPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
   const websiteParam = params.get("website") ?? "";
+  const restartOnboarding = params.get("restart") === "true";
   const [step, setStep] = useState(1);
-  const [workspaceType, setWorkspaceType] =
-    useState<WorkspaceType>("small_business");
+  const [workspaceType, setWorkspaceType] = useState<WorkspaceType | null>(
+    null,
+  );
+  const [agencySize, setAgencySize] = useState<AgencySize | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [workspaceName, setWorkspaceName] = useState("");
-  const [agencySize, setAgencySize] = useState<AgencySize>("1-5");
-  const [items, setItems] = useState<BrandItem[]>([]);
+  const [items, setItems] = useState<OnboardingBrand[]>([]);
   const [hasWebsite, setHasWebsite] = useState(true);
   const [brandValue, setBrandValue] = useState(websiteParam);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [productsBusy, setProductsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const itemsRef = useRef(items);
 
@@ -73,18 +84,29 @@ export default function OnboardingPage() {
       .then(([{ profile }, brands]) => {
         if (!mounted) return;
         if (profile) {
-          setWorkspaceType(profile.workspaceType);
           setWorkspaceName(profile.workspaceName);
-          if (profile.agencySize) setAgencySize(profile.agencySize);
-          if (profile.completedAt && !websiteParam) {
+          setWorkspaceType(profile.workspaceType);
+          setAgencySize(profile.agencySize);
+          if (profile.completedAt && !websiteParam && !restartOnboarding) {
             router.replace(
-              brands[0] ? studioPath(brands[0].id) : "/workspace/studio",
+              brands[0] ? campaignsPath(brands[0].id) : "/workspace/campaigns",
             );
             return;
           }
-          if (websiteParam) setStep(2);
+          setStep(
+            restartOnboarding ? 1 : brands.length > 0 && !websiteParam ? 4 : 3,
+          );
         }
-        setItems(brands.map((brand) => ({ brand, analysis: null })));
+        setItems((current) =>
+          brands.slice(0, 1).map((brand) => {
+            const existing = current.find(
+              (item) =>
+                item.brand.id === brand.id &&
+                item.brand.analysisId === brand.analysisId,
+            );
+            return { ...existing, brand, analysis: existing?.analysis ?? null };
+          }),
+        );
         setLoading(false);
       })
       .catch((cause: unknown) => {
@@ -97,7 +119,7 @@ export default function OnboardingPage() {
     return () => {
       mounted = false;
     };
-  }, [router, websiteParam]);
+  }, [router, websiteParam, restartOnboarding]);
 
   const analysisKey = items
     .map(({ brand }) => `${brand.id}:${brand.analysisId ?? ""}`)
@@ -151,7 +173,12 @@ export default function OnboardingPage() {
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
-    if (!workspaceName.trim() || (workspaceType === "agency" && !agencySize))
+    if (
+      saving ||
+      !workspaceType ||
+      !workspaceName.trim() ||
+      (workspaceType === "agency" && !agencySize)
+    )
       return;
     setSaving(true);
     setError(null);
@@ -161,7 +188,7 @@ export default function OnboardingPage() {
         workspaceName: workspaceName.trim(),
         agencySize: workspaceType === "agency" ? agencySize : null,
       });
-      setStep(2);
+      setStep(3);
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -175,7 +202,7 @@ export default function OnboardingPage() {
 
   async function addBrand(event: FormEvent) {
     event.preventDefault();
-    if (saving || !brandValue.trim()) return;
+    if (saving || itemsRef.current.length || !brandValue.trim()) return;
     setSaving(true);
     setError(null);
     try {
@@ -191,7 +218,13 @@ export default function OnboardingPage() {
         ...current.filter(({ brand: existing }) => existing.id !== brand.id),
       ]);
       setBrandValue("");
-      window.history.replaceState(null, "", "/workspace/onboarding");
+      window.history.replaceState(
+        null,
+        "",
+        restartOnboarding
+          ? "/workspace/onboarding?restart=true"
+          : "/workspace/onboarding",
+      );
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not add this brand",
@@ -203,7 +236,7 @@ export default function OnboardingPage() {
 
   async function enterStudio() {
     const first = items[0]?.brand;
-    if (!first || saving || scansRunning) return;
+    if (!first || !workspaceType || saving || scansRunning) return;
     setSaving(true);
     setError(null);
     try {
@@ -214,7 +247,7 @@ export default function OnboardingPage() {
         complete: true,
       });
       window.sessionStorage.setItem("active_brand_id", first.id);
-      window.location.replace(studioPath(first.id));
+      window.location.replace(campaignsPath(first.id));
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not finish onboarding",
@@ -223,263 +256,146 @@ export default function OnboardingPage() {
     }
   }
 
+  useEffect(() => {
+    if (!loading) headingRef.current?.focus({ preventScroll: true });
+  }, [step, loading]);
+
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-        <LoaderCircle className="mr-2 size-4 animate-spin" /> Preparing your
-        workspace…
+      <main className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+        <LoaderCircle aria-hidden="true" className="mr-2 size-4 animate-spin" />
+        {t("Preparing your workspace…")}
       </main>
     );
   }
 
+  const heading = headings[step - 1]!;
+  const first = items[0];
+
+  function goBack() {
+    setError(null);
+    setStep((current) => Math.max(1, current - 1));
+  }
+
   return (
-    <main className="min-h-screen bg-background px-4 py-10 text-foreground sm:px-8 sm:py-16">
-      <div className="mx-auto w-full max-w-2xl">
-        <Link href="/" className="text-sm font-semibold tracking-tight">
-          Narrativee
-        </Link>
-        <div className="mt-12 flex items-center gap-2 text-xs text-muted-foreground">
-          <span className={step === 1 ? "font-medium text-foreground" : ""}>
-            01 · Your workspace
-          </span>
-          <span aria-hidden="true">/</span>
-          <span className={step === 2 ? "font-medium text-foreground" : ""}>
-            02 · Your brands
-          </span>
+    <main className="min-h-svh bg-background pb-12 text-foreground">
+      <OnboardingHeader step={step} />
+      <section
+        className="mx-auto w-full max-w-[708px] px-6 pt-8 sm:pt-14 lg:pt-20"
+        aria-labelledby="onboarding-heading"
+      >
+        <div className="mb-9 text-center">
+          <h1
+            id="onboarding-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-balance text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+          >
+            {t(heading[0])}
+          </h1>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+            {t(heading[1])}
+          </p>
         </div>
 
-        {step === 1 ? (
-          <form
+        {step === 1 && (
+          <WorkspaceTypeStep
+            value={workspaceType}
+            onChange={setWorkspaceType}
+            onContinue={() => {
+              setError(null);
+              setStep(2);
+            }}
+          />
+        )}
+        {step === 2 && workspaceType && (
+          <WorkspaceDetailsStep
+            workspaceType={workspaceType}
+            workspaceName={workspaceName}
+            agencySize={agencySize}
+            onNameChange={setWorkspaceName}
+            onSizeChange={setAgencySize}
             onSubmit={(event) => void saveProfile(event)}
-            className="mt-7 space-y-6"
-          >
-            <div>
-              <h1 className="text-3xl font-medium tracking-tight">
-                What are you setting up?
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                We’ll shape your workspace around the way you manage marketing.
-              </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(
-                [
-                  [
-                    "small_business",
-                    "Small business",
-                    "I manage marketing for my own business.",
-                  ],
-                  ["agency", "Agency", "I manage marketing for client brands."],
-                ] as const
-              ).map(([value, title, description]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={workspaceType === value}
-                  onClick={() => setWorkspaceType(value)}
-                  className={`rounded-xl border p-4 text-left transition-colors ${workspaceType === value ? "border-foreground bg-muted" : "border-border hover:bg-muted/50"}`}
-                >
-                  <span className="block text-sm font-medium">{title}</span>
-                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                    {description}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <label className="block text-sm font-medium">
-              {workspaceType === "agency" ? "Agency name" : "Business name"}
-              <input
-                required
-                maxLength={120}
-                value={workspaceName}
-                onChange={(event) => setWorkspaceName(event.target.value)}
-                placeholder={
-                  workspaceType === "agency"
-                    ? "e.g. North Studio"
-                    : "e.g. Liquid Death"
-                }
-                className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-normal outline-none focus:border-foreground"
+            saving={saving}
+          />
+        )}
+        {step === 3 && (
+          <div className="space-y-8">
+            {first && <OnboardingBrandStatus {...first} />}
+            {first && (
+              <OnboardingProducts
+                brandId={first.brand.id}
+                website={first.brand.url}
+                onBusyChange={setProductsBusy}
               />
-            </label>
-            {workspaceType === "agency" && (
-              <label className="block text-sm font-medium">
-                Agency team size
-                <select
-                  value={agencySize}
-                  onChange={(event) =>
-                    setAgencySize(event.target.value as AgencySize)
-                  }
-                  className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-normal"
-                >
-                  <option value="1-5">1–5 people</option>
-                  <option value="6-10">6–10 people</option>
-                  <option value="11-25">11–25 people</option>
-                  <option value="26+">26+ people</option>
-                </select>
-              </label>
             )}
-            <button
-              disabled={saving || !workspaceName.trim()}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50"
-            >
-              {saving ? "Saving…" : "Continue"}
-              <ArrowRight size={15} />
-            </button>
-          </form>
-        ) : (
-          <section className="mt-7 space-y-6">
-            <div>
-              <h1 className="text-3xl font-medium tracking-tight">
-                Which brands are you working on?
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Add the brands for your workspace. We’ll research each website
-                as soon as you add it.
-              </p>
-            </div>
-            <form
+            <OnboardingBrandStep
+              hasBrand={Boolean(first)}
+              hasWebsite={hasWebsite}
+              value={brandValue}
+              saving={saving || productsBusy}
+              onWebsiteChange={setHasWebsite}
+              onValueChange={setBrandValue}
               onSubmit={(event) => void addBrand(event)}
-              className="rounded-xl border border-border p-4 sm:p-5"
-            >
-              <div className="mb-3 flex gap-4 text-xs">
-                <button
-                  type="button"
-                  aria-pressed={hasWebsite}
-                  onClick={() => setHasWebsite(true)}
-                  className={
-                    hasWebsite
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
-                  Website
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={!hasWebsite}
-                  onClick={() => setHasWebsite(false)}
-                  className={
-                    !hasWebsite
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground"
-                  }
-                >
-                  Name only
-                </button>
-              </div>
-              <label className="sr-only" htmlFor="onboarding-brand">
-                {hasWebsite ? "Brand website" : "Brand name"}
-              </label>
-              <div className="flex gap-2">
-                {hasWebsite ? (
-                  <Globe className="mt-3 size-4 shrink-0 text-muted-foreground" />
-                ) : (
-                  <Shapes className="mt-3 size-4 shrink-0 text-muted-foreground" />
-                )}
-                <input
-                  id="onboarding-brand"
-                  required
-                  value={brandValue}
-                  onChange={(event) => setBrandValue(event.target.value)}
-                  placeholder={hasWebsite ? "brand.com" : "Brand name"}
-                  className="h-10 min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
-                />
-                <button
-                  disabled={saving || !brandValue.trim()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-foreground px-3 text-xs font-medium text-background disabled:opacity-50"
-                >
-                  <Plus size={14} /> Add brand
-                </button>
-              </div>
-            </form>
-
-            {items.length > 0 && (
-              <div className="space-y-3" aria-live="polite">
-                {items.map(({ brand, analysis, scanError }) => {
-                  const scanning = Boolean(
-                    analysis && activeStatuses.has(analysis.status),
-                  );
-                  const failed =
-                    analysis?.status === "failed" ||
-                    analysis?.status === "competitor_analysis_failed";
-                  const complete =
-                    analysis?.status === "completed" ||
-                    analysis?.status === "awaiting_competitor_confirmation";
-                  return (
-                    <article
-                      key={brand.id}
-                      className="rounded-xl border border-border p-4"
-                    >
-                      <div className="flex items-center gap-2">
-                        {complete ? (
-                          <Check className="size-4 text-emerald-600" />
-                        ) : scanning ? (
-                          <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
-                        ) : (
-                          <Globe className="size-4 text-muted-foreground" />
-                        )}
-                        <h2 className="min-w-0 flex-1 truncate text-sm font-medium">
-                          {brand.name}
-                        </h2>
-                        <span className="text-xs text-muted-foreground">
-                          {scanning
-                            ? "Researching"
-                            : failed
-                              ? "Scan needs a retry"
-                              : scanError
-                                ? "Scan status unavailable"
-                                : complete
-                                  ? "Ready"
-                                  : brand.url
-                                    ? "Scan starting"
-                                    : "Ready to set up manually"}
-                        </span>
-                      </div>
-                      {scanning && <BrandScanProgress analysis={analysis} />}
-                      {failed && (
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          You can continue to Studio and finish setting up this
-                          brand there.
-                        </p>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
+              onContinue={() => {
+                setError(null);
+                setStep(4);
+              }}
+            />
+          </div>
+        )}
+        {first && (
+          <div hidden={step < 4}>
+            {scansRunning && (
+              <details className="mb-8 rounded-xl  p-4">
+                <summary className="cursor-pointer text-sm text-muted-foreground">
+                  {t(
+                    "Your brand research is running. You can fill in your answers while we work.",
+                  )}
+                </summary>
+                <div className="mt-4">
+                  <OnboardingBrandStatus {...first} />
+                </div>
+              </details>
             )}
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => void enterStudio()}
-                disabled={!items.length || scansRunning || saving}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50"
-              >
-                {saving
+            <BrandBusinessContext
+              key={first.brand.id}
+              brandId={first.brand.id}
+              onboardingStep={step === 4 ? "goals" : "audience"}
+              onContinue={() => {
+                setError(null);
+                setStep(5);
+              }}
+              submitLabel={
+                saving
                   ? "Preparing Studio…"
                   : scansRunning
                     ? "Research in progress…"
-                    : "Access Studio"}
-                <ArrowRight size={15} />
-              </button>
-              {scansRunning && (
-                <span className="text-xs text-muted-foreground">
-                  You can add more brands while the research runs.
-                </span>
-              )}
-            </div>
-          </section>
+                    : "Access Studio"
+              }
+              submitDisabled={scansRunning || saving || !workspaceType}
+              onSaved={enterStudio}
+            />
+          </div>
         )}
-        {error && step === 1 && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
-            {error}
+        {error && (
+          <p role="alert" className="mt-5 text-center text-sm text-destructive">
+            {t(error)}
           </p>
         )}
-      </div>
+        {step > 1 && (
+          <div className="mt-7 flex justify-center">
+            <button
+              type="button"
+              onClick={goBack}
+              disabled={saving || productsBusy}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+            >
+              <ArrowLeft size={15} aria-hidden="true" /> {t("Back")}
+            </button>
+          </div>
+        )}
+      </section>
     </main>
   );
 }

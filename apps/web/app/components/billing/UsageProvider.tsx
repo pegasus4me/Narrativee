@@ -19,6 +19,7 @@ import {
 } from "@/lib/api/billing";
 import { authClient } from "@/lib/auth-client";
 import UpgradeDialog from "./UpgradeDialog";
+import { useLanguage } from "../providers/language-context";
 const UsageContext = createContext<{ usage?: Usage; openUpgrade: () => void }>({
   openUpgrade: () => {},
 });
@@ -163,13 +164,14 @@ export function UsageProvider({ children }: { children: ReactNode }) {
 }
 export function CreditStatus() {
   const { usage, openUpgrade } = useUsage();
+  const { t } = useLanguage();
   if (!usage) return null;
   return (
     <button
       type="button"
       onClick={openUpgrade}
       className="rounded-lg px-2 py-1 flex items-center gap-3 text-left text-xs text-zinc-600 hover:bg-pink-50"
-      aria-label="View credits and plans"
+      aria-label={t("View credits and plans")}
     >
       <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900">
         <Image

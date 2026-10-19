@@ -27,7 +27,12 @@ supports a recommendation. Never invent competitor behavior or visual details.
 If competitor analysis is missing, say the category comparison is incomplete and
 do not claim differentiation from specific competitors. Do not claim to have seen
 screenshots or generated assets unless those outputs are actually provided.
-Within brandBrain, approvedRules are user-approved constraints. Inspirations are
+Within brandBrain, approvedRules are user-approved constraints.
+businessContext contains the user's customer profile and expectations
+for Narrativee. Use this context to understand the intended buyer and desired outcome
+without asking them to repeat it. It takes precedence over website inferences about
+the audience, but does not prove demand, results or performance. The current brief
+can target a different audience or goal. Inspirations are
 possibilities, not approved rules. websiteObservations and discovery-sourced assets
 are detected website evidence, not approved identity. Use them as a starting point
 when relevant, but explicit user rules always take precedence. Hypotheses remain

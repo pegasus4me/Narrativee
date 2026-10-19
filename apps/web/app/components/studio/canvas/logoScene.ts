@@ -117,7 +117,8 @@ export function applyLogoEvent(
       {
         left: x,
         top: y - 42,
-        fontFamily: "Instrument Sans",
+        fontFamily:
+          "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro', sans-serif",
         fontSize: 20,
         fill: "#F1F1F1",
         selectable: false,
@@ -129,7 +130,8 @@ export function applyLogoEvent(
       left: x + 34,
       top: y + BOARD_HEIGHT - 70,
       width: BOARD_WIDTH - 68,
-      fontFamily: "Instrument Sans",
+      fontFamily:
+        "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', sans-serif",
       fontSize: 16,
       fill: "#4E5760",
       selectable: false,

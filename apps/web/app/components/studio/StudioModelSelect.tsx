@@ -51,7 +51,7 @@ export default function StudioModelSelect({
           {details?.label ?? model}
         </span>
         {details && !details.connected && (
-          <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
+          <span className="ml-auto shrink-0 text-[12px] text-muted-foreground">
             Not connected
           </span>
         )}

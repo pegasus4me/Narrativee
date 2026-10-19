@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Request, Response } from "express";
+import { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { db } from "../src/auth/auth";
 import { health } from "../src/health";
 
@@ -35,7 +37,15 @@ test("release health requires the current schema but not optional image storage"
       return response;
     },
   };
-  const query = t.mock.method(db, "execute", async () => ({ rows: [] }));
+  const query = t.mock.method(db, "execute", async (statement: unknown) => {
+    assert.ok(statement instanceof SQL);
+    const { sql } = new PgDialect().sqlToQuery(statement);
+    assert.match(sql, /onboarding_profile\.workspace_name/);
+    assert.match(sql, /onboarding_profile\.completed_at/);
+    assert.match(sql, /studio_campaign\.title/);
+    assert.match(sql, /studio_project\.campaign_id/);
+    return { rows: [] };
+  });
   process.env.NODE_ENV = "production";
   process.env.APP_REVISION = "checked-release";
   for (const key of keys.slice(2)) process.env[key] = "configured";

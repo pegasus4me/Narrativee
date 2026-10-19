@@ -7,7 +7,7 @@ import { usePostHog } from "posthog-js/react";
 import { useBrands } from "../workspace/BrandProvider";
 import { authLink } from "@/lib/auth-destination";
 import { getOnboardingProfile } from "@/lib/api/onboarding";
-import { studioPath } from "@/lib/api/brands";
+import { campaignsPath } from "@/lib/api/brands";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -19,6 +19,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const params = useSearchParams();
   const onboardingPath = pathname === "/workspace/onboarding";
   const websiteSetup = onboardingPath && params.has("website");
+  const restartOnboarding = onboardingPath && params.get("restart") === "true";
   const [onboardingStatus, setOnboardingStatus] = useState<
     "loading" | "complete" | "incomplete" | "unknown"
   >("loading");
@@ -61,23 +62,25 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           email: session.user.email,
           name: session.user.name,
         });
-        if (
-          onboardingStatus === "incomplete" &&
-          !onboardingPath
-        ) {
+        if (onboardingStatus === "incomplete" && !onboardingPath) {
           router.replace("/workspace/onboarding");
         } else if (
           onboardingStatus === "complete" &&
           onboardingPath &&
-          !websiteSetup
+          !websiteSetup &&
+          !restartOnboarding
         ) {
-          router.replace(active?.id ? studioPath(active.id) : "/workspace/studio");
+          router.replace(
+            active?.id ? campaignsPath(active.id) : "/workspace/campaigns",
+          );
         } else if (
           onboardingStatus === "complete" &&
           pathname === "/workspace" &&
           !legacy
         ) {
-          router.replace(active?.id ? studioPath(active.id) : "/workspace/studio");
+          router.replace(
+            active?.id ? campaignsPath(active.id) : "/workspace/campaigns",
+          );
         }
       }
     }
@@ -93,6 +96,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     onboardingStatus,
     onboardingPath,
     websiteSetup,
+    restartOnboarding,
     pathname,
     legacy,
     active?.id,

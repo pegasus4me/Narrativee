@@ -55,14 +55,14 @@ export const pricingPlans = [
     ],
   },
   {
-    name: "Agency",
+    name: "Custom",
     description: "For a whole world of brands.",
     monthlyPrice: null,
     imageModels: [],
     features: [
-      "A plan built around your agency",
+      "A plan built around your business",
       "15 seats included",
-      "Creative workflows for your clients",
+      "Creative workflows for your team",
       "Brand context for every brief",
       "Help getting your team started",
       "A direct line to our team",

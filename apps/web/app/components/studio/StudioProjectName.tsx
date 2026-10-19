@@ -76,7 +76,7 @@ export default function StudioProjectName({
         setDraft(title);
         setEditing(true);
       }}
-      className="min-w-0 truncate rounded-md px-2 py-1 text-sm text-black font-semibold hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className="min-w-0 truncate rounded-md px-2 py-1 text-xs text-black font-semibold hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
     >
       {title}
     </button>

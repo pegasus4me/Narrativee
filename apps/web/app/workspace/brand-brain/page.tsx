@@ -17,5 +17,11 @@ export default function BrandBrainPage() {
         Select a brand from the sidebar to begin.
       </p>
     );
-  return <BrandBrainPanel key={active.id} brandId={active.id} />;
+  return (
+    <BrandBrainPanel
+      key={active.id}
+      brandId={active.id}
+      website={active.url}
+    />
+  );
 }

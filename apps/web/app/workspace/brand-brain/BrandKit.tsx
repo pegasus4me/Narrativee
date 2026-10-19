@@ -30,7 +30,9 @@ export function BrandKit({
   const colors = rules.filter((item) => item.category === "color");
   const fonts = rules.filter((item) => item.category === "typography");
   const directives = rules.filter(
-    (item) => !["color", "typography"].includes(item.category),
+    (item) =>
+      !["color", "typography"].includes(item.category) &&
+      !item.sourceKey?.startsWith("business:"),
   );
   const assets =
     brain.data?.assets.filter(

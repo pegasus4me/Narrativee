@@ -10,11 +10,17 @@ import {
   listStudioProjects,
   readStudioMessages,
   renameStudioProject,
+  deleteStudioProject,
+  StudioProjectDeleteError,
   startStudioResearch,
   StudioResearchError,
   type StudioReply,
 } from "./studio.service";
-import { runCreatorRequest } from "./creator.service";
+import {
+  beginStudioProjectDeletion,
+  endStudioProjectDeletion,
+  runCreatorRequest,
+} from "./creator.service";
 import { BoardResearchUnavailableError } from "../brand-board/research";
 import { JevConfigurationError, JevRequestError } from "./identity.judgment";
 import { agentFailureMessage } from "./agent-errors";
@@ -29,6 +35,14 @@ import { decideVisualApproval } from "./approval.service";
 import { ApprovalError } from "./visual-approval";
 import { requireTrialAccess } from "../usage/usage.routes";
 import {
+  createStudioCampaign,
+  deleteStudioCampaign,
+  listStudioCampaigns,
+  moveStudioProject,
+  setStudioProjectProduct,
+  setStudioProjectWorkflow,
+} from "./campaign-folders.service";
+import {
   agentSettingsSchema,
   defaultAgentModel,
   defaultImageModel,
@@ -40,7 +54,20 @@ import {
 
 const projectIdSchema = z.string().uuid();
 const agentSchema = z.enum(["research", "brand", "creator"]);
-const createSchema = z.object({ brandId: z.string().uuid() });
+const createSchema = z.object({
+  brandId: z.string().uuid(),
+  campaignId: z.string().uuid().optional(),
+  title: z.string().trim().min(1).max(100).optional(),
+});
+const campaignSchema = z.object({
+  brandId: z.string().uuid(),
+  title: z.string().trim().min(1).max(100),
+});
+const projectWorkflowSchema = z.object({
+  workflowEnabled: z.boolean(),
+});
+const moveSchema = z.object({ campaignId: z.string().uuid().nullable() });
+const productSchema = z.object({ productId: z.string().uuid().nullable() });
 const renameSchema = z.object({ title: z.string().trim().min(1).max(100) });
 const messageSchema = z.object({
   content: z.string().trim().min(1).max(4000),
@@ -99,9 +126,11 @@ export function createStudioRouter(generate?: StudioReply) {
       const project = await createStudioProject(
         parsed.data.brandId,
         request.user!.id,
+        parsed.data.campaignId,
+        parsed.data.title,
       );
       if (!project) {
-        response.status(404).json({ error: "Brand not found" });
+        response.status(404).json({ error: "Brand or campaign not found" });
         return;
       }
       response.status(201).json(project);
@@ -180,6 +209,199 @@ export function createStudioRouter(generate?: StudioReply) {
     } catch (error) {
       console.error("Could not list Studio creatives:", error);
       response.status(500).json({ error: "Could not list creatives" });
+    }
+  });
+
+  router.get("/campaigns", async (request: AuthRequest, response: Response) => {
+    const brandId = projectIdSchema.safeParse(request.query.brandId);
+    if (!brandId.success) {
+      response.status(400).json({ error: "A valid brand is required" });
+      return;
+    }
+    try {
+      const campaigns = await listStudioCampaigns(
+        brandId.data,
+        request.user!.id,
+      );
+      if (!campaigns) {
+        response.status(404).json({ error: "Brand not found" });
+        return;
+      }
+      response.setHeader("Cache-Control", "no-store");
+      response.json(campaigns);
+    } catch (error) {
+      console.error("Could not list campaigns:", error);
+      response.status(500).json({ error: "Could not load campaigns" });
+    }
+  });
+
+  router.post(
+    "/campaigns",
+    async (request: AuthRequest, response: Response) => {
+      const parsed = campaignSchema.safeParse(request.body);
+      if (!parsed.success) {
+        response.status(400).json({
+          error:
+            "A valid brand and a campaign name of 1–100 characters are required",
+        });
+        return;
+      }
+      try {
+        const campaign = await createStudioCampaign(
+          parsed.data.brandId,
+          request.user!.id,
+          parsed.data.title,
+        );
+        if (!campaign) {
+          response.status(404).json({ error: "Brand not found" });
+          return;
+        }
+        response.status(201).json(campaign);
+      } catch (error) {
+        console.error("Could not create campaign:", error);
+        response.status(500).json({ error: "Could not create the campaign" });
+      }
+    },
+  );
+
+  router.delete(
+    "/campaigns/:id",
+    async (request: AuthRequest, response: Response) => {
+      const id = projectIdSchema.safeParse(request.params.id);
+      if (!id.success) {
+        response.status(400).json({ error: "Invalid campaign ID" });
+        return;
+      }
+      try {
+        const campaign = await deleteStudioCampaign(id.data, request.user!.id);
+        if (!campaign) {
+          response.status(404).json({ error: "Campaign not found" });
+          return;
+        }
+        response.setHeader("Cache-Control", "no-store");
+        response.json(campaign);
+      } catch (error) {
+        console.error("Could not delete campaign:", error);
+        response.status(500).json({ error: "Could not delete the campaign" });
+      }
+    },
+  );
+
+  router.patch(
+    "/:id/workflow",
+    async (request: AuthRequest, response: Response) => {
+      const id = projectIdSchema.safeParse(request.params.id);
+      const parsed = projectWorkflowSchema.safeParse(request.body);
+      if (!id.success || !parsed.success) {
+        response.status(400).json({ error: "Invalid project workflow state" });
+        return;
+      }
+      try {
+        const project = await setStudioProjectWorkflow(
+          id.data,
+          request.user!.id,
+          parsed.data.workflowEnabled,
+        );
+        if (!project) {
+          response.status(404).json({ error: "Project not found" });
+          return;
+        }
+        response.setHeader("Cache-Control", "no-store");
+        response.json(project);
+      } catch (error) {
+        console.error("Could not update project workflow:", error);
+        response
+          .status(500)
+          .json({ error: "Could not update project workflow" });
+      }
+    },
+  );
+
+  router.patch(
+    "/:id/campaign",
+    async (request: AuthRequest, response: Response) => {
+      const id = projectIdSchema.safeParse(request.params.id);
+      const parsed = moveSchema.safeParse(request.body);
+      if (!id.success || !parsed.success) {
+        response
+          .status(400)
+          .json({ error: "A valid project and campaign are required" });
+        return;
+      }
+      try {
+        const project = await moveStudioProject(
+          id.data,
+          request.user!.id,
+          parsed.data.campaignId,
+        );
+        if (!project) {
+          response.status(404).json({ error: "Project or campaign not found" });
+          return;
+        }
+        response.json(project);
+      } catch (error) {
+        console.error("Could not move project:", error);
+        response.status(500).json({ error: "Could not move the project" });
+      }
+    },
+  );
+
+  router.patch(
+    "/:id/product",
+    async (request: AuthRequest, response: Response) => {
+      const id = projectIdSchema.safeParse(request.params.id);
+      const parsed = productSchema.safeParse(request.body);
+      if (!id.success || !parsed.success) {
+        response.status(400).json({ error: "Choose a valid product" });
+        return;
+      }
+      try {
+        const project = await setStudioProjectProduct(
+          id.data,
+          request.user!.id,
+          parsed.data.productId,
+        );
+        if (!project) {
+          response.status(404).json({ error: "Project or product not found" });
+          return;
+        }
+        response.json(project);
+      } catch (error) {
+        console.error("Could not set Studio project product:", error);
+        response.status(500).json({ error: "Could not save the product" });
+      }
+    },
+  );
+
+  router.delete("/:id", async (request: AuthRequest, response: Response) => {
+    const id = projectIdSchema.safeParse(request.params.id);
+    if (!id.success) {
+      response.status(400).json({ error: "Invalid project ID" });
+      return;
+    }
+    if (!beginStudioProjectDeletion(id.data)) {
+      response.status(409).json({
+        error: "Wait for this project’s current generation to finish first",
+      });
+      return;
+    }
+    try {
+      const project = await deleteStudioProject(id.data, request.user!.id);
+      if (!project) {
+        response.status(404).json({ error: "Project not found" });
+        return;
+      }
+      response.setHeader("Cache-Control", "no-store");
+      response.json(project);
+    } catch (error) {
+      if (error instanceof StudioProjectDeleteError) {
+        response.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error("Could not delete Studio project:", error);
+      response.status(500).json({ error: "Could not delete the project" });
+    } finally {
+      endStudioProjectDeletion(id.data);
     }
   });
 

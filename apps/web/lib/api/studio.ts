@@ -46,6 +46,9 @@ export interface StudioMessage {
 
 export interface StudioProject {
   id: string;
+  productId?: string | null;
+  campaignId?: string | null;
+  campaignTitle?: string | null;
   brandId: string;
   kind: "discovery" | "creation";
   brandName: string;
@@ -66,6 +69,10 @@ export interface StudioProject {
 
 export interface StudioChat {
   id: string;
+  brandId?: string;
+  productId?: string | null;
+  campaignId?: string | null;
+  workflowEnabled: boolean;
   kind: "discovery" | "creation";
   title: string;
   createdAt: string;
@@ -113,11 +120,76 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-export const createStudioProject = (brandId: string) =>
+export const createStudioProject = (
+  brandId: string,
+  campaignId?: string,
+  title?: string,
+) =>
   request<{ id: string; brandId: string; createdAt: string }>("", {
     method: "POST",
-    body: JSON.stringify({ brandId }),
+    body: JSON.stringify({ brandId, campaignId, title }),
   });
+
+export interface StudioCampaign {
+  id: string;
+  brandId: string;
+  title: string;
+  createdAt: string;
+}
+
+export const listStudioCampaigns = (brandId: string, signal?: AbortSignal) =>
+  request<StudioCampaign[]>(
+    `/campaigns?brandId=${encodeURIComponent(brandId)}`,
+    { signal },
+  );
+
+export const createStudioCampaign = (brandId: string, title: string) =>
+  request<StudioCampaign>("/campaigns", {
+    method: "POST",
+    body: JSON.stringify({ brandId, title }),
+  });
+
+export const deleteStudioCampaign = (id: string) =>
+  request<{ id: string; unfiledProjectCount: number }>(
+    `/campaigns/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+
+export const setStudioProjectWorkflow = (
+  id: string,
+  workflowEnabled: boolean,
+) =>
+  request<{ id: string; workflowEnabled: boolean }>(
+    `/${encodeURIComponent(id)}/workflow`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ workflowEnabled }),
+    },
+  );
+
+export const setStudioProjectProduct = (id: string, productId: string | null) =>
+  request<{ id: string; productId: string | null }>(
+    `/${encodeURIComponent(id)}/product`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ productId }),
+    },
+  );
+
+export const moveStudioProject = (id: string, campaignId: string | null) =>
+  request<{ id: string; campaignId: string | null }>(
+    `/${encodeURIComponent(id)}/campaign`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ campaignId }),
+    },
+  );
+
+export const deleteStudioProject = (id: string) =>
+  request<{ id: string; warning: string | null }>(
+    `/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
 
 export const openStudioProject = (brandId: string, signal?: AbortSignal) =>
   request<{ id: string; brandId: string }>(

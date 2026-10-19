@@ -15,7 +15,7 @@ const inputSchema = z.object({
 
 const surveySchema = z.object({
   email: z.string().trim().email().max(320),
-  role: z.enum(["founder", "marketing", "designer", "agency", "other"]),
+  role: z.enum(["founder", "marketing", "designer", "other"]),
   firstUseCase: z.enum(["campaign", "social", "launch", "identity", "other"]),
   currentWorkflow: z.enum([
     "self",

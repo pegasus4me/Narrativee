@@ -45,6 +45,9 @@ test(
       "0021_billing.sql",
       "0023_brand_products.sql",
       "0024_trial_allowance.sql",
+      "0026_studio_campaigns.sql",
+      "0027_campaign_workflow_state.sql",
+      "0028_studio_project_product.sql",
     ]) {
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     }
@@ -101,7 +104,10 @@ test(
             { headers: { "Content-Type": "text/event-stream" } },
           );
         }
-        assert.ok(target.startsWith("http://127.0.0.1:"), `Unexpected external request in Studio test: ${target}`);
+        assert.ok(
+          target.startsWith("http://127.0.0.1:"),
+          `Unexpected external request in Studio test: ${target}`,
+        );
         return nativeFetch(input, init);
       },
     );
@@ -843,6 +849,314 @@ test(
         providerChecks,
         2,
         "Both streaming paths use the saved model and instructions",
+      );
+      await t.test(
+        "campaign folders persist projects and enforce brand and owner isolation",
+        async () => {
+          const campaignPath = "/studio/projects/campaigns";
+          assert.equal(
+            (await call(campaignPath, { brandId: brand.id, title: "Launch" }))
+              .status,
+            401,
+          );
+          for (const title of ["", "   ", "x".repeat(101)]) {
+            assert.equal(
+              (
+                await call(
+                  campaignPath,
+                  { brandId: brand.id, title },
+                  ownerCookie,
+                )
+              ).status,
+              400,
+            );
+          }
+          assert.equal(
+            (
+              await call(
+                campaignPath,
+                { brandId: brand.id, title: "Launch" },
+                otherCookie,
+              )
+            ).status,
+            404,
+          );
+          const createdCampaign = await call(
+            campaignPath,
+            { brandId: brand.id, title: "  Summer launch  " },
+            ownerCookie,
+          );
+          assert.equal(createdCampaign.status, 201);
+          const campaign = await createdCampaign.json();
+          assert.equal(campaign.title, "Summer launch");
+          const secondCampaign = await (
+            await call(
+              campaignPath,
+              { brandId: brand.id, title: "Winter launch" },
+              ownerCookie,
+            )
+          ).json();
+          const foreignCampaign = await (
+            await call(
+              campaignPath,
+              { brandId: otherBrand.id, title: "Other brand campaign" },
+              ownerCookie,
+            )
+          ).json();
+          const listing = await call(
+            `${campaignPath}?brandId=${brand.id}`,
+            undefined,
+            ownerCookie,
+          );
+          assert.equal(listing.status, 200);
+          assert.deepEqual(
+            new Set(
+              (await listing.json()).map((item: { id: string }) => item.id),
+            ),
+            new Set([campaign.id, secondCampaign.id]),
+          );
+          assert.equal(
+            (
+              await call(
+                `${campaignPath}?brandId=${brand.id}`,
+                undefined,
+                otherCookie,
+              )
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await call(
+                "/studio/projects",
+                { brandId: brand.id, campaignId: foreignCampaign.id },
+                ownerCookie,
+              )
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await call(
+                "/studio/projects",
+                { brandId: brand.id, campaignId: campaign.id },
+                otherCookie,
+              )
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await call(
+                "/studio/projects",
+                { brandId: brand.id, campaignId: "invalid" },
+                ownerCookie,
+              )
+            ).status,
+            400,
+          );
+          const newProject = await call(
+            "/studio/projects",
+            { brandId: brand.id, campaignId: campaign.id },
+            ownerCookie,
+          );
+          assert.equal(newProject.status, 201);
+          const savedProject = await newProject.json();
+          const workflowPath = `/studio/projects/${savedProject.id}/workflow`;
+          const startedWorkflow = await call(
+            workflowPath,
+            { workflowEnabled: true },
+            ownerCookie,
+            "PATCH",
+          );
+          assert.equal(startedWorkflow.status, 200);
+          assert.deepEqual(await startedWorkflow.json(), {
+            id: savedProject.id,
+            workflowEnabled: true,
+          });
+          assert.equal(
+            (
+              await call(
+                workflowPath,
+                { workflowEnabled: true },
+                otherCookie,
+                "PATCH",
+              )
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await call(
+                workflowPath,
+                { workflowEnabled: "yes" },
+                ownerCookie,
+                "PATCH",
+              )
+            ).status,
+            400,
+          );
+          const reopened = await (
+            await call(
+              `/studio/projects/${savedProject.id}`,
+              undefined,
+              ownerCookie,
+            )
+          ).json();
+          assert.equal(reopened.project.campaignId, campaign.id);
+          assert.equal(reopened.project.campaignTitle, "Summer launch");
+          assert.equal(reopened.project.kind, "creation");
+          const movePath = `/studio/projects/${savedProject.id}/campaign`;
+          assert.equal(
+            (
+              await call(
+                movePath,
+                { campaignId: secondCampaign.id },
+                otherCookie,
+                "PATCH",
+              )
+            ).status,
+            404,
+          );
+          assert.equal(
+            (
+              await call(
+                movePath,
+                { campaignId: foreignCampaign.id },
+                ownerCookie,
+                "PATCH",
+              )
+            ).status,
+            404,
+          );
+          assert.equal(
+            (await call(movePath, {}, ownerCookie, "PATCH")).status,
+            400,
+          );
+          const moved = await call(
+            movePath,
+            { campaignId: secondCampaign.id },
+            ownerCookie,
+            "PATCH",
+          );
+          assert.equal(moved.status, 200);
+          assert.equal((await moved.json()).campaignId, secondCampaign.id);
+          assert.equal(
+            (await call(movePath, { campaignId: null }, ownerCookie, "PATCH"))
+              .status,
+            200,
+          );
+          const existingMove = await call(
+            `${projectPath}/campaign`,
+            { campaignId: campaign.id },
+            ownerCookie,
+            "PATCH",
+          );
+          assert.equal(existingMove.status, 200);
+          const projects = await (
+            await call(
+              `/studio/projects?brandId=${brand.id}&view=chats`,
+              undefined,
+              ownerCookie,
+            )
+          ).json();
+          assert.equal(
+            projects.find((item: { id: string }) => item.id === project.id)
+              .campaignId,
+            campaign.id,
+          );
+          await pool.query(
+            await readFile("drizzle/0026_studio_campaigns.sql", "utf8"),
+          );
+          await pool.query(
+            await readFile("drizzle/0027_campaign_workflow_state.sql", "utf8"),
+          );
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT campaign_id FROM studio_project WHERE id=$1",
+                [project.id],
+              )
+            ).rows[0].campaign_id,
+            campaign.id,
+          );
+          await assert.rejects(
+            pool.query("UPDATE studio_project SET campaign_id=$1 WHERE id=$2", [
+              foreignCampaign.id,
+              project.id,
+            ]),
+            /studio_project_campaign_fk/,
+          );
+
+          const freshBrand = await (
+            await call(
+              "/brands",
+              { name: "Fresh campaign brand", key: randomUUID() },
+              ownerCookie,
+            )
+          ).json();
+          const freshCampaign = await (
+            await call(
+              campaignPath,
+              { brandId: freshBrand.id, title: "First campaign" },
+              ownerCookie,
+            )
+          ).json();
+          const firstProject = await (
+            await call(
+              "/studio/projects",
+              { brandId: freshBrand.id, campaignId: freshCampaign.id },
+              ownerCookie,
+            )
+          ).json();
+          const freshProjects = await (
+            await call(
+              `/studio/projects?brandId=${freshBrand.id}&view=chats`,
+              undefined,
+              ownerCookie,
+            )
+          ).json();
+          assert.equal(
+            freshProjects.find(
+              (item: { id: string }) => item.id === firstProject.id,
+            ).kind,
+            "creation",
+          );
+          assert.equal(
+            freshProjects.filter(
+              (item: { kind: string }) => item.kind === "discovery",
+            ).length,
+            1,
+          );
+          assert.equal(
+            (
+              await call(
+                `/brands/${freshBrand.id}`,
+                undefined,
+                ownerCookie,
+                "DELETE",
+              )
+            ).status,
+            200,
+          );
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT count(*)::int AS count FROM studio_campaign WHERE brand_id=$1",
+                [freshBrand.id],
+              )
+            ).rows[0].count,
+            0,
+          );
+          assert.equal(
+            (
+              await pool.query(
+                "SELECT relrowsecurity FROM pg_class WHERE oid='studio_campaign'::regclass",
+              )
+            ).rows[0].relrowsecurity,
+            true,
+          );
+        },
       );
       assert.equal(
         (await call(settingsPath, defaults.settings, ownerCookie, "PATCH"))

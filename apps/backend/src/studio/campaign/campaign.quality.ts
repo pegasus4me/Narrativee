@@ -78,6 +78,7 @@ export async function reviewCampaignImage(
               creative,
               output,
               approvedRules: context.brain.approvedRules,
+              businessContext: context.brain.businessContext,
               imageOrder:
                 "Generated creative first, followed by the labeled references.",
             }),

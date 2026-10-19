@@ -6,17 +6,22 @@ import type { BrandProduct } from "@/lib/api/brand-brain";
 import type { BrandBrainController } from "./useBrandBrain";
 import { AssetPreview } from "./AssetPreview";
 import { ProductForm } from "./ProductForm";
+import { ProductExtractor } from "./ProductExtractor";
 
 export function BrandProducts({
   brain,
   brandId,
   onBusyChange,
   startAdd = false,
+  showIntro = true,
+  website = null,
 }: {
   brain: BrandBrainController;
   brandId: string;
   onBusyChange?: (busy: boolean) => void;
   startAdd?: boolean;
+  showIntro?: boolean;
+  website?: string | null;
 }) {
   const [editing, setEditing] = useState<BrandProduct | "new" | null>(
     startAdd ? "new" : null,
@@ -53,21 +58,34 @@ export function BrandProducts({
 
   return (
     <section aria-label="Product library" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-neutral-500">
-          Your products, photos, and the details your agents should use.
-        </p>
-        <button
-          type="button"
-          disabled={brain.busy}
-          onClick={() => setEditing("new")}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
-        >
-          <Plus size={15} />
-          {products.length ? "Add product" : "Add your first product"}
-        </button>
-      </div>
-      {!products.length && (
+      {showIntro && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-medium">Your products</h2>
+            <p className="mt-2 text-sm text-neutral-500">
+              Your products, photos, and the details your agents should use.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ProductExtractor
+              brain={brain}
+              brandId={brandId}
+              website={website}
+              onBusyChange={onBusyChange}
+            />
+            <button
+              type="button"
+              disabled={brain.busy}
+              onClick={() => setEditing("new")}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
+            >
+              <Plus size={15} />
+              {products.length ? "Add product" : "Add your first product"}
+            </button>
+          </div>
+        </div>
+      )}
+      {showIntro && !products.length && (
         <p className="rounded-xl border border-dashed border-neutral-200 p-6 text-sm text-neutral-500">
           Add a name, description, and photos so your agents can create with
           your actual product.

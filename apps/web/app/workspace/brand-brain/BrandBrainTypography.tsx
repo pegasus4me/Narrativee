@@ -91,7 +91,7 @@ function SavedFont({
           {family && ` · ${family}${match?.[3] ? ` · ${weight}` : ""}`}
         </p>
         <p
-          className="mt-2 text-[28px] leading-tight"
+          className="mt-2 text-[29px] leading-tight"
           style={
             family
               ? {

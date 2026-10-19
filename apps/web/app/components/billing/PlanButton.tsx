@@ -8,6 +8,7 @@ import {
   type ButtonVariant,
   type ButtonSize,
 } from "@/components/ui/button";
+import { useLanguage } from "@/app/components/providers/language-context";
 export default function PlanButton({
   plan,
   yearly,
@@ -22,6 +23,7 @@ export default function PlanButton({
   className?: string;
 }) {
   const { data: session } = authClient.useSession();
+  const { t } = useLanguage();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function choose() {
@@ -47,7 +49,7 @@ export default function PlanButton({
         await navigateBilling("upgrade");
       else await navigateBilling("portal");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Please retry.");
+      setError(t(error instanceof Error ? error.message : "Please retry."));
       setBusy(false);
     }
   }
@@ -60,7 +62,7 @@ export default function PlanButton({
         disabled={busy}
         onClick={choose}
       >
-        {busy ? "Opening billing…" : "Start your 7 day trial"}{" "}
+        {busy ? t("Opening billing…") : t("Start your 7 day trial")}{" "}
         <span aria-hidden="true">→</span>
       </Button>
       {error && (

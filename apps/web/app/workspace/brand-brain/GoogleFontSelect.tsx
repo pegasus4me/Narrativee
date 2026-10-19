@@ -123,7 +123,7 @@ export function GoogleFontSelect({
       </div>
       {selected && (
         <p
-          className="py-3 text-[28px] leading-tight"
+          className="py-3 text-[29px] leading-tight"
           style={{
             fontFamily: `${JSON.stringify(family)}, sans-serif`,
             fontWeight: Number(weight),

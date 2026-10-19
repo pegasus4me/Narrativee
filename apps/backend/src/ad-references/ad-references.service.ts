@@ -1,23 +1,7 @@
 import { z } from "zod";
-
-export interface AdReference {
-  id: string;
-  advertiser: string;
-  text: string;
-  imageUrl: string | null;
-  videoUrl: string | null;
-  sourceUrl: string;
-  active: boolean;
-}
-
-export class AdReferenceError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+import { searchMetaAds } from "./meta-ads.service";
+import { AdReferenceError, type AdReference } from "./ad-references.types";
+export { AdReferenceError, type AdReference } from "./ad-references.types";
 
 export function metaMediaUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -103,40 +87,95 @@ export function normalizeAdSearch(value: unknown) {
   };
 }
 
-export const adSearchSchema = z.object({
-  query: z.string().trim().min(2).max(100),
-  country: z
-    .string()
-    .regex(/^(ALL|[A-Z]{2})$/)
-    .default("ALL"),
-  cursor: z.string().max(20000).optional(),
-});
-type SearchInput = z.infer<typeof adSearchSchema>;
+export const adSearchSchema = z
+  .object({
+    query: z.string().trim().min(2).max(100),
+    country: z
+      .string()
+      .regex(/^(ALL|[A-Z]{2})$/)
+      .default("ALL"),
+    cursor: z.string().max(20000).optional(),
+    mediaType: z.enum(["ALL", "IMAGE", "VIDEO", "MEME", "NONE"]).default("ALL"),
+    publisherPlatforms: z
+      .array(
+        z.enum([
+          "FACEBOOK",
+          "INSTAGRAM",
+          "AUDIENCE_NETWORK",
+          "MESSENGER",
+          "WHATSAPP",
+          "OCULUS",
+          "THREADS",
+          "STREAMING_SERVICES",
+        ]),
+      )
+      .max(8)
+      .default([]),
+    languages: z
+      .array(z.string().regex(/^[a-z]{2,3}$/))
+      .max(5)
+      .default([]),
+    dateMin: z.iso.date().optional(),
+    dateMax: z.iso.date().optional(),
+    exactPhrase: z.boolean().default(false),
+  })
+  .refine(
+    ({ dateMin, dateMax }) => !dateMin || !dateMax || dateMin <= dateMax,
+    { path: ["dateMax"], message: "End date must be on or after start date" },
+  );
+export type AdSearchInput = z.infer<typeof adSearchSchema>;
+type SearchInput = AdSearchInput;
 const cachedSearches = new Map<
   string,
   { expires: number; result: ReturnType<typeof normalizeAdSearch> }
 >();
 
 // Provider-specific retrieval stays here; callers consume the normalized contract.
-export async function searchAdReferences(input: SearchInput) {
-  const key = process.env.SCRAPECREATORS_API_KEY;
-  if (!key)
+export async function searchAdReferences(
+  rawInput: z.input<typeof adSearchSchema>,
+) {
+  const input: SearchInput = adSearchSchema.parse(rawInput);
+  const token = process.env.META_ACCESS_TOKEN || process.env.META_ACCEESS_TOKEN;
+  const key = process.env.SCRAPECREATORS_API_KEY || "";
+  if (
+    !token &&
+    (input.mediaType !== "ALL" ||
+      input.publisherPlatforms.length > 0 ||
+      input.languages.length > 0 ||
+      input.dateMin ||
+      input.dateMax ||
+      input.exactPhrase)
+  )
+    throw new AdReferenceError(
+      503,
+      "Advanced filters require Meta Ad Library API access.",
+    );
+  if (!token && !key)
     throw new AdReferenceError(
       503,
       "The ad library is temporarily unavailable.",
     );
-  const cacheKey = JSON.stringify(input);
+  const cacheKey = JSON.stringify([token ? "meta" : "scrapecreators", input]);
   const cached = cachedSearches.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.result;
+  if (token) {
+    const result = await searchMetaAds(input, token);
+    if (cachedSearches.size >= 50)
+      cachedSearches.delete(cachedSearches.keys().next().value!);
+    cachedSearches.set(cacheKey, { result, expires: Date.now() + 300000 });
+    return result;
+  }
   const response = await fetch(
     "https://api.scrapecreators.com/v1/facebook/adLibrary/search/ads",
     {
       method: "POST",
       headers: { "x-api-key": key, "Content-Type": "application/json" },
       body: JSON.stringify({
-        ...input,
+        query: input.query,
+        country: input.country,
+        ...(input.cursor ? { cursor: input.cursor } : {}),
         status: "ACTIVE",
-        media_type: "ALL",
+        media_type: input.mediaType,
         sort_by: "relevancy_monthly_grouped",
       }),
       signal: AbortSignal.timeout(30000),

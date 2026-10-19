@@ -2,12 +2,7 @@
 
 import { BookOpenText, ChevronDown, ExternalLink, Globe2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  type ReactNode,
-  useCallback,
-  useId,
-  useState,
-} from "react";
+import { type ReactNode, useCallback, useId, useState } from "react";
 import { AgentDisclosure } from "@/components/agents/agent-disclosure";
 import { EASE_OUT, SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
 import { useFavicon } from "@/lib/hooks/use-favicon";
@@ -65,7 +60,7 @@ export function Citation({
       href={`#${citationTargetId(idPrefix, citationId)}`}
       aria-label={`View citation ${index}`}
       className={cn(
-        "mx-0.5 inline-flex min-w-4 -translate-y-0.5 items-center justify-center rounded-md bg-muted/60 px-1 py-0.5 text-[10px] font-semibold leading-none text-muted-foreground no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "mx-0.5 inline-flex min-w-4 -translate-y-0.5 items-center justify-center rounded-md bg-muted/60 px-1 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
@@ -115,10 +110,7 @@ export function CitationStack({
   className,
 }: CitationStackProps) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn("flex -space-x-1.5", className)}
-    >
+    <span aria-hidden="true" className={cn("flex -space-x-1.5", className)}>
       {citations.slice(0, limit).map((citation) => (
         <CitationFavicon
           key={citation.id}
@@ -153,7 +145,7 @@ function CitationRow({
         ) : null}
       </span>
       <span className="flex shrink-0 items-center gap-1.5">
-        <span className="grid size-5 place-items-center rounded-md bg-foreground/[0.05] text-[10px] font-semibold tabular-nums text-muted-foreground">
+        <span className="grid size-5 place-items-center rounded-md bg-foreground/[0.05] text-[11px] font-semibold tabular-nums text-muted-foreground">
           {index}
         </span>
         {citation.url ? (
@@ -237,8 +229,7 @@ export function Citations({
   const reduce = useReducedMotion() ?? false;
   const baseId = useId();
   const contentId = `${baseId}-content`;
-  const resolvedPrefix =
-    idPrefix ?? `citation-${baseId.replace(/:/g, "")}`;
+  const resolvedPrefix = idPrefix ?? `citation-${baseId.replace(/:/g, "")}`;
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const currentOpen = open ?? internalOpen;
   const setOpen = useCallback(
@@ -260,7 +251,7 @@ export function Citations({
       >
         <BookOpenText className="size-4" />
         <span className="font-medium">{title}</span>
-        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
+        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
           {citations.length}
         </span>
         <motion.span
@@ -273,10 +264,7 @@ export function Citations({
         </motion.span>
       </button>
 
-      <AgentDisclosure
-        id={contentId}
-        open={currentOpen}
-      >
+      <AgentDisclosure id={contentId} open={currentOpen}>
         <CitationList
           citations={citations}
           idPrefix={resolvedPrefix}

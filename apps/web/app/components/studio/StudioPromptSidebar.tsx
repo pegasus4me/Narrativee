@@ -17,6 +17,7 @@ import StudioAgentConversation from "./StudioAgentConversation";
 import StudioAgentActivity from "./StudioAgentActivity";
 import { StudioCanvasPrompt } from "./StudioCanvasPrompt";
 import { useStudioConversation } from "./useStudioConversation";
+import { useLanguage } from "../providers/language-context";
 
 export default function StudioPromptSidebar({
   projectId,
@@ -25,6 +26,7 @@ export default function StudioPromptSidebar({
   projectId: string;
   className?: string;
 }) {
+  const { t } = useLanguage();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const {
@@ -64,20 +66,20 @@ export default function StudioPromptSidebar({
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          aria-label="Open project conversation"
+          aria-label={t("Open project conversation")}
           className="absolute left-3 top-16 z-30 rounded-lg border border-border bg-background p-2"
         >
           <PanelLeftClose size={16} className="rotate-180" />
         </button>
       )}
       <aside
-        aria-label="Project conversation"
+        aria-label={t("Project conversation")}
         className={`flex min-h-0 shrink-0 flex-col border-r border-dashed border-neutral-200 bg-background ${collapsed ? "hidden" : expanded ? "h-[75%] w-full lg:h-full lg:w-[min(640px,60%)]" : "h-[42%] w-full lg:h-full lg:w-[350px]"} ${className}`}
       >
         <div className="flex h-12 shrink-0 items-center gap-2 border-b border-dashed border-neutral-200 px-3">
           <Link
             href="/workspace/studio"
-            aria-label="Back to projects"
+            aria-label={t("Back to projects")}
             className="rounded p-1.5 hover:bg-muted"
           >
             <ArrowLeft size={16} />
@@ -93,7 +95,7 @@ export default function StudioPromptSidebar({
             type="button"
             onClick={() => setSettingsOpen(true)}
             disabled={!project || Boolean(pending)}
-            aria-label="Image settings"
+            aria-label={t("Image settings")}
             className="rounded p-1.5 hover:bg-muted disabled:opacity-40"
           >
             <Settings2 size={16} />
@@ -102,7 +104,7 @@ export default function StudioPromptSidebar({
             type="button"
             onClick={() => void newProject()}
             disabled={!project || Boolean(pending) || creating || uploading}
-            aria-label="New creative project"
+            aria-label={t("New creative project")}
             className="ml-auto rounded p-1.5 hover:bg-muted disabled:opacity-40"
           >
             <SquarePen size={16} />
@@ -110,9 +112,11 @@ export default function StudioPromptSidebar({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            aria-label={expanded ? "Restore sidebar width" : "Expand sidebar"}
+            aria-label={t(
+              expanded ? "Restore sidebar width" : "Expand sidebar",
+            )}
             aria-pressed={expanded}
-            title={expanded ? "Restore sidebar width" : "Expand sidebar"}
+            title={t(expanded ? "Restore sidebar width" : "Expand sidebar")}
             className="shrink-0 rounded p-1.5 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -120,7 +124,7 @@ export default function StudioPromptSidebar({
           <button
             type="button"
             onClick={() => setCollapsed(true)}
-            aria-label="Collapse conversation"
+            aria-label={t("Collapse conversation")}
             className="rounded p-1.5 hover:bg-muted"
           >
             <PanelLeftClose size={16} />
@@ -129,7 +133,9 @@ export default function StudioPromptSidebar({
         <StudioAgentActivity activity={activity} />
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
           {loading ? (
-            <p className="text-xs text-muted-foreground">Opening project…</p>
+            <p className="text-xs text-muted-foreground">
+              {t("Opening project…")}
+            </p>
           ) : (
             <StudioAgentConversation
               messages={messages}
@@ -151,7 +157,7 @@ export default function StudioPromptSidebar({
                   onClick={() => setLoadRevision((value) => value + 1)}
                   className="underline"
                 >
-                  Retry
+                  {t("Retry")}
                 </button>
               )}
             </p>

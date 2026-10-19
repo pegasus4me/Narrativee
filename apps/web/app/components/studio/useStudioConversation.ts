@@ -244,7 +244,10 @@ export function useStudioConversation(projectId: string) {
     if (!project || running.current || creating || uploading) return;
     setCreating(true);
     try {
-      const next = await createStudioProject(project.brandId);
+      const next = await createStudioProject(
+        project.brandId,
+        project.campaignId ?? undefined,
+      );
       router.push(`/workspace/studio/${next.id}`);
     } catch (cause) {
       setError(

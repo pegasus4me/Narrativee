@@ -4,6 +4,22 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import BrandScanProgress from "../app/components/workspace/BrandScanProgress";
 
+test("interrupted competitor discovery keeps the diagnosis ready without claiming competitors were found", () => {
+  const markup = renderToStaticMarkup(
+    <BrandScanProgress
+      analysis={{
+        status: "awaiting_competitor_confirmation",
+        progress: 100,
+        error: "Competitor research was interrupted.",
+      }}
+    />,
+  );
+  assert.match(markup, /Brand diagnosis ready/);
+  assert.match(markup, /Unavailable/);
+  assert.equal((markup.match(/>Completed</g) ?? []).length, 3);
+  assert.doesNotMatch(markup, /In progress/);
+});
+
 test("brand scans show the reported percentage and the actual active stage", () => {
   const markup = renderToStaticMarkup(
     <BrandScanProgress analysis={{ status: "synthesizing", progress: 55 }} />,

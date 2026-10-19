@@ -17,6 +17,7 @@ import { googleFontsRouter } from "./fonts/google-fonts.routes";
 import { usageRouter } from "./usage/usage.routes";
 import { onboardingRouter } from "./onboarding/onboarding.routes";
 import { health } from "./health";
+import { recoverInterruptedScans } from "./analysis/analysis.recovery";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3002);
@@ -60,6 +61,9 @@ const recovery = setInterval(async () => {
     await Promise.all([
       recoverAbandoned().catch((error) =>
         console.error("Usage recovery failed", error),
+      ),
+      recoverInterruptedScans().catch((error) =>
+        console.error("Brand scan recovery failed", error),
       ),
       process.env.STRIPE_SECRET_KEY
         ? retryStripeEvents().catch((error) =>

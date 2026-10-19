@@ -9,11 +9,13 @@ export default function AdReferenceCard({
   busy,
   disabled,
   onSelect,
+  viewOnly = false,
 }: {
   ad: AdReference;
   busy: boolean;
   disabled: boolean;
   onSelect: () => void;
+  viewOnly?: boolean;
 }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-background">
@@ -58,19 +60,32 @@ export default function AdReferenceCard({
         <p className="line-clamp-3 text-xs leading-5 text-muted-foreground">
           {ad.text || "No ad text available."}
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-auto w-full"
-          disabled={disabled || !ad.imageUrl}
-          onClick={onSelect}
-        >
-          {busy
-            ? "Adding…"
-            : ad.videoUrl
-              ? "Use preview as reference"
-              : "Use as reference"}
-        </Button>
+        {viewOnly || !ad.imageUrl ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-auto w-full"
+            asChild
+          >
+            <a href={ad.sourceUrl} target="_blank" rel="noopener noreferrer">
+              View ad on Meta
+            </a>
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-auto w-full"
+            disabled={disabled || !ad.imageUrl}
+            onClick={onSelect}
+          >
+            {busy
+              ? "Adding…"
+              : ad.videoUrl
+                ? "Use preview as reference"
+                : "Use as reference"}
+          </Button>
+        )}
       </div>
     </article>
   );

@@ -1,16 +1,13 @@
 "use client";
 
-import {
-  UsageProvider,
-  CreditStatus,
-} from "../components/billing/UsageProvider";
-import { OPEN_UPGRADE } from "@/lib/api/billing";
+import { UsageProvider } from "../components/billing/UsageProvider";
 import AuthGuard from "../components/commons/AuthGuard";
 import SidebarNav from "../components/commons/sideBar";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { BrandProvider } from "../components/workspace/BrandProvider";
 import BrandScanDialog from "../components/workspace/BrandScanDialog";
+import WorkspaceHeader from "../components/workspace/WorkspaceHeader";
 
 export default function WorkspaceLayout({
   children,
@@ -30,22 +27,28 @@ export default function WorkspaceLayout({
                 {children}
               </main>
             ) : (
-              <div className="flex h-screen w-full overflow-hidden bg-zinc-50 text-foreground transition-colors duration-200 dark:bg-[#0a0a0a]">
-                <div className="flex flex-col">
-                  <SidebarNav
-                    fill
-                    className="bg-zinc-50 dark:bg-[#0a0a0a]"
-                    onFooterClick={() =>
-                      window.dispatchEvent(new Event(OPEN_UPGRADE))
+              <div className="flex h-screen w-full overflow-hidden bg-white text-foreground">
+                <div className="flex flex-col border-r border-zinc-200 bg-white">
+                  <SidebarNav fill />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <WorkspaceHeader
+                    title={
+                      pathname.startsWith("/workspace/campaigns")
+                        ? "Campaigns"
+                        : pathname === "/workspace/brand-brain"
+                          ? "Brand brain"
+                          : pathname === "/workspace/ads"
+                            ? "Ads"
+                            : pathname === "/workspace"
+                              ? "Overview"
+                              : "Studio"
                     }
                   />
-                  <div className="p-3">
-                    <CreditStatus />
-                  </div>
+                  <main className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-[#111111]">
+                    {children}
+                  </main>
                 </div>
-                <main className="my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-xl border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111111]">
-                  {children}
-                </main>
               </div>
             )}
           </UsageProvider>

@@ -13,7 +13,7 @@ export function WebsiteSource({
 }) {
   if (source !== "discovery" && !sourceUrl) return null;
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-zinc-500">
       <span title={sourceUrl ?? undefined}>
         {source === "discovery"
           ? "From your website · unconfirmed"

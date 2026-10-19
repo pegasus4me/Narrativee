@@ -14,6 +14,7 @@ import { StudioWorkingBorder } from "./StudioWorkingBorder";
 import StudioOutputSelect from "./StudioOutputSelect";
 import StudioBriefMaterials from "./StudioBriefMaterials";
 import { useStudioBrief } from "./useStudioBrief";
+import { useLanguage } from "../providers/language-context";
 
 export function StudioCanvasPrompt({
   projectId,
@@ -40,6 +41,7 @@ export function StudioCanvasPrompt({
   error: string | null;
   onUploadChange: (busy: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const brief = useStudioBrief(projectId);
   const [materialsTarget, setMaterialsTarget] = useState<HTMLElement | null>(
     null,
@@ -90,7 +92,7 @@ export function StudioCanvasPrompt({
       <div className="pointer-events-auto relative mx-auto w-full max-w-2xl rounded-2xl border border-border bg-white p-3">
         {error && (
           <p role="alert" className="mb-2 text-sm text-destructive">
-            {error} Your brief is still here.
+            {t(error)} {t("Your brief is still here.")}
           </p>
         )}
         {outputError && (
@@ -100,24 +102,24 @@ export function StudioCanvasPrompt({
         )}
         {missingProductPhoto && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Attach a photo of this product before generating.
+            {t("Attach a photo of this product before generating.")}
           </p>
         )}
         {brief.edit && (
           <div className="mt-2 flex items-center gap-2 rounded-lg bg-muted p-2">
             <img
               src={projectImageUrl(projectId, brief.edit.assetId)}
-              alt="Selected creative"
+              alt={t("Selected creative")}
               className="size-9 rounded object-cover"
             />
             <span className="min-w-0 flex-1 truncate text-xs">
-              Retouching: {brief.edit.name} · v{brief.edit.version}
+              {t("Retouching:")} {brief.edit.name} · v{brief.edit.version}
             </span>
             <button
               type="button"
               disabled={disabled || pending}
               onClick={brief.clearEdit}
-              aria-label="Create a new image instead of retouching"
+              aria-label={t("Create a new image instead of retouching")}
               className="rounded p-1 hover:bg-background"
             >
               <X size={14} />
@@ -141,21 +143,23 @@ export function StudioCanvasPrompt({
           }
           disabled={disabled}
           submitDisabled={submitDisabled}
-          submitLabel={brief.edit ? "Apply changes" : "Generate"}
+          submitLabel={t(brief.edit ? "Apply changes" : "Generate")}
           minRows={2}
           maxRows={5}
           placeholder={
             brief.edit
-              ? "Describe what to change. Everything else stays the same…"
-              : "Describe the image you want to create…"
+              ? t("Describe what to change. Everything else stays the same…")
+              : t(
+                  "Describe the campaign goal, audience, market, offer and creative direction…",
+                )
           }
-          aria-label="Creative brief"
+          aria-label={t("Creative brief")}
           className="border-0 bg-transparent shadow-none"
         />
         {(brief.costError || brief.maxCredits === null) && (
           <p
             role="status"
-            className="mt-2 px-2 text-[11px] leading-4 text-muted-foreground"
+            className="mt-2 px-2 text-[12px] leading-4 text-muted-foreground"
           >
             {brief.costError ? (
               <>
@@ -166,11 +170,11 @@ export function StudioCanvasPrompt({
                   onClick={brief.retryCost}
                   className="underline"
                 >
-                  Retry
+                  {t("Retry")}
                 </button>
               </>
             ) : (
-              "Checking generation cost…"
+              t("Checking generation cost…")
             )}
           </p>
         )}

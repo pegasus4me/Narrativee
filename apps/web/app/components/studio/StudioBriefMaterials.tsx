@@ -180,7 +180,7 @@ export default function StudioBriefMaterials({
               />
               <span className="min-w-0">
                 <span className="block truncate text-xs">{reference.name}</span>
-                <span className="block text-[10px] text-muted-foreground">
+                <span className="block text-[11px] text-muted-foreground">
                   {reference.role === "product" ? "Product" : "Style reference"}
                 </span>
               </span>

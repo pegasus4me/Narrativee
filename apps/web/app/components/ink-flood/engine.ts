@@ -220,7 +220,7 @@ export class InkFlood {
     const tracking = (spec.tracking ?? 16) * ft;
 
     const resolvedFamily = this.resolveFontFamily(
-      spec.fontFamily ?? "var(--font-instrument, var(--font-sans, sans-serif))",
+      spec.fontFamily ?? "var(--font-sans, sans-serif)",
     );
     const weight = spec.fontWeight ?? 700;
     const targetWidth = spec.fontSize ? 0 : s.ref * 0.54;

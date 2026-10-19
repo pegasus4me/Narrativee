@@ -1,7 +1,8 @@
 import { deliveryMarker } from "../usage/operations";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../auth/auth";
 import { loadBrandBrainContext } from "../brand-brain/context";
+import { removeAsset } from "../brand-brain/storage";
 import {
   brand,
   siteAnalysis,
@@ -9,6 +10,7 @@ import {
   studioCanvas,
   studioMessage,
   studioProject,
+  studioCampaign,
 } from "../auth/schema/schema";
 import {
   brandDiagnosisSchema,
@@ -87,7 +89,12 @@ export class StudioResearchError extends Error {
   }
 }
 
-export async function createStudioProject(brandId: string, userId: string) {
+export async function createStudioProject(
+  brandId: string,
+  userId: string,
+  campaignId?: string,
+  title?: string,
+) {
   return db.transaction(async (transaction) => {
     const [ownedBrand] = await transaction
       .select({ id: brand.id })
@@ -97,6 +104,21 @@ export async function createStudioProject(brandId: string, userId: string) {
       .limit(1);
     if (!ownedBrand) return null;
 
+    if (campaignId) {
+      const [campaign] = await transaction
+        .select({ id: studioCampaign.id })
+        .from(studioCampaign)
+        .where(
+          and(
+            eq(studioCampaign.id, campaignId),
+            eq(studioCampaign.brandId, brandId),
+            eq(studioCampaign.userId, userId),
+          ),
+        )
+        .limit(1);
+      if (!campaign) return null;
+    }
+
     const [discovery] = await transaction
       .select({ id: studioProject.id })
       .from(studioProject)
@@ -104,6 +126,7 @@ export async function createStudioProject(brandId: string, userId: string) {
         and(
           eq(studioProject.brandId, brandId),
           eq(studioProject.userId, userId),
+          isNull(studioProject.campaignId),
         ),
       )
       .orderBy(asc(studioProject.createdAt), asc(studioProject.id))
@@ -114,10 +137,11 @@ export async function createStudioProject(brandId: string, userId: string) {
 
     const [project] = await transaction
       .insert(studioProject)
-      .values({ brandId, userId })
+      .values({ brandId, userId, campaignId, title })
       .returning({
         id: studioProject.id,
         brandId: studioProject.brandId,
+        campaignId: studioProject.campaignId,
         createdAt: studioProject.createdAt,
       });
     return project ?? null;
@@ -144,6 +168,7 @@ export async function findOrCreateStudioProject(
         and(
           eq(studioProject.brandId, brandId),
           eq(studioProject.userId, userId),
+          isNull(studioProject.campaignId),
         ),
       )
       .orderBy(asc(studioProject.createdAt), asc(studioProject.id))
@@ -164,6 +189,9 @@ export async function findStudioProject(id: string, userId: string) {
       id: studioProject.id,
       brandId: studioProject.brandId,
       brandName: brand.name,
+      campaignId: studioProject.campaignId,
+      productId: studioProject.productId,
+      campaignTitle: studioCampaign.title,
       title: studioProject.title,
       brandUrl: brand.url,
       createdAt: studioProject.createdAt,
@@ -171,6 +199,7 @@ export async function findStudioProject(id: string, userId: string) {
     })
     .from(studioProject)
     .innerJoin(brand, eq(studioProject.brandId, brand.id))
+    .leftJoin(studioCampaign, eq(studioProject.campaignId, studioCampaign.id))
     .where(and(eq(studioProject.id, id), eq(studioProject.userId, userId)))
     .limit(1);
   if (!project) return null;
@@ -182,6 +211,7 @@ export async function findStudioProject(id: string, userId: string) {
       and(
         eq(studioProject.brandId, project.brandId),
         eq(studioProject.userId, userId),
+        isNull(studioProject.campaignId),
       ),
     )
     .orderBy(asc(studioProject.createdAt), asc(studioProject.id))
@@ -228,7 +258,11 @@ export async function listStudioProjects(brandId: string, userId: string) {
   const projects = await db
     .select({
       id: studioProject.id,
+      brandId: studioProject.brandId,
       title: studioProject.title,
+      productId: studioProject.productId,
+      workflowEnabled: studioProject.workflowEnabled,
+      campaignId: studioProject.campaignId,
       createdAt: studioProject.createdAt,
       updatedAt: studioProject.updatedAt,
     })
@@ -238,10 +272,15 @@ export async function listStudioProjects(brandId: string, userId: string) {
     )
     .orderBy(asc(studioProject.createdAt), asc(studioProject.id));
 
-  return projects.map((project, index) => ({
+  const discoveryId = projects.find((project) => !project.campaignId)?.id;
+  return projects.map((project) => ({
     ...project,
-    kind: index === 0 ? ("discovery" as const) : ("creation" as const),
-    title: project.title ?? (index === 0 ? "Discovery" : "Untitled"),
+    kind:
+      project.id === discoveryId
+        ? ("discovery" as const)
+        : ("creation" as const),
+    title:
+      project.title ?? (project.id === discoveryId ? "Discovery" : "Untitled"),
   }));
 }
 
@@ -423,6 +462,79 @@ export async function renameStudioProject(
     .where(and(eq(studioProject.id, id), eq(studioProject.userId, userId)))
     .returning({ id: studioProject.id, title: studioProject.title });
   return project ?? null;
+}
+
+export class StudioProjectDeleteError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export async function deleteStudioProject(id: string, userId: string) {
+  const assets = await db.transaction(async (transaction) => {
+    const [project] = await transaction
+      .select({
+        id: studioProject.id,
+        brandId: studioProject.brandId,
+        campaignId: studioProject.campaignId,
+      })
+      .from(studioProject)
+      .where(and(eq(studioProject.id, id), eq(studioProject.userId, userId)))
+      .for("update")
+      .limit(1);
+    if (!project) return null;
+
+    if (!project.campaignId) {
+      const [discovery] = await transaction
+        .select({ id: studioProject.id })
+        .from(studioProject)
+        .where(
+          and(
+            eq(studioProject.brandId, project.brandId),
+            eq(studioProject.userId, userId),
+            isNull(studioProject.campaignId),
+          ),
+        )
+        .orderBy(asc(studioProject.createdAt), asc(studioProject.id))
+        .limit(1);
+      if (discovery?.id === id)
+        throw new StudioProjectDeleteError(
+          409,
+          "The Discovery project cannot be deleted",
+        );
+    }
+
+    const projectAssets = await transaction
+      .select({ key: studioAsset.objectKey })
+      .from(studioAsset)
+      .where(eq(studioAsset.projectId, id));
+    await transaction.delete(studioProject).where(eq(studioProject.id, id));
+    return projectAssets;
+  });
+  if (!assets) return null;
+
+  let cleanupFailed = false;
+  for (const asset of assets) {
+    try {
+      await removeAsset(asset.key);
+    } catch (error) {
+      cleanupFailed = true;
+      console.error(
+        "Removed Studio project image cleanup failed",
+        asset.key,
+        error,
+      );
+    }
+  }
+  return {
+    id,
+    warning: cleanupFailed
+      ? "Project deleted, but some stored images could not be removed. They are no longer accessible through Narrativee."
+      : null,
+  };
 }
 
 async function readLatestBrandAnalysis(brandId: string) {

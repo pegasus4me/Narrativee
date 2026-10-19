@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import brandDesignerRocket from "public/brand-designer-rose-rocket-transparent.png";
@@ -7,7 +9,7 @@ import landingWorkspace from "public/landing-workspace.png";
 import Header from "./components/commons/Header";
 import StartCreatingLink from "./components/landing/StartCreatingLink";
 import VisitorStats from "./components/landing/VisitorStats";
-import HeroPlatformStack from "./components/landing/HeroPlatformStack";
+import { useLanguage } from "./components/providers/language-context";
 import {
   socialPlatformBackgrounds,
   socialPlatformLogos,
@@ -54,7 +56,7 @@ const questions = [
   {
     question: "What is Narrativee?",
     answer:
-      "Narrativee is an AI brand designer being built to work alongside companies and agencies on recurring social and ad creative. Bring an existing brand and a brief, then work together on an editable asset you can refine and export.",
+      "Narrativee is an AI brand designer being built to help small businesses create recurring social and ad creative. Bring your brand and a brief, then create an editable asset you can refine and export.",
   },
   {
     question: "What is the brand brain?",
@@ -74,6 +76,7 @@ const questions = [
 ];
 
 export default function Home(): React.ReactNode {
+  const { t } = useLanguage();
   return (
     <div className="relative min-h-screen overflow-x-clip bg-white text-[#171717] [color-scheme:light] font-sans antialiased">
       <Header />
@@ -89,17 +92,14 @@ export default function Home(): React.ReactNode {
             <div className="max-w-full">
               <h1
                 id="hero-title"
-                className="m-0 text-[clamp(2.5rem,5.5vw,4.5rem)] font-stackSans font-medium leading-[1.2] tracking-[-0.045em]"
+                className="m-0 text-[calc(clamp(2.5rem,5.5vw,4.5rem)+1px)] font-medium leading-[1.2] tracking-[-0.045em]"
               >
-                From brand context to creative ads your team can{" "}
-                <span className="whitespace-nowrap">
-                  ship
-                  <HeroPlatformStack />
-                </span>
+                {t("Get campaign-ready ads without starting from scratch.")}
               </h1>
-              <p className="mx-auto mt-6 max-w-[620px] text-[18px] md:text-[22px] font-semibold tracking-[-0.025em] text-[#525252]">
-                The shared workspace where your team and AI agents build on your
-                brand, keeping every campaign true to what makes it yours.
+              <p className="mx-auto mt-6 max-w-[620px] text-[19px] md:text-[23px] font-semibold tracking-[-0.025em] text-[#525252]">
+                {t(
+                  "The shared workspace where your team and AI agents build on your brand, keeping every campaign true to what makes it yours.",
+                )}
               </p>
               <div
                 id="start"
@@ -110,7 +110,7 @@ export default function Home(): React.ReactNode {
                   websiteInput
                   className="inline-flex items-center rounded-full px-6 py-4 text-base font-semibold text-white"
                 >
-                  Amplify my brand →
+                  {t("Amplify my brand →")}
                 </StartCreatingLink>
               </div>
               <ul
@@ -145,7 +145,7 @@ export default function Home(): React.ReactNode {
 
         <section
           className="relative left-1/2 mb-[110px] w-[min(calc(100vw-48px),1120px)] -translate-x-1/2 overflow-hidden rounded-xl md:mb-[155px]"
-          aria-label="Narrativee creative workspace"
+          aria-label={t("Narrativee creative workspace")}
         >
           <Image
             src={landingWorkspace}
@@ -161,8 +161,8 @@ export default function Home(): React.ReactNode {
         >
           <div className="mx-auto grid w-[calc(100%-48px)] grid-cols-1 gap-7 md:w-[min(60%,1120px)] md:grid-cols-2 md:gap-6">
             <div className="max-w-[420px]">
-              <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-white md:text-[2.75rem]">
-                A designer alongside your team
+              <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-white md:text-[calc(2.75rem+1px)]">
+                {t("A designer alongside your team")}
               </h2>
               <div className="mt-8">
                 <Image
@@ -180,11 +180,11 @@ export default function Home(): React.ReactNode {
                   href="#start"
                   key={feature.title}
                 >
-                  <div className="mb-[5px] text-[20px] md:text-[22px] font-[550] text-[#f3f3f3] transition-colors group-hover:text-white">
-                    {feature.title}
+                  <div className="mb-[5px] text-[21px] md:text-[23px] font-[550] text-[#f3f3f3] transition-colors group-hover:text-white">
+                    {t(feature.title)}
                   </div>
-                  <p className="m-0 max-w-[610px] text-[17px] md:text-[19px] font-medium leading-[1.5] text-[#a3a3a3]">
-                    {feature.copy}
+                  <p className="m-0 max-w-[610px] text-[18px] md:text-[20px] font-medium leading-[1.5] text-[#a3a3a3]">
+                    {t(feature.copy)}
                   </p>
                 </a>
               ))}
@@ -197,8 +197,8 @@ export default function Home(): React.ReactNode {
           className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6"
         >
           <div className="max-w-[420px]">
-            <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[2.75rem]">
-              Your brand. Your feedback. Better creatives, together.
+            <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
+              {t("Your brand. Your feedback. Better creatives, together.")}
             </h2>
             <Image
               src={brandDesignerBoard}
@@ -208,17 +208,18 @@ export default function Home(): React.ReactNode {
             />
           </div>
           <div className="md:col-start-2 max-w-[690px]">
-            <p className="m-0 text-[19px] md:text-[22px] font-medium tracking-[-0.02em] leading-[1.5] text-[#595959]">
-              Narrativee learns how you like to create, helping you shape social
-              posts and ads with less repeated briefing.
+            <p className="m-0 text-[20px] md:text-[23px] font-medium tracking-[-0.02em] leading-[1.5] text-[#595959]">
+              {t(
+                "Narrativee learns how you like to create, helping you shape social posts and ads with less repeated briefing.",
+              )}
             </p>
           </div>
         </section>
 
         <section className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6">
           <div className="max-w-[420px]">
-            <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[2.75rem]">
-              What you can create
+            <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
+              {t("What you can create")}
             </h2>
             <Image
               src={brandDesignerCards}
@@ -234,13 +235,13 @@ export default function Home(): React.ReactNode {
                 key={item.title}
               >
                 <div className="mb-4 text-sm uppercase tracking-[0.08em] text-[#666666]">
-                  {item.kicker}
+                  {t(item.kicker)}
                 </div>
                 <h3 className="m-0 mb-3 text-2xl font-medium leading-[1.2] tracking-[-0.03em] text-[#171717]">
-                  {item.title}
+                  {t(item.title)}
                 </h3>
                 <p className="m-0 text-base leading-[1.55] text-[#595959]">
-                  {item.copy}
+                  {t(item.copy)}
                 </p>
               </article>
             ))}
@@ -251,20 +252,21 @@ export default function Home(): React.ReactNode {
           id="get-started"
           className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6"
         >
-          <h2 className="m-0 max-w-[420px] text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[2.75rem]">
-            Meet your creative team
+          <h2 className="m-0 max-w-[420px] text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
+            {t("Meet your creative team")}
           </h2>
           <div className="md:col-start-2 max-w-[700px]">
-            <p className="m-0 mb-[26px] text-[19px] md:text-[21px] leading-[1.5] text-[#595959]">
-              Bring your website, brand materials and a brief. Work with your
-              research, brand and creative agents in one shared workspace.
+            <p className="m-0 mb-[26px] text-[20px] md:text-[22px] leading-[1.5] text-[#595959]">
+              {t(
+                "Bring your website, brand materials and a brief. Work with your research, brand and creative agents in one shared workspace.",
+              )}
             </p>
             <StartCreatingLink
               location="footer"
               websiteInput
-              className="inline-flex items-center rounded-full bg-[#171717] px-6 py-3 text-base font-semibold text-white hover:bg-black"
+              className="inline-flex items-center rounded-full px-6 py-3 text-base font-semibold text-white"
             >
-              Start creating →
+              {t("Start creating →")}
             </StartCreatingLink>
           </div>
         </section>
@@ -275,9 +277,9 @@ export default function Home(): React.ReactNode {
         >
           <h2
             id="faq-title"
-            className="m-0 max-w-[420px] text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[2.75rem]"
+            className="m-0 max-w-[420px] text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]"
           >
-            Frequently asked
+            {t("Frequently asked")}
           </h2>
           <div className="md:col-start-2">
             {questions.map((item, index) => (
@@ -286,11 +288,11 @@ export default function Home(): React.ReactNode {
                 key={item.question}
                 open={index === 0}
               >
-                <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 py-[21px] text-left text-[17px] md:text-[19px] text-[#171717] [&::-webkit-details-marker]:hidden after:content-['+'] after:text-[#595959] after:text-[24px] after:transition-transform after:duration-180 group-open:after:rotate-45">
-                  {item.question}
+                <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 py-[21px] text-left text-[18px] md:text-[20px] text-[#171717] [&::-webkit-details-marker]:hidden after:content-['+'] after:text-[#595959] after:text-[25px] after:transition-transform after:duration-180 group-open:after:rotate-45">
+                  {t(item.question)}
                 </summary>
-                <div className="max-w-[680px] pr-[35px] pb-[22px] text-[17px] leading-[1.55] text-[#595959]">
-                  {item.answer}
+                <div className="max-w-[680px] pr-[35px] pb-[22px] text-[18px] leading-[1.55] text-[#595959]">
+                  {t(item.answer)}
                 </div>
               </details>
             ))}
@@ -320,7 +322,7 @@ export default function Home(): React.ReactNode {
               className="transition-colors hover:text-[#171717]"
               href="/pricing"
             >
-              Pricing
+              {t("Pricing")}
             </Link>
             <a
               className="transition-colors hover:text-[#171717]"
@@ -328,7 +330,7 @@ export default function Home(): React.ReactNode {
             >
               contact@narrativee.com
             </a>
-            <span>Designed to keep creating.</span>
+            <span>{t("Designed to keep creating.")}</span>
             <VisitorStats />
           </div>
         </div>

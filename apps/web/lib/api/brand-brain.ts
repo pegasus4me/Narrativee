@@ -18,6 +18,7 @@ export type BrainItem = {
   createdAt: string;
   source: "user" | "discovery";
   sourceUrl: string | null;
+  sourceKey?: string | null;
 };
 export type BrainAsset = {
   id: string;
@@ -66,6 +67,23 @@ async function request<T>(
 }
 
 export const getBrandBrain = (brandId: string) => request<BrandBrain>(brandId);
+export type BusinessContext = {
+  customerCategory?: string;
+  ageRange?: string;
+  customerProfile: string;
+  expectations: string;
+};
+export const getBusinessContext = (brandId: string) =>
+  request<BusinessContext>(brandId, "/business-context");
+export const saveBusinessContext = (
+  brandId: string,
+  context: BusinessContext,
+) =>
+  request<BusinessContext>(brandId, "/business-context", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(context),
+  });
 export const syncWebsiteBrain = (brandId: string) =>
   request<{ imported: number; warnings: string[] }>(brandId, "/sync", {
     method: "POST",
@@ -106,6 +124,12 @@ export const createBrandProduct = (
     body: JSON.stringify(product),
     headers: { "Content-Type": "application/json" },
   });
+export const extractBrandProducts = (brandId: string) =>
+  request<{ imported: number; photos: number; warnings: string[] }>(
+    brandId,
+    "/products/extract",
+    { method: "POST" },
+  );
 export const updateBrandProduct = (
   brandId: string,
   id: string,

@@ -16,11 +16,15 @@ const competitorSteps = [
 export default function BrandScanProgress({
   analysis,
 }: {
-  analysis: Pick<SiteAnalysis, "status" | "progress"> | null;
+  analysis:
+    | (Pick<SiteAnalysis, "status" | "progress"> & { error?: string | null })
+    | null;
 }) {
   const status = analysis?.status ?? "queued";
   const complete =
     status === "awaiting_competitor_confirmation" || status === "completed";
+  const competitorsUnavailable =
+    status === "awaiting_competitor_confirmation" && Boolean(analysis?.error);
   const steps =
     status === "scanning_competitors" ||
     status === "comparing_competitors" ||
@@ -34,7 +38,13 @@ export default function BrandScanProgress({
     <div className="mt-6 space-y-6">
       <div>
         <div className="mb-2 flex justify-between text-xs font-medium text-ink-2">
-          <span>{complete ? "Scan complete" : "Live progress"}</span>
+          <span>
+            {competitorsUnavailable
+              ? "Brand diagnosis ready"
+              : complete
+                ? "Scan complete"
+                : "Live progress"}
+          </span>
           <span className="tabular-nums">{progress}%</span>
         </div>
         <div
@@ -53,7 +63,9 @@ export default function BrandScanProgress({
       </div>
       <ol aria-label="Scan stages" className="space-y-3">
         {steps.map((step, index) => {
-          const done = complete || index < current;
+          const unavailable =
+            competitorsUnavailable && step.status === "discovering_competitors";
+          const done = (complete && !unavailable) || index < current;
           const active = !complete && index === current;
           const Icon = done ? CheckCircle2 : Circle;
           return (
@@ -77,8 +89,17 @@ export default function BrandScanProgress({
                 />
               )}
               <span>{step.label}</span>
+              {unavailable && (
+                <span className="text-xs text-ink-3">Unavailable</span>
+              )}
               <span className="sr-only">
-                {done ? "Completed" : active ? "In progress" : "Pending"}
+                {unavailable
+                  ? "Unavailable"
+                  : done
+                    ? "Completed"
+                    : active
+                      ? "In progress"
+                      : "Pending"}
               </span>
             </li>
           );

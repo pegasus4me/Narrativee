@@ -1,6 +1,70 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { compileBrandBrainContext } from "../src/brand-brain/context";
+import { businessContextKeys } from "../src/brand-brain/business-context.schema";
+
+test("agents receive user-provided customers and expectations separately from visual rules and website assumptions", () => {
+  const context = compileBrandBrainContext(
+    [
+      {
+        kind: "rule",
+        category: "other",
+        source: "user",
+        sourceKey: businessContextKeys.ageRange,
+        content: "25–34, 35–44",
+      },
+      {
+        kind: "rule",
+        category: "other",
+        source: "user",
+        sourceKey: businessContextKeys.customerCategory,
+        content: "Parents & families",
+      },
+      {
+        kind: "rule",
+        category: "other",
+        source: "user",
+        sourceKey: businessContextKeys.customerProfile,
+        content: "Parents exercising at home",
+      },
+      {
+        kind: "rule",
+        category: "other",
+        source: "user",
+        sourceKey: businessContextKeys.expectations,
+        content: "Show realistic routines without guilt",
+      },
+      {
+        kind: "rule",
+        category: "other",
+        source: "discovery",
+        sourceKey: "research:audience",
+        content: "Hypothesis: competitive athletes",
+      },
+      { kind: "rule", category: "color", source: "user", content: "Use blue" },
+    ],
+    [],
+  );
+  assert.deepEqual(context.businessContext, {
+    ageRange: "25–34, 35–44",
+    customerCategory: "Parents & families",
+    customerProfile: "Parents exercising at home",
+    expectations: "Show realistic routines without guilt",
+  });
+  assert.deepEqual(context.approvedRules, [
+    { category: "color", content: "Use blue", source: "user" },
+  ]);
+  assert.equal(
+    context.websiteObservations[0].content,
+    "Hypothesis: competitive athletes",
+  );
+  assert.deepEqual(compileBrandBrainContext([], []).businessContext, {
+    ageRange: "All ages",
+    customerCategory: "",
+    customerProfile: "",
+    expectations: "",
+  });
+});
 
 test("Brand Brain keeps approved rules separate from inspiration and feedback", () => {
   const context = compileBrandBrainContext(

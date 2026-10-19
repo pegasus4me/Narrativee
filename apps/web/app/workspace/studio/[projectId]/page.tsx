@@ -1,4 +1,4 @@
-import { StudioCanvas } from "@/app/components/studio/canvas/StudioCanvas";
+import StudioVisualDisplay from "@/app/components/studio/StudioVisualDisplay";
 
 export default async function StudioPage({
   params,
@@ -6,5 +6,5 @@ export default async function StudioPage({
   params: Promise<{ projectId: string }>;
 }) {
   const { projectId } = await params;
-  return <StudioCanvas key={projectId} projectId={projectId} />;
+  return <StudioVisualDisplay projectId={projectId} />;
 }

@@ -4,10 +4,12 @@ import React, { act } from "react";
 import { getEnv } from "fabric/node";
 import type { CampaignOutput } from "../lib/studio-outputs";
 import { socialPlatformLogos } from "../lib/social-platform-logos";
+import { LanguageProvider } from "../app/components/providers/LanguageProvider";
 
 test("the Outputs popup retains platform and size selections, validates custom pixels, and locks selections while working", async (t) => {
   const environment = getEnv();
   const window = environment.document.defaultView!;
+  t.mock.getter(window, "localStorage", () => ({ getItem: () => null }));
   const globals = {
     window,
     document: environment.document,
@@ -87,19 +89,21 @@ test("the Outputs popup retains platform and size selections, validates custom p
   const render = (pending = false) =>
     act(async () =>
       root.render(
-        <StudioCanvasPrompt
-          projectId="project"
-          brandId="brand"
-          draft="@Sage create an ad with @Scout and @Pixel"
-          onDraftChange={() => {}}
-          onSubmit={async (content, outputs) => {
-            submitted.push({ content, outputs: structuredClone(outputs) });
-          }}
-          disabled={false}
-          pending={pending}
-          error={null}
-          onUploadChange={() => {}}
-        />,
+        <LanguageProvider>
+          <StudioCanvasPrompt
+            projectId="project"
+            brandId="brand"
+            draft="@Sage create an ad with @Scout and @Pixel"
+            onDraftChange={() => {}}
+            onSubmit={async (content, outputs) => {
+              submitted.push({ content, outputs: structuredClone(outputs) });
+            }}
+            disabled={false}
+            pending={pending}
+            error={null}
+            onUploadChange={() => {}}
+          />
+        </LanguageProvider>,
       ),
     );
   const group = () =>

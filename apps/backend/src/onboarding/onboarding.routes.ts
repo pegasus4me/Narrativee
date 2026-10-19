@@ -17,7 +17,7 @@ const profileInput = z
       (profile.workspaceType === "agency" && profile.agencySize !== null) ||
       (profile.workspaceType === "small_business" &&
         profile.agencySize === null),
-    { message: "Select an agency size or clear it for a small business." },
+    { message: "Select a workspace size or clear it for a small business." },
   );
 
 export const onboardingRouter = Router();

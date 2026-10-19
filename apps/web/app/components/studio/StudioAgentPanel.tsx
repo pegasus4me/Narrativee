@@ -67,10 +67,10 @@ export default function StudioAgentPanel({
       className="shrink-0 border-b border-dashed border-neutral-200 px-4 pb-3 pt-4"
     >
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[11px] font-medium text-zinc-500">
+        <h2 className="text-[12px] font-medium text-zinc-500">
           Your creative team
         </h2>
-        <span className="text-[11px] text-zinc-500">3 agents</span>
+        <span className="text-[12px] text-zinc-500">3 agents</span>
       </div>
       <div className="space-y-1">
         {studioAgents.map((agent) => {
@@ -108,7 +108,7 @@ export default function StudioAgentPanel({
                   </span>
                 </span>
                 <span
-                  className={`flex items-center gap-1.5 text-[11px] ${status === "error" ? "text-destructive" : status === "working" || status === "needs you" ? "text-amber-700" : "text-zinc-500"}`}
+                  className={`flex items-center gap-1.5 text-[12px] ${status === "error" ? "text-destructive" : status === "working" || status === "needs you" ? "text-amber-700" : "text-zinc-500"}`}
                 >
                   {status === "working" ? (
                     <LoaderCircle

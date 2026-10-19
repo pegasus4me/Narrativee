@@ -17,6 +17,7 @@ import { authClient } from "@/lib/auth-client";
 import { authLink, websiteSetupPath } from "@/lib/auth-destination";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { useLanguage } from "../providers/language-context";
 
 const websiteExamples = ["yourbrand.com", "yourstore.com", "yourbusiness.com"];
 
@@ -32,6 +33,7 @@ export default function StartCreatingLink({
   websiteInput?: boolean;
 }) {
   const { data: session } = authClient.useSession();
+  const { t } = useLanguage();
   const posthog = usePostHog();
   const router = useRouter();
   const inputId = useId();
@@ -94,10 +96,10 @@ export default function StartCreatingLink({
         <form
           onSubmit={submit}
           className="flex items-center gap-2 rounded-full bg-neutral-50 p-1.5 text-[#171717] transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-800/15"
-          aria-label="Start with your website"
+          aria-label={t("Start with your website")}
         >
           <label htmlFor={inputId} className="sr-only">
-            Your business website
+            {t("Your business website")}
           </label>
           <span
             aria-hidden="true"
@@ -120,7 +122,10 @@ export default function StartCreatingLink({
                     transition={{ duration: reducedMotion ? 0 : 0.2 }}
                     className="truncate"
                   >
-                    {websiteExamples[reducedMotion ? 0 : placeholderIndex]}
+                    {t(
+                      websiteExamples[reducedMotion ? 0 : placeholderIndex] ??
+                        websiteExamples[0]!,
+                    )}
                   </motion.span>
                 </AnimatePresence>
               </div>
@@ -158,7 +163,7 @@ export default function StartCreatingLink({
             )}
           >
             <span className="sr-only sm:not-sr-only">
-              {starting ? "Opening…" : children}
+              {starting ? t("Opening…") : children}
             </span>
             <ArrowRight aria-hidden="true" className="size-5 sm:hidden" />
           </button>
@@ -169,14 +174,21 @@ export default function StartCreatingLink({
             role="alert"
             className="mt-2 text-sm text-red-700"
           >
-            {error}
+            {t(error)}
           </p>
         )}
       </div>
     );
   }
   return (
-    <Link className={className} href={href} onClick={trackStart}>
+    <Link
+      className={cn(
+        buttonVariants({ variant: "primary", size: "default" }),
+        className,
+      )}
+      href={href}
+      onClick={trackStart}
+    >
       {children}
     </Link>
   );

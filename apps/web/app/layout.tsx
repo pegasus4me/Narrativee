@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import {
-  Instrument_Sans,
-  Manrope,
-  Stack_Sans_Notch,
-  Belleza,
-} from "next/font/google";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { PostHogProvider } from "./components/providers/PostHogProvider";
 import { QueryProvider } from "./components/providers/QueryProvider";
+import { LanguageProvider } from "./components/providers/LanguageProvider";
 
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
 });
 
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--font-instrument",
-});
-
-const sfProRounded = localFont({
+const sfPro = localFont({
   src: [
     {
       path: "./fonts/SF-Pro-Rounded-Regular.otf",
@@ -45,23 +35,7 @@ const sfProRounded = localFont({
       style: "normal",
     },
   ],
-  variable: "--font-sf-rounded",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-});
-
-const stackSans = Stack_Sans_Notch({
-  subsets: ["latin"],
-  variable: "--font-stack",
-});
-
-const belleza = Belleza({
-  subsets: ["latin"],
-  variable: "--font-belleza",
-  weight: "400",
+  variable: "--font-sf-pro",
 });
 
 export const metadata: Metadata = {
@@ -108,16 +82,18 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body
-        className={`${geistMono.variable} ${instrumentSans.variable} ${sfProRounded.variable} ${manrope.variable} ${stackSans.variable} ${belleza.variable}`}
+        className={`${geistMono.variable} ${sfPro.variable}`}
         suppressHydrationWarning
       >
         <GoogleTagManager gtmId="GTM-5BCN3HMQ" />
         <GoogleAnalytics gaId="G-L8W7KEVHQ4" />
         <QueryProvider>
-          <PostHogProvider>
-            {children}
-            <Toaster />
-          </PostHogProvider>
+          <LanguageProvider>
+            <PostHogProvider>
+              {children}
+              <Toaster />
+            </PostHogProvider>
+          </LanguageProvider>
         </QueryProvider>
       </body>
     </html>

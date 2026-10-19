@@ -1,4 +1,6 @@
 import { API_URL } from "../api-config";
+import type { AdSearchInput } from "../../../backend/src/ad-references/ad-references.service";
+export type { AdSearchInput } from "../../../backend/src/ad-references/ad-references.service";
 export type { AdReference } from "../../../backend/src/ad-references/ad-references.service";
 import type { AdReference } from "../../../backend/src/ad-references/ad-references.service";
 
@@ -26,10 +28,7 @@ async function request<T>(
   return data;
 }
 
-export const searchAdReferences = (
-  projectId: string,
-  input: { query: string; country: string; cursor?: string },
-) =>
+export const searchAdReferences = (projectId: string, input: AdSearchInput) =>
   request<{ items: AdReference[]; cursor: string | null }>(
     projectId,
     "search",

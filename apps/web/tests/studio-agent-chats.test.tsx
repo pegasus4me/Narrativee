@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import StudioAgentActivity from "../app/components/studio/StudioAgentActivity";
 import StudioAgentConversation from "../app/components/studio/StudioAgentConversation";
 import type { StudioMessage } from "../lib/api/studio";
+import { LanguageProvider } from "../app/components/providers/LanguageProvider";
 
 const messages: StudioMessage[] = [
   "team",
@@ -31,13 +32,15 @@ const messages: StudioMessage[] = [
 
 test("one project conversation retains all saved specialist conversations without agent tabs", () => {
   const markup = renderToStaticMarkup(
-    <StudioAgentConversation
-      messages={messages}
-      pending={null}
-      streamingText=""
-      replyingAgent={null}
-      creatorStage={null}
-    />,
+    <LanguageProvider>
+      <StudioAgentConversation
+        messages={messages}
+        pending={null}
+        streamingText=""
+        replyingAgent={null}
+        creatorStage={null}
+      />
+    </LanguageProvider>,
   );
   assert.match(markup, /aria-label="Project conversation"/);
   for (const thread of ["team", "research", "brand", "creator"]) {
@@ -68,27 +71,31 @@ test("agents expose actual activity as details rather than conversation destinat
 
 test("the unified empty state starts with the product, and live handoffs stay in expandable details", () => {
   const empty = renderToStaticMarkup(
-    <StudioAgentConversation
-      messages={[]}
-      pending={null}
-      streamingText=""
-      replyingAgent={null}
-      creatorStage={null}
-    />,
+    <LanguageProvider>
+      <StudioAgentConversation
+        messages={[]}
+        pending={null}
+        streamingText=""
+        replyingAgent={null}
+        creatorStage={null}
+      />
+    </LanguageProvider>,
   );
   assert.match(empty, /Choose your product/);
   assert.doesNotMatch(empty, /Ask Scout|Developing three/);
   const pending = renderToStaticMarkup(
-    <StudioAgentConversation
-      messages={[]}
-      pending="White sheets, morning light"
-      streamingText=""
-      replyingAgent="creator"
-      creatorStage="Generating the image"
-      liveTeamMessages={[
-        { agent: "brand", content: "Product identity checked" },
-      ]}
-    />,
+    <LanguageProvider>
+      <StudioAgentConversation
+        messages={[]}
+        pending="White sheets, morning light"
+        streamingText=""
+        replyingAgent="creator"
+        creatorStage="Generating the image"
+        liveTeamMessages={[
+          { agent: "brand", content: "Product identity checked" },
+        ]}
+      />
+    </LanguageProvider>,
   );
   assert.match(pending, /<summary[^>]*>Creation details/);
   assert.match(pending, /Product identity checked/);

@@ -293,6 +293,34 @@ export const brandAgentSettings = pgTable(
   (table) => [primaryKey({ columns: [table.brandId, table.agent] })],
 );
 
+export const studioCampaign = pgTable(
+  "studio_campaign",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("studio_campaign_user_idx").on(table.userId),
+    index("studio_campaign_brand_idx").on(table.brandId),
+    uniqueIndex("studio_campaign_owner_idx").on(
+      table.id,
+      table.brandId,
+      table.userId,
+    ),
+    check(
+      "studio_campaign_title_check",
+      sql`length(trim(${table.title})) BETWEEN 1 AND 100`,
+    ),
+  ],
+);
+
 export const studioProject = pgTable(
   "studio_project",
   {
@@ -303,13 +331,28 @@ export const studioProject = pgTable(
     brandId: uuid("brand_id")
       .notNull()
       .references(() => brand.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").references(() => brandProduct.id, {
+      onDelete: "set null",
+    }),
     title: text("title"),
+    workflowEnabled: boolean("workflow_enabled").default(false).notNull(),
+    campaignId: uuid("campaign_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
     index("studio_project_user_idx").on(table.userId),
     index("studio_project_brand_idx").on(table.brandId),
+    index("studio_project_campaign_idx").on(table.campaignId),
+    foreignKey({
+      name: "studio_project_campaign_fk",
+      columns: [table.campaignId, table.brandId, table.userId],
+      foreignColumns: [
+        studioCampaign.id,
+        studioCampaign.brandId,
+        studioCampaign.userId,
+      ],
+    }),
   ],
 );
 
