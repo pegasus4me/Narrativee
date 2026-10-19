@@ -48,7 +48,19 @@ export type CreatorEvent =
 
 // ponytail: Single-process guard; add a durable lock before scaling backend replicas.
 const activeProjects = new Set<string>();
+const deletingProjects = new Set<string>();
 export class CreatorBusyError extends Error {}
+
+export function beginStudioProjectDeletion(projectId: string) {
+  if (activeProjects.has(projectId) || deletingProjects.has(projectId))
+    return false;
+  deletingProjects.add(projectId);
+  return true;
+}
+
+export function endStudioProjectDeletion(projectId: string) {
+  deletingProjects.delete(projectId);
+}
 
 const creatorDependencies = {
   classifyCreatorIntentWithJev,
@@ -225,7 +237,7 @@ export async function withCreatorProject<T>(
   projectId: string,
   run: () => Promise<T>,
 ) {
-  if (activeProjects.has(projectId))
+  if (activeProjects.has(projectId) || deletingProjects.has(projectId))
     throw new CreatorBusyError(
       "Your creative team is already working in this project",
     );

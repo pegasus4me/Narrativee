@@ -10,11 +10,17 @@ import {
   listStudioProjects,
   readStudioMessages,
   renameStudioProject,
+  deleteStudioProject,
+  StudioProjectDeleteError,
   startStudioResearch,
   StudioResearchError,
   type StudioReply,
 } from "./studio.service";
-import { runCreatorRequest } from "./creator.service";
+import {
+  beginStudioProjectDeletion,
+  endStudioProjectDeletion,
+  runCreatorRequest,
+} from "./creator.service";
 import { BoardResearchUnavailableError } from "../brand-board/research";
 import { JevConfigurationError, JevRequestError } from "./identity.judgment";
 import { agentFailureMessage } from "./agent-errors";
@@ -180,6 +186,38 @@ export function createStudioRouter(generate?: StudioReply) {
     } catch (error) {
       console.error("Could not list Studio creatives:", error);
       response.status(500).json({ error: "Could not list creatives" });
+    }
+  });
+
+  router.delete("/:id", async (request: AuthRequest, response: Response) => {
+    const id = projectIdSchema.safeParse(request.params.id);
+    if (!id.success) {
+      response.status(400).json({ error: "Invalid project ID" });
+      return;
+    }
+    if (!beginStudioProjectDeletion(id.data)) {
+      response.status(409).json({
+        error: "Wait for this project’s current generation to finish first",
+      });
+      return;
+    }
+    try {
+      const project = await deleteStudioProject(id.data, request.user!.id);
+      if (!project) {
+        response.status(404).json({ error: "Project not found" });
+        return;
+      }
+      response.setHeader("Cache-Control", "no-store");
+      response.json(project);
+    } catch (error) {
+      if (error instanceof StudioProjectDeleteError) {
+        response.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error("Could not delete Studio project:", error);
+      response.status(500).json({ error: "Could not delete the project" });
+    } finally {
+      endStudioProjectDeletion(id.data);
     }
   });
 

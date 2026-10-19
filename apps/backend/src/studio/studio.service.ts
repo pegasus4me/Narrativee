@@ -2,6 +2,7 @@ import { deliveryMarker } from "../usage/operations";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../auth/auth";
 import { loadBrandBrainContext } from "../brand-brain/context";
+import { removeAsset } from "../brand-brain/storage";
 import {
   brand,
   siteAnalysis,
@@ -85,6 +86,73 @@ export class StudioResearchError extends Error {
   ) {
     super(message);
   }
+}
+
+export class StudioProjectDeleteError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export async function deleteStudioProject(id: string, userId: string) {
+  const assets = await db.transaction(async (transaction) => {
+    const [project] = await transaction
+      .select({ id: studioProject.id, brandId: studioProject.brandId })
+      .from(studioProject)
+      .where(and(eq(studioProject.id, id), eq(studioProject.userId, userId)))
+      .for("update")
+      .limit(1);
+    if (!project) return null;
+
+    const [discovery] = await transaction
+      .select({ id: studioProject.id })
+      .from(studioProject)
+      .where(
+        and(
+          eq(studioProject.brandId, project.brandId),
+          eq(studioProject.userId, userId),
+        ),
+      )
+      .orderBy(asc(studioProject.createdAt), asc(studioProject.id))
+      .limit(1);
+    if (discovery?.id === id) {
+      throw new StudioProjectDeleteError(
+        409,
+        "The Discovery project cannot be deleted",
+      );
+    }
+
+    const projectAssets = await transaction
+      .select({ key: studioAsset.objectKey })
+      .from(studioAsset)
+      .where(eq(studioAsset.projectId, id));
+    await transaction.delete(studioProject).where(eq(studioProject.id, id));
+    return projectAssets;
+  });
+  if (!assets) return null;
+
+  let cleanupFailed = false;
+  for (const asset of assets) {
+    try {
+      await removeAsset(asset.key);
+    } catch (error) {
+      cleanupFailed = true;
+      console.error(
+        "Removed Studio project image cleanup failed",
+        asset.key,
+        error,
+      );
+    }
+  }
+  return {
+    id,
+    warning: cleanupFailed
+      ? "Project deleted, but some stored images could not be removed. They are no longer accessible through Narrativee."
+      : null,
+  };
 }
 
 export async function createStudioProject(brandId: string, userId: string) {
