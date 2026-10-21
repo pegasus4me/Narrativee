@@ -14,7 +14,21 @@ const adSchema = z.object({
   id: z.string().regex(/^\d+$/),
   page_name: z.string().nullish(),
   ad_creative_bodies: z.array(z.string()).nullish(),
+  ad_delivery_start_time: z.string().nullish(),
+  ad_delivery_stop_time: z.string().nullish(),
+  eu_total_reach: z.number().nonnegative().nullish(),
+  publisher_platforms: z.array(z.string()).nullish(),
 });
+// Reach and delivery dates feed the harness's spend estimate; snapshots stay out because they embed the token.
+const META_AD_FIELDS = [
+  "id",
+  "page_name",
+  "ad_creative_bodies",
+  "ad_delivery_start_time",
+  "ad_delivery_stop_time",
+  "eu_total_reach",
+  "publisher_platforms",
+].join(",");
 
 export function normalizeMetaAdSearch(value: unknown) {
   const data = resultsSchema.parse(value);
@@ -32,6 +46,12 @@ export function normalizeMetaAdSearch(value: unknown) {
         // Snapshot URLs can contain the access token; return a public permalink.
         sourceUrl: `https://www.facebook.com/ads/library/?id=${ad.id}`,
         active: true,
+        startedAt: ad.ad_delivery_start_time ?? null,
+        endedAt: ad.ad_delivery_stop_time ?? null,
+        euReach: ad.eu_total_reach ?? null,
+        platforms: (ad.publisher_platforms ?? []).map((platform) =>
+          platform.toUpperCase(),
+        ),
       } satisfies AdReference,
     ];
   });
@@ -62,10 +82,10 @@ export async function searchMetaAds(
     ad_type: "ALL",
     ad_active_status: "ACTIVE",
     media_type: input.mediaType ?? "ALL",
-    fields: "id,page_name,ad_creative_bodies",
+    fields: META_AD_FIELDS,
     limit: "24",
     ...(input.publisherPlatforms?.length
-      ? { publisher_platforms: input.publisherPlatforms.join(",") }
+      ? { publisher_platforms: JSON.stringify(input.publisherPlatforms) }
       : {}),
     ...(input.languages?.length
       ? { languages: JSON.stringify(input.languages) }
@@ -93,8 +113,12 @@ export async function searchMetaAds(
     .safeParse(data);
   if (!response.ok || error.success) {
     const code = error.success ? error.data.error.code : null;
+    if (code === 190)
+      throw new AdReferenceError(
+        503,
+        "The Meta Ad Library token was rejected (OAuth code 190). Reconnect Meta or use another ad research provider.",
+      );
     if (
-      code === 190 ||
       code === 10 ||
       code === 200 ||
       response.status === 401 ||

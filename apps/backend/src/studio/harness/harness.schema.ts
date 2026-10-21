@@ -1,0 +1,257 @@
+import { z } from "zod";
+import type {
+  ResponseInputItem,
+  ResponseOutputItem,
+} from "openai/resources/responses/responses";
+
+export const angleSchema = z
+  .object({
+    id: z.string().min(1).max(60),
+    title: z.string().min(1).max(150),
+    audience: z.string().min(1).max(600),
+    problem: z.string().min(1).max(1000),
+    message: z.string().min(1).max(1000),
+    hook: z.string().min(1).max(500),
+    visualDirection: z.string().min(1).max(1500),
+    rationale: z.string().min(1).max(1500),
+    hypothesis: z.string().min(1).max(1000),
+    sourceUrls: z.array(z.string().min(1).max(2048)).min(1).max(6),
+  })
+  .strict();
+export const proposalsSchema = z
+  .object({
+    summary: z.string().min(1).max(2000),
+    angles: z.array(angleSchema).min(3).max(5),
+  })
+  .strict();
+export type Proposals = z.infer<typeof proposalsSchema>;
+/**
+ * Builds the competitive analysis schema. The engine narrows `url` and `adId`
+ * to the URLs and ads a run actually collected, so citations cannot drift.
+ */
+export function buildCompetitiveAnalysisSchema<
+  TUrl extends z.ZodType<string>,
+  TAdId extends z.ZodType<string>,
+>(fields: { url: TUrl; adId: TAdId }) {
+  return z
+    .object({
+      summary: z.string().min(80).max(2500),
+      competitors: z
+        .array(
+          z
+            .object({
+              advertiser: z.string().min(1).max(180),
+              relationship: z.enum(["direct", "adjacent", "substitute"]),
+              positioning: z.string().min(20).max(700),
+              observedAdIds: z.array(fields.adId).min(1).max(12),
+              sourceUrls: z.array(fields.url).min(1).max(6),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(8),
+      creativePatterns: z
+        .array(
+          z
+            .object({
+              pattern: z.string().min(5).max(180),
+              observation: z.string().min(20).max(700),
+              adIds: z.array(fields.adId).min(1).max(12),
+              sourceUrls: z.array(fields.url).min(1).max(6),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(8),
+      performanceSignals: z
+        .array(
+          z
+            .object({
+              platform: z.string().min(1).max(80),
+              metric: z.string().min(1).max(100),
+              value: z.string().min(1).max(120),
+              evidenceExcerpt: z.string().min(10).max(500),
+              sourceUrl: fields.url,
+              qualification: z.string().min(20).max(500),
+            })
+            .strict(),
+        )
+        .max(12),
+      opportunities: z
+        .array(
+          z
+            .object({
+              opportunity: z.string().min(10).max(300),
+              rationale: z.string().min(20).max(700),
+              sourceUrls: z.array(fields.url).min(1).max(6),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(6),
+      limitations: z.array(z.string().min(10).max(400)).max(8),
+    })
+    .strict();
+}
+export const competitiveAnalysisSchema = buildCompetitiveAnalysisSchema({
+  url: z.string().url(),
+  adId: z.string().regex(/^\d+$/),
+});
+export type CompetitiveAnalysis = z.infer<typeof competitiveAnalysisSchema>;
+export type CompetitiveCoverage = {
+  score: number;
+  label: "low" | "partial" | "strong";
+  dimensions: {
+    competitorDiversity: number;
+    adSample: number;
+    visualEvidence: number;
+    marketScope: number;
+    performanceEvidence: number;
+    sourceDepth: number;
+  };
+};
+export type Source = { url: string; title: string };
+export type ResearchAd = {
+  id: string;
+  advertiser: string;
+  text: string;
+  sourceUrl: string;
+  landingUrl: string | null;
+  format: string | null;
+  media: string[];
+  active: boolean | null;
+  startedAt?: string | null;
+  endedAt?: string | null;
+  euReach?: number | null;
+  /** Ads the library groups under this same creative, when the provider reports it. */
+  variantCount?: number | null;
+  platforms?: readonly string[];
+};
+export type CompetitorAd = ResearchAd & {
+  relevance: string;
+  relationship?: "direct" | "substitute";
+};
+export interface NumericRange {
+  readonly low: number;
+  readonly high: number;
+}
+/** Why an ad ranks where it does; Meta publishes reach only for EU-delivered ads. */
+export type AdInvestmentSignal =
+  | { readonly basis: "eu_reach"; readonly euReach: number }
+  | { readonly basis: "delivery" };
+/** A selected competitor ad ordered by observed investment, never by money. */
+export interface RankedCompetitorAd {
+  readonly rank: number;
+  readonly adId: string;
+  readonly advertiser: string;
+  readonly sourceUrl: string;
+  readonly daysRunning: number | null;
+  readonly variantCount: number;
+  /** Days running × live variants of the same creative. */
+  readonly investmentScore: number;
+  readonly signal: AdInvestmentSignal;
+}
+export interface CompetitorAdRanking {
+  readonly ads: readonly RankedCompetitorAd[];
+  readonly method: readonly string[];
+}
+/** Display-only budget order of magnitude for people; never shown to the agents. */
+export interface AdSpendEstimate {
+  readonly adId: string;
+  readonly advertiser: string;
+  readonly euReach: number;
+  readonly impressions: NumericRange;
+  readonly spendEur: NumericRange;
+}
+export interface CompetitorSpendDisplay {
+  readonly cpmMarket: string;
+  readonly cpmEur: NumericRange;
+  readonly ads: readonly AdSpendEstimate[];
+  readonly advertisers: readonly {
+    readonly advertiser: string;
+    readonly estimatedAdCount: number;
+    readonly spendEur: NumericRange;
+  }[];
+  readonly assumptions: readonly string[];
+}
+export type HarnessState = {
+  input: ResponseInputItem[];
+  pending: ResponseOutputItem[];
+  results: Record<string, string>;
+  inspected: Record<string, ResearchEndpoint>;
+  round: number;
+  executionStartedAt?: number;
+  stalledRounds?: number;
+  spentMicro: number;
+  reservations: Record<string, number>;
+  reservationStarted: Record<string, string>;
+  sources: Source[];
+  events: Array<{ at: string; message: string }>;
+  researchCalls: number;
+  /** Web research calls attempted; competitor discovery must happen before analysis. */
+  webResearchCalls?: number;
+  /** Distinct ad-library queries attempted across providers. */
+  adSearchQueries?: string[];
+  /** Selected ads whose EU reach lookup was attempted, so retries never pay twice. */
+  reachLookupAdIds?: string[];
+  adResearchAttempted: boolean;
+  metaAdsResearchCallsByProvider?: Record<string, number>;
+  metaAdsResearchCalls?: number;
+  reviewedAdIds?: string[];
+  creativeConsulted: boolean;
+  competitorAds?: CompetitorAd[];
+  adRanking?: CompetitorAdRanking;
+  competitiveAnalysis?: CompetitiveAnalysis;
+  competitiveCoverage?: CompetitiveCoverage;
+  nativeAdsError?: string;
+  creativeDraft?: Proposals;
+  proposals?: Proposals;
+};
+export type ResearchEndpoint = {
+  id: string;
+  method: "GET" | "POST";
+  capability: string;
+  input: unknown;
+  cost: unknown;
+};
+export type HarnessContext = {
+  brandId: string;
+  brandName: string;
+  product: { id: string; name: string; description: string };
+  category?: string;
+  market?: string;
+  platforms?: readonly ("facebook" | "instagram")[];
+  brandBrain: unknown;
+  priorResearch: unknown;
+  leadModel: string;
+  creativeModel: string;
+};
+export function initialState(): HarnessState {
+  return {
+    input: [],
+    pending: [],
+    results: {},
+    inspected: {},
+    round: 0,
+    spentMicro: 0,
+    reservations: {},
+    reservationStarted: {},
+    sources: [],
+    events: [],
+    researchCalls: 0,
+    adResearchAttempted: false,
+    creativeConsulted: false,
+  };
+}
+export function validateProposals(value: unknown, sources: Source[]) {
+  const parsed = proposalsSchema.parse(value);
+  const known = new Set(sources.map(({ url }) => url));
+  if (new Set(parsed.angles.map(({ id }) => id)).size !== parsed.angles.length)
+    throw new Error("Give each angle a distinct ID.");
+  for (const angle of parsed.angles)
+    if (angle.sourceUrls.some((url) => !known.has(url)))
+      throw new Error(
+        "Cite only source URLs returned by executed research tools.",
+      );
+  return parsed;
+}

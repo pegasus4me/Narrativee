@@ -14,6 +14,10 @@ test("Meta normalization strips token-bearing snapshots and pagination URLs", ()
     id: "123",
     page_name: "Brand",
     ad_creative_bodies: ["First", "Second"],
+    ad_delivery_start_time: "2026-10-01T00:00:00+0000",
+    ad_delivery_stop_time: "2026-10-20T00:00:00+0000",
+    eu_total_reach: 120000,
+    publisher_platforms: ["facebook", "instagram"],
     ad_snapshot_url: "https://facebook.com/?access_token=secret",
   };
   const result = normalizeMetaAdSearch({
@@ -33,6 +37,10 @@ test("Meta normalization strips token-bearing snapshots and pagination URLs", ()
         imageUrl: null,
         videoUrl: null,
         active: true,
+        startedAt: "2026-10-01T00:00:00+0000",
+        endedAt: "2026-10-20T00:00:00+0000",
+        euReach: 120000,
+        platforms: ["FACEBOOK", "INSTAGRAM"],
       },
     ],
     cursor: "next-cursor",
@@ -54,6 +62,14 @@ test("official Meta search uses bearer auth and preserves search and cursor para
     assert.equal(request.searchParams.get("search_terms"), "brand & product");
     assert.equal(request.searchParams.get("ad_reached_countries"), '["FR"]');
     assert.equal(request.searchParams.get("ad_active_status"), "ACTIVE");
+    assert.equal(
+      request.searchParams.get("fields"),
+      "id,page_name,ad_creative_bodies,ad_delivery_start_time,ad_delivery_stop_time,eu_total_reach,publisher_platforms",
+    );
+    assert.equal(
+      request.searchParams.get("publisher_platforms"),
+      '["FACEBOOK"]',
+    );
     assert.equal(request.searchParams.get("ad_type"), "ALL");
     assert.equal(request.searchParams.get("after"), "next");
     assert.ok(!url.includes("secret"));
@@ -65,7 +81,12 @@ test("official Meta search uses bearer auth and preserves search and cursor para
   });
   assert.deepEqual(
     await searchMetaAds(
-      { query: "brand & product", country: "FR", cursor: "next" },
+      {
+        query: "brand & product",
+        country: "FR",
+        cursor: "next",
+        publisherPlatforms: ["FACEBOOK"],
+      },
       "secret",
     ),
     { items: [], cursor: null },
