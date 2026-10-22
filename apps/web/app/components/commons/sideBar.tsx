@@ -23,8 +23,9 @@ import {
   PanelLeftClose as IconSidebarLeftArrow,
   PanelLeftOpen,
   Brain,
-  Megaphone,
   Shapes,
+  Blocks,
+  Shield,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import GlideMenu from "@/components/primitives/GlideMenu";
@@ -45,12 +46,12 @@ type NavItem = {
   count?: string;
 };
 
+// Ads is hidden from the sidebar for now; /workspace/ads still opens by URL.
 const NAV_ITEMS: NavItem[] = [
   { key: "campaigns", label: "Home", icon: <IconHome size={18} /> },
   { key: "studio", label: "Studio", icon: <Shapes size={18} /> },
-  { key: "ads", label: "Ads", icon: <Megaphone size={18} /> },
   { key: "brand-brain", label: "Brand brain", icon: <Brain size={18} /> },
-  // { key: "integrations", label: "Integrations", icon: <Blocks size={18} /> },
+  { key: "integrations", label: "Integrations", icon: <Blocks size={18} /> },
 ];
 
 export type SidebarRecent = {
@@ -178,7 +179,9 @@ export default function SidebarNav({
           ? "ads"
           : pathname.startsWith("/workspace/brand-brain")
             ? "brand-brain"
-            : "chats",
+            : pathname.startsWith("/workspace/integrations")
+              ? "integrations"
+              : "chats",
   );
   useEffect(() => {
     setInternalNav(
@@ -190,7 +193,9 @@ export default function SidebarNav({
             ? "ads"
             : pathname.startsWith("/workspace/brand-brain")
               ? "brand-brain"
-              : "chats",
+              : pathname.startsWith("/workspace/integrations")
+                ? "integrations"
+                : "chats",
     );
   }, [pathname]);
   const currentNav = activeNav ?? internalNav;
@@ -201,6 +206,8 @@ export default function SidebarNav({
     if (key === "studio") router.push("/workspace/studio");
     if (key === "ads") router.push("/workspace/ads");
     if (key === "brand-brain") router.push("/workspace/brand-brain");
+    if (key === "integrations") router.push("/workspace/integrations");
+    if (key === "admin") router.push("/admin");
   };
 
   function newCampaign() {
@@ -216,6 +223,15 @@ export default function SidebarNav({
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const { data: session } = authClient.useSession();
+  const isAdmin =
+    session?.user.emailVerified &&
+    session.user.email.trim().toLowerCase() === "touilsafoan@gmail.com";
+  const navItems: NavItem[] = isAdmin
+    ? [
+        ...NAV_ITEMS,
+        { key: "admin", label: "Admin", icon: <Shield size={18} /> },
+      ]
+    : NAV_ITEMS;
 
   const allRecents = recents ?? [];
 
@@ -287,7 +303,7 @@ export default function SidebarNav({
             label={t("New Campaign")}
             onClick={newCampaign}
           />
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <RailButton
               key={item.key}
               icon={item.icon}

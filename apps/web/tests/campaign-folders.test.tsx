@@ -25,7 +25,7 @@ test("campaign requests preserve the selected folder and support moving projects
       return Response.json({ id: "saved" });
     },
   );
-  await createStudioCampaign("brand", "Summer launch");
+  await createStudioCampaign("brand", "Summer launch", "sales");
   await createStudioProject("brand", "campaign");
   await moveStudioProject("project", "campaign");
   await moveStudioProject("project", null);
@@ -34,7 +34,7 @@ test("campaign requests preserve the selected folder and support moving projects
   assert.deepEqual(
     requests.map((request) => request.body),
     [
-      { brandId: "brand", title: "Summer launch" },
+      { brandId: "brand", title: "Summer launch", goal: "sales", context: {} },
       { brandId: "brand", campaignId: "campaign" },
       { campaignId: "campaign" },
       { campaignId: null },
@@ -208,7 +208,11 @@ test("campaign folders nest only their own projects, search children, and refres
     await render("beach");
     assert.equal(container.querySelectorAll("details").length, 1);
     assert.equal(container.querySelector("details")!.open, true);
-    assert.ok(container.querySelector('a[href="/workspace/studio/first"]'));
+    assert.ok(
+      container.querySelector(
+        'a[href="/workspace/campaigns/summer/creatives/first"]',
+      ),
+    );
     projects[0]!.campaignId = "winter";
     await act(async () =>
       window.dispatchEvent(new window.Event("studio-campaigns-changed")),

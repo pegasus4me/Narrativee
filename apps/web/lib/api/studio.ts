@@ -1,3 +1,38 @@
+import type { CampaignContext } from "../../../backend/src/studio/campaign-context";
+export type { CampaignContext } from "../../../backend/src/studio/campaign-context";
+export const campaignPlatforms = [
+  { id: "facebook", label: "Facebook" },
+  { id: "instagram", label: "Instagram" },
+  { id: "tiktok", label: "TikTok" },
+] as const;
+import type { CampaignGoal } from "../../../backend/src/studio/campaign-goal";
+export const campaignGoals: ReadonlyArray<{
+  id: CampaignGoal;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "sales",
+    label: "Sell more",
+    description: "Find creative angles that encourage purchases.",
+  },
+  {
+    id: "launch",
+    label: "Launch a product",
+    description: "Introduce a product and give people a reason to try it.",
+  },
+  {
+    id: "leads",
+    label: "Get leads",
+    description: "Encourage people to enquire, sign up or book.",
+  },
+  {
+    id: "awareness",
+    label: "Build brand awareness",
+    description: "Help new audiences discover and remember your brand.",
+  },
+];
+export type { CampaignGoal } from "../../../backend/src/studio/campaign-goal";
 import { billingFetch, notifyBilling } from "./billing";
 import { API_URL } from "../api-config";
 import type { CampaignDocument } from "./studio-canvas";
@@ -7,6 +42,8 @@ import type {
   CampaignGeneration,
 } from "../../../backend/src/studio/campaign/campaign.types";
 export type { CampaignGeneration } from "../../../backend/src/studio/campaign/campaign.types";
+import type { CampaignAdCopy } from "../../../backend/src/studio/campaign/campaign.types";
+export type { CampaignAdCopy };
 import type {
   AnalysisStatus,
   BrandDiagnosis,
@@ -79,6 +116,16 @@ export interface StudioChat {
   updatedAt: string;
 }
 
+/** A failure reported inside a Studio stream; `code` is set for billing blocks. */
+export class StudioStreamError extends Error {
+  constructor(
+    message: string,
+    public code?: string,
+  ) {
+    super(message);
+  }
+}
+
 export class StudioApiError extends Error {
   constructor(
     public status: number,
@@ -131,6 +178,8 @@ export const createStudioProject = (
   });
 
 export interface StudioCampaign {
+  context: CampaignContext;
+  goal: CampaignGoal | null;
   id: string;
   brandId: string;
   title: string;
@@ -143,10 +192,31 @@ export const listStudioCampaigns = (brandId: string, signal?: AbortSignal) =>
     { signal },
   );
 
-export const createStudioCampaign = (brandId: string, title: string) =>
+export const createStudioCampaign = (
+  brandId: string,
+  title: string,
+  goal: CampaignGoal,
+  context: CampaignContext = {},
+) =>
   request<StudioCampaign>("/campaigns", {
     method: "POST",
-    body: JSON.stringify({ brandId, title }),
+    body: JSON.stringify({ brandId, title, goal, context }),
+  });
+
+export const setCampaignGoal = (
+  id: string,
+  goal: CampaignGoal,
+  context?: CampaignContext,
+  title?: string,
+) =>
+  request<{
+    id: string;
+    title: string;
+    goal: CampaignGoal;
+    context: CampaignContext;
+  }>(`/campaigns/${encodeURIComponent(id)}/goal`, {
+    method: "PATCH",
+    body: JSON.stringify({ goal, context, title }),
   });
 
 export const deleteStudioCampaign = (id: string) =>
@@ -218,7 +288,21 @@ export interface StudioCreativeSummary {
   width: number;
   height: number;
   createdAt: string;
+  /** Meta ad text written with the image; null for uploads and older creatives. */
+  adCopy?: CampaignAdCopy | null;
+  isFavorite?: boolean;
 }
+
+/** Adds or removes a creative from the user's favorites. */
+export const setStudioCreativeFavorite = (assetId: string, favorite: boolean) =>
+  request<{ isFavorite: boolean }>(
+    `/creatives/${encodeURIComponent(assetId)}/favorite`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ favorite }),
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 
 export const listStudioCreatives = (brandId: string, signal?: AbortSignal) =>
   request<StudioCreativeSummary[]>(
@@ -432,7 +516,7 @@ async function readStudioStream(
     const event = JSON.parse(line) as StudioStreamEvent;
     if (event.type === "error") {
       notifyBilling(event.code);
-      throw new Error(event.error);
+      throw new StudioStreamError(event.error, event.code);
     }
     if (event.type === "reply_agent") replyingAgent = event.agent;
     if (event.type === "done") {

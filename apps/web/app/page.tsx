@@ -2,9 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import brandDesignerRocket from "public/brand-designer-rose-rocket-transparent.png";
-import brandDesignerBoard from "public/brand-designer-rose-brand-board.png";
-import brandDesignerCards from "public/brand-designer-rose-social-cards.png";
 import landingWorkspace from "public/landing-workspace.png";
 import Header from "./components/commons/Header";
 import StartCreatingLink from "./components/landing/StartCreatingLink";
@@ -15,40 +12,22 @@ import {
   socialPlatformLogos,
 } from "@/lib/social-platform-logos";
 
-const features = [
+const steps = [
   {
-    title: "A designer who knows your brand",
-    copy: "Bring your website, logo, imagery and references. Your designer uses your approved brand rules and saved preferences for each new brief.",
+    title: "Never re-explain your brand",
+    copy: "Brand Brain keeps your products, rules, audience and confirmed preferences, so every campaign starts from what makes your brand yours.",
   },
   {
-    title: "A creative partner for your team",
-    copy: "Share your audience, message and objective. Work with your designer on a concept, composition and visual direction that serve the brief.",
+    title: "Brief once",
+    copy: "Choose the objective, market, dates and offer. Each creative file inherits them for the product you want to advertise.",
   },
   {
-    title: "Finished creative you can edit",
-    copy: "Keep your actual logo and imagery, with editable text and graphics. Adjust the details in Studio and export your creative when it is ready.",
+    title: "Know what to say before you design",
+    copy: "Your strategist studies competitor ads and your product, then proposes creative angles. You keep the ones worth pursuing.",
   },
   {
-    title: "Brand context for the next brief",
-    copy: "Save the rules and feedback you want your designer to keep. The next request draws on that context, so you have less to explain again.",
-  },
-];
-
-const journal = [
-  {
-    kicker: "Ad creative",
-    title: "Give your next campaign a clear direction.",
-    copy: "Turn your offer, message and source imagery into a static ad creative that fits your brand and gives you a direction to refine.",
-  },
-  {
-    kicker: "Social media",
-    title: "Show up as your brand.",
-    copy: "Create social graphics for announcements, customer stories and everyday updates using your brand's colors, typography and imagery.",
-  },
-  {
-    kicker: "Promotions",
-    title: "Make the next offer feel like you.",
-    copy: "Bring a new offer or launch brief to your designer. Shape the message and visual together, then edit and export the finished asset.",
+    title: "Ads ready to launch",
+    copy: "Your creative agent turns each approved angle into ads built on your brand. Refine them in Studio and keep the ones you will run.",
   },
 ];
 
@@ -56,22 +35,22 @@ const questions = [
   {
     question: "What is Narrativee?",
     answer:
-      "Narrativee is an AI brand designer being built to help small businesses create recurring social and ad creative. Bring your brand and a brief, then create an editable asset you can refine and export.",
+      "Narrativee is a creative strategist for small businesses that run ads. Two agents work with you: one studies your market and proposes angles, the other turns the angles you approve into ad creatives built on your brand.",
   },
   {
-    question: "What is the brand brain?",
+    question: "How is it different from an image generator?",
     answer:
-      "Brand Brain holds your brand rules, references, imagery and saved feedback. Confirm your brand identity and save the preferences you want to reuse. Your designer receives that context for new briefs; automatic learning from Studio conversations is still in development.",
+      "A generator turns a product photo into an image. Narrativee decides what the ad should say first, using your Brand Brain and the ads your competitors run, and you approve the angles before any creative is made.",
   },
   {
-    question: "What could I make with it?",
+    question: "Does it learn from my ad results?",
     answer:
-      "The first offer focuses on static social media and ad creative for an existing brand: announcements, promotional offers and customer stories. We are starting with one editable square creative per brief, with text, graphics and imagery you can adjust in Studio.",
+      "That is where Narrativee is heading. You can already connect your Meta ad account in read-only mode. Bringing each creative's results back into Narrativee, and learning from them for the next campaign, is still in development.",
   },
   {
     question: "Can I try it today?",
     answer:
-      "Create an account to try the beta. Scan your website, review your Brand Brain, then brief your creative team in Studio. The first version creates one editable square social post or ad at a time.",
+      "Create an account to try the beta. Scan your website, review your Brand Brain, create a campaign, then review the angles your strategist proposes before your creatives are made. Meta ads come first; other platforms will follow.",
   },
 ];
 
@@ -94,11 +73,11 @@ export default function Home(): React.ReactNode {
                 id="hero-title"
                 className="m-0 text-[calc(clamp(2.5rem,5.5vw,4.5rem)+1px)] font-medium leading-[1.2] tracking-[-0.045em]"
               >
-                {t("Get campaign-ready ads without starting from scratch.")}
+                {t("Stop guessing what your ads should say.")}
               </h1>
               <p className="mx-auto mt-6 max-w-[620px] text-[19px] md:text-[23px] font-semibold tracking-[-0.025em] text-[#525252]">
                 {t(
-                  "The shared workspace where your team and AI agents build on your brand, keeping every campaign true to what makes it yours.",
+                  "Get ready-to-launch ads for your next campaign, each built on an angle your market already responds to. No agency, no blank page.",
                 )}
               </p>
               <div
@@ -110,7 +89,7 @@ export default function Home(): React.ReactNode {
                   websiteInput
                   className="inline-flex items-center rounded-full px-6 py-4 text-base font-semibold text-white"
                 >
-                  {t("Amplify my brand →")}
+                  {t("Start my first campaign →")}
                 </StartCreatingLink>
               </div>
               <ul
@@ -162,33 +141,25 @@ export default function Home(): React.ReactNode {
           <div className="mx-auto grid w-[calc(100%-48px)] grid-cols-1 gap-7 md:w-[min(60%,1120px)] md:grid-cols-2 md:gap-6">
             <div className="max-w-[420px]">
               <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-white md:text-[calc(2.75rem+1px)]">
-                {t("A designer alongside your team")}
+                {t("Your next campaign, without the blank page")}
               </h2>
-              <div className="mt-8">
-                <Image
-                  src={brandDesignerRocket}
-                  alt="A playful designer riding a rose-pink pencil rocket"
-                  sizes="(max-width: 767px) min(100vw - 48px, 420px), min(30vw, 420px)"
-                  className="h-auto w-full"
-                />
-              </div>
             </div>
-            <div className="max-w-[720px]">
-              {features.map((feature) => (
-                <a
-                  className="group block pb-[21px] md:pb-[27px] mb-[25px] md:mb-[34px] last:mb-0 border-b border-[#333333] transition-colors"
-                  href="#start"
-                  key={feature.title}
+            <ol className="m-0 max-w-[720px] list-none p-0">
+              {steps.map((step, index) => (
+                <li
+                  className="pb-[21px] md:pb-[27px] mb-[25px] md:mb-[34px] last:mb-0 border-b border-[#333333]"
+                  key={step.title}
                 >
-                  <div className="mb-[5px] text-[21px] md:text-[23px] font-[550] text-[#f3f3f3] transition-colors group-hover:text-white">
-                    {t(feature.title)}
+                  <div className="mb-[5px] text-[21px] md:text-[23px] font-[550] text-[#f3f3f3]">
+                    <span className="mr-3 text-[#737373]">{index + 1}</span>
+                    {t(step.title)}
                   </div>
                   <p className="m-0 max-w-[610px] text-[18px] md:text-[20px] font-medium leading-[1.5] text-[#a3a3a3]">
-                    {t(feature.copy)}
+                    {t(step.copy)}
                   </p>
-                </a>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
@@ -198,19 +169,13 @@ export default function Home(): React.ReactNode {
         >
           <div className="max-w-[420px]">
             <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
-              {t("Your brand. Your feedback. Better creatives, together.")}
+              {t("Ads with a reason to work")}
             </h2>
-            <Image
-              src={brandDesignerBoard}
-              alt="A playful designer arranging a logo and color palette on a brand board"
-              sizes="(max-width: 767px) min(100vw - 48px, 420px), min(30vw, 420px)"
-              className="mt-8 h-auto w-full"
-            />
           </div>
           <div className="md:col-start-2 max-w-[690px]">
             <p className="m-0 text-[20px] md:text-[23px] font-medium tracking-[-0.02em] leading-[1.5] text-[#595959]">
               {t(
-                "Narrativee learns how you like to create, helping you shape social posts and ads with less repeated briefing.",
+                "Any assistant can turn a product photo into an ad. Narrativee decides what the ad should say first, from what your market already responds to and what your brand stands for, so every creative carries a clear angle instead of a guess.",
               )}
             </p>
           </div>
@@ -219,32 +184,18 @@ export default function Home(): React.ReactNode {
         <section className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6">
           <div className="max-w-[420px]">
             <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
-              {t("What you can create")}
+              {t("Better ads with every campaign")}
             </h2>
-            <Image
-              src={brandDesignerCards}
-              alt="A playful designer assembling rose-pink social posts and ad cards"
-              sizes="(max-width: 767px) min(100vw - 48px, 420px), min(30vw, 420px)"
-              className="mt-8 h-auto w-full"
-            />
           </div>
-          <div className="md:col-start-2 grid grid-cols-1 md:grid-cols-2 gap-[18px]">
-            {journal.map((item) => (
-              <article
-                className="first:col-span-full first:min-h-0 min-h-0 md:min-h-[180px] pb-6 border-b border-[#e5e5e5]"
-                key={item.title}
-              >
-                <div className="mb-4 text-sm uppercase tracking-[0.08em] text-[#666666]">
-                  {t(item.kicker)}
-                </div>
-                <h3 className="m-0 mb-3 text-2xl font-medium leading-[1.2] tracking-[-0.03em] text-[#171717]">
-                  {t(item.title)}
-                </h3>
-                <p className="m-0 text-base leading-[1.55] text-[#595959]">
-                  {t(item.copy)}
-                </p>
-              </article>
-            ))}
+          <div className="md:col-start-2 max-w-[690px]">
+            <div className="mb-4 text-sm uppercase tracking-[0.08em] text-[#666666]">
+              {t("In development")}
+            </div>
+            <p className="m-0 text-[20px] md:text-[23px] font-medium tracking-[-0.02em] leading-[1.5] text-[#595959]">
+              {t(
+                "Connect your Meta ad account. Once your creatives are live, their results will come back to Narrativee, so the next angles start from what worked for your brand.",
+              )}
+            </p>
           </div>
         </section>
 
@@ -253,12 +204,12 @@ export default function Home(): React.ReactNode {
           className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6"
         >
           <h2 className="m-0 max-w-[420px] text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
-            {t("Meet your creative team")}
+            {t("Agency-level creative, without the agency")}
           </h2>
           <div className="md:col-start-2 max-w-[700px]">
             <p className="m-0 mb-[26px] text-[20px] md:text-[22px] leading-[1.5] text-[#595959]">
               {t(
-                "Bring your website, brand materials and a brief. Work with your research, brand and creative agents in one shared workspace.",
+                "Bring your website and your next campaign. Your strategist and creative agents work with you in one workspace, and you stay the creative director.",
               )}
             </p>
             <StartCreatingLink
@@ -266,7 +217,7 @@ export default function Home(): React.ReactNode {
               websiteInput
               className="inline-flex items-center rounded-full px-6 py-3 text-base font-semibold text-white"
             >
-              {t("Start creating →")}
+              {t("Start my first campaign →")}
             </StartCreatingLink>
           </div>
         </section>

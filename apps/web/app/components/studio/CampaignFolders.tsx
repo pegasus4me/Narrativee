@@ -14,6 +14,7 @@ import { useLanguage } from "../providers/language-context";
 import CampaignWorkflowControl from "./CampaignWorkflowControl";
 import { LoaderCircle } from "lucide-react";
 import CampaignNewCreativeButton from "./CampaignNewCreativeButton";
+import CampaignPlatformLogo from "./CampaignPlatformLogo";
 
 export default function CampaignFolders({
   brandId,
@@ -99,7 +100,7 @@ export default function CampaignFolders({
   );
 
   return (
-    <div className="sidebar-copy mx-2 space-y-1">
+    <div className="sidebar-copy mx-2 space-y-1 ">
       {visibleGroups.map((group) => {
         const children = projects.filter(
           (project) => project.campaignId === group.id,
@@ -130,6 +131,7 @@ export default function CampaignFolders({
               >
                 {group.title}
               </Link>
+              <CampaignPlatformLogo platforms={group.context?.platforms} />
               {children.some((project) => project.workflowEnabled) && (
                 <span
                   role="status"
@@ -156,7 +158,7 @@ export default function CampaignFolders({
                 .map((project) => (
                   <div key={project.id} className="flex items-center gap-1">
                     <Link
-                      href={`/workspace/studio/${project.id}`}
+                      href={`/workspace/campaigns/${group.id}/creatives/${project.id}`}
                       className="min-w-0 flex-1 truncate rounded-md px-2 py-2 text-sm text-ink-2 hover:bg-hover-2"
                       title={project.title}
                     >

@@ -3,9 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Folder, LoaderCircle, Plus, ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Folder,
+  LoaderCircle,
+  Plus,
+  Settings2,
+} from "lucide-react";
+import CampaignGoalSettings from "./CampaignGoalSettings";
 import NewCampaignDialog from "@/app/components/studio/NewCampaignDialog";
 import { useBrands } from "@/app/components/workspace/BrandProvider";
+import { authClient } from "@/lib/auth-client";
 import Button from "@/components/ui/button";
 import {
   createStudioProject,
@@ -19,11 +28,11 @@ import {
 } from "@/lib/api/studio";
 import { StudioCreativeCard } from "@/app/components/studio/StudioCreativeCard";
 import { useLanguage } from "@/app/components/providers/language-context";
-import CampaignWorkflowControl from "./CampaignWorkflowControl";
-import {
-  DeleteStudioCampaignButton,
-  DeleteStudioProjectButton,
-} from "./StudioTrashButton";
+import CampaignPlatformLogo from "./CampaignPlatformLogo";
+import CampaignProjectCard from "./CampaignProjectCard";
+import HomeNudge from "./HomeNudge";
+import { CreativePerformancePanel } from "./performance";
+import { DeleteStudioCampaignButton } from "./StudioTrashButton";
 
 type FormatFilter = "all" | "square" | "portrait" | "landscape";
 
@@ -34,6 +43,8 @@ export default function CampaignWorkspace({
 }) {
   const { t } = useLanguage();
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const firstName = session?.user.name?.trim().split(/\s+/)[0];
   const {
     active,
     loading: brandLoading,
@@ -45,12 +56,15 @@ export default function CampaignWorkspace({
   const [allProjects, setProjects] = useState<StudioChat[]>([]);
   const [campaigns, setCampaigns] = useState<StudioCampaign[]>([]);
   const [campaignDialogOpen, setCampaignDialogOpen] = useState(false);
+  const [campaignSettingsOpen, setCampaignSettingsOpen] = useState(false);
   const [movingProject, setMovingProject] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [formatFilter, setFormatFilter] = useState<FormatFilter>("all");
+  // Open until the user collapses it: the Download buttons and tracking code warning live in the gallery.
+  const [galleryToggle, setGalleryToggle] = useState<boolean | null>(null);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -80,7 +94,12 @@ export default function CampaignWorkspace({
       .then(([loadedCreatives, loadedProjects, loadedCampaigns]) => {
         if (controller.signal.aborted) return;
         setCreatives(loadedCreatives);
-        setProjects(loadedProjects);
+        // The API lists oldest first; Home shows the most recently edited work first.
+        setProjects(
+          [...loadedProjects].sort((a, b) =>
+            b.updatedAt.localeCompare(a.updatedAt),
+          ),
+        );
         setCampaigns(loadedCampaigns);
         setLoading(false);
       })
@@ -98,6 +117,7 @@ export default function CampaignWorkspace({
   const projects = allProjects.filter((project) =>
     campaignId ? project.campaignId === campaignId : !project.campaignId,
   );
+  const isGalleryOpen = galleryToggle ?? true;
   const projectIds = new Set(
     (campaignId ? projects : allProjects).map((project) => project.id),
   );
@@ -312,12 +332,18 @@ export default function CampaignWorkspace({
   }
 
   return (
-    <div className="flex flex-col gap-8 px-6 py-8 md:px-10 max-w-9xl mx-auto min-h-full">
+    <div className="flex flex-col gap-5 px-6 py-4 md:px-10 max-w-9xl mx-auto min-h-full">
       <NewCampaignDialog
-        key={active.id}
+        key={`${active.id}:${campaignSettingsOpen ? (campaign?.id ?? "edit") : "new"}`}
         brandId={active.id}
-        open={campaignDialogOpen}
-        onOpenChange={setCampaignDialogOpen}
+        open={campaignDialogOpen || campaignSettingsOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCampaignDialogOpen(false);
+            setCampaignSettingsOpen(false);
+          }
+        }}
+        campaign={campaignSettingsOpen ? (campaign ?? null) : null}
       />
       {campaignId && (
         <Link
@@ -329,20 +355,31 @@ export default function CampaignWorkspace({
         </Link>
       )}
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-0">
         <div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {campaignId
               ? (campaign?.title ?? t("Loading campaigns…"))
-              : t("Home")}
+              : firstName
+                ? `${t("Welcome back")}, ${firstName}`
+                : t("Welcome back")}
+            {campaignId && (
+              <CampaignPlatformLogo
+                platforms={campaign?.context?.platforms}
+                size={22}
+              />
+            )}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t(
-              campaignId
-                ? "All projects and creatives for this campaign."
-                : "",
-            )}
+            {campaignId
+              ? t("All projects and creatives for this campaign.")
+              : `${active.name} · ${campaigns.length} ${t("campaigns")} · ${allCreatives.length} ${t("creatives")}`}
           </p>
+          {!campaignId && (
+            <div className="mt-4">
+              <HomeNudge brandId={active.id} />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
@@ -371,6 +408,17 @@ export default function CampaignWorkspace({
             )}
           </button>
           {campaignId && campaign && (
+            <button
+              type="button"
+              aria-label={t("Edit campaign settings")}
+              title={t("Edit campaign settings")}
+              onClick={() => setCampaignSettingsOpen(true)}
+              className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Settings2 size={17} aria-hidden="true" />
+            </button>
+          )}
+          {campaignId && campaign && (
             <DeleteStudioCampaignButton
               campaignId={campaign.id}
               title={campaign.title}
@@ -384,6 +432,21 @@ export default function CampaignWorkspace({
           )}
         </div>
       </div>
+
+      {campaign && (
+        <CampaignGoalSettings
+          key={`${campaign.id}:${campaign.goal}`}
+          campaign={campaign}
+        />
+      )}
+
+      {campaign && (
+        <CreativePerformancePanel
+          brandId={active.id}
+          scope={{ kind: "campaign", id: campaign.id }}
+          creatives={creatives}
+        />
+      )}
 
       {!campaignId && (
         <section aria-label={t("Campaign folders")} className="space-y-3">
@@ -401,8 +464,11 @@ export default function CampaignWorkspace({
                     <Folder size={22} />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold">
-                      {folder.title}
+                    <span className="flex items-center gap-1.5 text-sm font-semibold">
+                      <span className="truncate">{folder.title}</span>
+                      <CampaignPlatformLogo
+                        platforms={folder.context?.platforms}
+                      />
                     </span>
                     <span className="mt-1 block text-xs text-muted-foreground">
                       {
@@ -460,20 +526,6 @@ export default function CampaignWorkspace({
         aria-labelledby="campaign-projects-heading"
         className="flex flex-col gap-3"
       >
-        <div className="flex items-center justify-between gap-3">
-
-          {campaignId && (
-            <button
-              type="button"
-              disabled={creating || loading || !campaign}
-              onClick={() => void handleCreateNew()}
-              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
-            >
-              <Plus size={14} />
-              {t("New creative")}
-            </button>
-          )}
-        </div>
         {campaignId && !loading && projects.length === 0 && (
           <div className="rounded-xl border border-dashed border-border p-8 text-center">
             <Folder size={28} className="mx-auto mb-3 text-muted-foreground" />
@@ -491,72 +543,34 @@ export default function CampaignWorkspace({
             </button>
           </div>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className="rounded-lg border border-border/80 bg-background p-3.5"
-            >
-              <Link
-                href={
-                  project.campaignId
-                    ? `/workspace/campaigns/${project.campaignId}/creatives/${project.id}`
-                    : `/workspace/studio/${project.id}`
-                }
-                className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        {projects.length > 0 && (
+          <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {projects.map((project) => (
+              <CampaignProjectCard
+                key={project.id}
+                project={project}
+                creatives={creatives.filter(
+                  (creative) => creative.projectId === project.id,
+                )}
+                campaigns={campaigns}
+                isMoving={movingProject !== null}
+                onMove={(id, destination) => void moveProject(id, destination)}
+                onDeleted={handleProjectDeleted}
+              />
+            ))}
+            {campaignId && (
+              <button
+                type="button"
+                disabled={creating || loading || !campaign}
+                onClick={() => void handleCreateNew()}
+                className="flex aspect-[16/10] flex-col items-center justify-center gap-1.5 self-start rounded-xl border border-dashed border-border text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
-                <span className="block truncate text-sm font-semibold">
-                  {project.title}
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  {
-                    creatives.filter(
-                      (creative) => creative.projectId === project.id,
-                    ).length
-                  }{" "}
-                  {t("creatives")}
-                </span>
-              </Link>
-              {project.kind !== "discovery" && (
-                <div className="mt-3 flex items-center gap-2">
-                  {campaigns.length > 0 && (
-                    <select
-                      aria-label={`${t("Campaign for")} ${project.title}`}
-                      value={project.campaignId ?? ""}
-                      disabled={movingProject !== null}
-                      onChange={(event) =>
-                        void moveProject(project.id, event.target.value)
-                      }
-                      className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-1.5 text-xs text-muted-foreground disabled:opacity-50"
-                    >
-                      <option value="">{t("Unfiled projects")}</option>
-                      {campaigns.map((folder) => (
-                        <option key={folder.id} value={folder.id}>
-                          {folder.title}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  <CampaignWorkflowControl
-                    projectId={project.id}
-                    enabled={project.workflowEnabled}
-                    compact
-                  />
-                  <DeleteStudioProjectButton
-                    projectId={project.id}
-                    title={project.title}
-                    creativeCount={
-                      creatives.filter(
-                        (creative) => creative.projectId === project.id,
-                      ).length
-                    }
-                    onDeleted={() => handleProjectDeleted(project.id)}
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+                <Plus size={20} aria-hidden="true" />
+                {t("New creative")}
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Creatives Gallery Section */}
@@ -566,19 +580,31 @@ export default function CampaignWorkspace({
       >
         {/* Gallery Section Header & Toolbar */}
         <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <h2
-              id="creatives-gallery-heading"
-              className="text-base font-semibold tracking-tight text-foreground"
+          <h2
+            id="creatives-gallery-heading"
+            className="text-base font-semibold tracking-tight text-foreground"
+          >
+            <button
+              type="button"
+              aria-expanded={isGalleryOpen}
+              onClick={() => setGalleryToggle(!isGalleryOpen)}
+              className="flex items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {t("Creatives Board")}
-            </h2>
-            <span className="px-1 text-xs text-muted-foreground font-medium">
-              {creatives.length}
-            </span>
-          </div>
+              {t("All creatives")}
+              <span className="px-1 text-xs font-medium text-muted-foreground">
+                {creatives.length}
+              </span>
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`text-muted-foreground transition-transform ${isGalleryOpen ? "" : "-rotate-90"}`}
+              />
+            </button>
+          </h2>
 
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+          <div
+            className={`min-w-0 flex-col gap-3 sm:flex-row sm:items-center ${isGalleryOpen ? "flex" : "hidden"}`}
+          >
             {/* Format tabs */}
             <div className="inline-flex min-w-0 max-w-full items-center overflow-x-auto rounded-lg bg-muted p-1 text-xs">
               <button
@@ -658,70 +684,84 @@ export default function CampaignWorkspace({
         </div>
 
         {/* Creatives Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="aspect-square w-full animate-pulse rounded-lg border border-border/70 bg-muted/40"
-              />
-            ))}
-          </div>
-        ) : creatives.length === 0 ? (
-          /* Empty State: No creatives yet */
-          <div className="flex min-h-[420px] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background p-8 text-center">
-            <h3 className="text-xl font-semibold tracking-tight text-foreground">
-              {t("No creatives created yet")}
-            </h3>
-            <p className="mt-2 max-w-md text-sm text-muted-foreground leading-relaxed">
-              {t(
-                campaignId
-                  ? "Create a project in this campaign to start generating creatives."
-                  : "Create a campaign, add projects, and keep your creatives organized.",
-              )}
-            </p>
-            <button
-              type="button"
-              disabled={creating || loading}
-              onClick={() => void handleCreateNew()}
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50 transition-opacity"
-            >
-              {t(
-                creating
-                  ? "Creating creative…"
-                  : campaignId
-                    ? "New creative"
-                    : "New Campaign",
-              )}
-            </button>
-          </div>
-        ) : filteredCreatives.length === 0 ? (
-          /* Empty State: Filter/search returned nothing */
-          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background p-8 text-center">
-            <h3 className="text-base font-semibold text-foreground">
-              {t("No creatives match your filter")}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("Try adjusting your search terms or clearing format filters.")}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setFormatFilter("all");
-              }}
-              className="mt-4 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
-            >
-              {t("Reset filters")}
-            </button>
-          </div>
-        ) : (
-          /* Square Format Creatives Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6">
-            {filteredCreatives.map((creative) => (
-              <StudioCreativeCard key={creative.id} creative={creative} />
-            ))}
-          </div>
+        {isGalleryOpen && (
+          <>
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="aspect-square w-full animate-pulse rounded-lg border border-border/70 bg-muted/40"
+                  />
+                ))}
+              </div>
+            ) : creatives.length === 0 ? (
+              /* Empty State: No creatives yet */
+              <div className="flex min-h-[420px] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background p-8 text-center">
+                <h3 className="text-xl font-semibold tracking-tight text-foreground">
+                  {t("No creatives created yet")}
+                </h3>
+                <p className="mt-2 max-w-md text-sm text-muted-foreground leading-relaxed">
+                  {t(
+                    campaignId
+                      ? "Create a project in this campaign to start generating creatives."
+                      : "Create a campaign, add projects, and keep your creatives organized.",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  disabled={creating || loading}
+                  onClick={() => void handleCreateNew()}
+                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50 transition-opacity"
+                >
+                  {t(
+                    creating
+                      ? "Creating creative…"
+                      : campaignId
+                        ? "New creative"
+                        : "New Campaign",
+                  )}
+                </button>
+              </div>
+            ) : filteredCreatives.length === 0 ? (
+              /* Empty State: Filter/search returned nothing */
+              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-background p-8 text-center">
+                <h3 className="text-base font-semibold text-foreground">
+                  {t("No creatives match your filter")}
+                </h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t(
+                    "Try adjusting your search terms or clearing format filters.",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setFormatFilter("all");
+                  }}
+                  className="mt-4 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  {t("Reset filters")}
+                </button>
+              </div>
+            ) : (
+              /* Square Format Creatives Grid */
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-6">
+                {filteredCreatives.map((creative) => (
+                  <StudioCreativeCard
+                    key={creative.id}
+                    creative={creative}
+                    campaignId={
+                      allProjects.find(
+                        (project) => project.id === creative.projectId,
+                      )?.campaignId
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </section>
 

@@ -65,7 +65,7 @@ test("agents expose actual activity as details rather than conversation destinat
   );
   assert.match(markup, /<details/);
   assert.match(markup, /Preparing the requested scene/);
-  assert.match(markup, /Pixel/);
+  assert.match(markup, /Milo/);
   assert.doesNotMatch(markup, /role="tab|Settings for/);
 });
 

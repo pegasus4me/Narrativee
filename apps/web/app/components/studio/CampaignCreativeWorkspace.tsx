@@ -1,19 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye } from "lucide-react";
+import { ArrowLeft, Check, Package, Pencil, X } from "lucide-react";
 import { useBrands } from "@/app/components/workspace/BrandProvider";
 import { useLanguage } from "@/app/components/providers/language-context";
 import { getBrandBrain } from "@/lib/api/brand-brain";
 import {
   listStudioCreatives,
   listStudioProjects,
+  renameStudioProject,
   setStudioProjectProduct,
   type StudioChat,
   type StudioCreativeSummary,
 } from "@/lib/api/studio";
-import { projectImageUrl } from "@/lib/api/studio-canvas";
+import AgentAvatarStack from "./AgentAvatarStack";
+import CreativeHarness from "./CreativeHarness";
+import CreativeCard from "./CreativeCard";
+import { CreativePerformancePanel } from "./performance";
 
 export default function CampaignCreativeWorkspace({
   campaignId,
@@ -29,6 +33,12 @@ export default function CampaignCreativeWorkspace({
   const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [harnessActive, setHarnessActive] = useState(false);
+  // Bumped after angle creatives are generated, so the variations reload.
+  const [libraryVersion, setLibraryVersion] = useState(0);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,12 +74,33 @@ export default function CampaignCreativeWorkspace({
         setLoading(false);
       });
     return () => controller.abort();
-  }, [active?.id, campaignId, creativeId, t]);
+  }, [active?.id, campaignId, creativeId, t, libraryVersion]);
 
-  const selectedProduct = useMemo(
-    () => products.find((product) => product.id === project?.productId),
-    [products, project?.productId],
-  );
+  async function saveName(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!project || savingName) return;
+    const title = nameDraft.trim();
+    if (!title) return;
+    if (title === project.title) {
+      setEditingName(false);
+      return;
+    }
+    setSavingName(true);
+    setError(null);
+    try {
+      const updated = await renameStudioProject(project.id, title);
+      setProject({ ...project, title: updated.title });
+      setEditingName(false);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("Could not rename the project"),
+      );
+    } finally {
+      setSavingName(false);
+    }
+  }
 
   async function chooseProduct(productId: string) {
     if (!project || saving) return;
@@ -115,70 +146,109 @@ export default function CampaignCreativeWorkspace({
           >
             <ArrowLeft size={16} /> {t("Back to campaign")}
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {project.title}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("One product, explored through creative angles and variations.")}
-          </p>
+          {editingName ? (
+            <form
+              onSubmit={(event) => void saveName(event)}
+              className="flex items-center gap-1"
+            >
+              <input
+                autoFocus
+                aria-label={t("Creative name")}
+                maxLength={100}
+                value={nameDraft}
+                disabled={savingName}
+                onChange={(event) => setNameDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    setNameDraft(project.title);
+                    setEditingName(false);
+                  }
+                }}
+                className="h-10 min-w-0 rounded-md border border-border bg-background px-2 text-2xl font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+              <button
+                type="submit"
+                aria-label={t("Save name")}
+                disabled={savingName || !nameDraft.trim()}
+                className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+              >
+                <Check size={18} />
+              </button>
+              <button
+                type="button"
+                aria-label={t("Cancel")}
+                disabled={savingName}
+                onClick={() => {
+                  setNameDraft(project.title);
+                  setEditingName(false);
+                }}
+                className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </form>
+          ) : (
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {project.title}
+              </h1>
+              <button
+                type="button"
+                aria-label={t("Rename creative")}
+                title={t("Rename creative")}
+                onClick={() => {
+                  setNameDraft(project.title);
+                  setEditingName(true);
+                }}
+                className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Pencil size={16} />
+              </button>
+            </div>
+          )}
+          <div className="mt-2 flex items-center gap-2">
+            <Package
+              size={16}
+              aria-hidden="true"
+              className="shrink-0 text-muted-foreground"
+            />
+            <select
+              id="creative-product"
+              aria-label={t("Product")}
+              value={project.productId ?? ""}
+              disabled={saving || harnessActive}
+              onChange={(event) => void chooseProduct(event.target.value)}
+              className="h-8 max-w-64 cursor-pointer rounded-lg border border-border bg-background px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            >
+              <option value="">{t("Choose a product")}</option>
+              {products.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <Link
-          href={`/workspace/studio/${project.id}`}
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
-        >
-          <Eye size={15} /> {t("View in Studio")}
-        </Link>
+        <AgentAvatarStack isWorking={harnessActive} />
       </header>
 
-      <section className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
-        <div className="rounded-xl border border-border bg-background p-5">
-          <label htmlFor="creative-product" className="text-sm font-semibold">
-            {t("Product")}
-          </label>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("Choose the Brand Brain product this creative is about.")}
-          </p>
-          <select
-            id="creative-product"
-            aria-label={t("Product")}
-            value={project.productId ?? ""}
-            disabled={saving}
-            onChange={(event) => void chooseProduct(event.target.value)}
-            className="mt-4 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-          >
-            <option value="">{t("Choose a product")}</option>
-            {products.map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.name}
-              </option>
-            ))}
-          </select>
-          {selectedProduct?.name && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              {selectedProduct.name} · {t("Brand Brain")}
-            </p>
-          )}
-        </div>
+      <CreativeHarness
+        projectId={project.id}
+        productId={project.productId ?? null}
+        brandId={project.brandId ?? null}
+        onActiveChange={setHarnessActive}
+        onCreativesGenerated={() => setLibraryVersion((version) => version + 1)}
+        showTeam
+      />
 
-        <div className="rounded-xl border border-border bg-background p-5">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <img
-              src="https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/meta-color.png"
-              alt="Meta"
-              className="h-5 w-5 object-contain"
-            />
-            {t("Meta performance")}
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t(
-              "Results will appear here after this creative is linked to a Meta ad.",
-            )}
-          </p>
-          <span className="mt-4 inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
-            {t("Waiting for Meta connection")}
-          </span>
-        </div>
-      </section>
+      {(project.brandId || active?.id) && (
+        <CreativePerformancePanel
+          brandId={(project.brandId ?? active?.id)!}
+          scope={{ kind: "project", id: project.id }}
+          creatives={creatives}
+        />
+      )}
 
       <section>
         <div className="mb-4 flex items-baseline justify-between gap-3">
@@ -188,22 +258,13 @@ export default function CampaignCreativeWorkspace({
           </span>
         </div>
         {creatives.length ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {creatives.map((creative) => (
-              <figure
+              <CreativeCard
                 key={creative.id}
-                className="overflow-hidden rounded-xl border border-border bg-background"
-              >
-                <img
-                  src={projectImageUrl(creative.projectId, creative.assetId)}
-                  alt={creative.name}
-                  crossOrigin="use-credentials"
-                  className="aspect-square w-full object-contain bg-muted p-3"
-                />
-                <figcaption className="truncate border-t border-border px-3 py-2 text-xs text-muted-foreground">
-                  {creative.name}
-                </figcaption>
-              </figure>
+                creative={creative}
+                brandName={active?.name}
+              />
             ))}
           </div>
         ) : (

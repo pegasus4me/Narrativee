@@ -41,11 +41,11 @@ const sfPro = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://narrativee.com"),
   title: {
-    default: "Narrativee | AI Brand Designer for Social Media & Ads",
+    default: "Narrativee | AI Creative Strategist for Your Ads",
     template: "%s | Narrativee",
   },
   description:
-    "Work with your AI brand designer on recurring social and ad creative. Bring your brand and a brief, then refine editable assets. Try Narrativee in Studio.",
+    "A creative strategist for small businesses: Narrativee finds the angles your market responds to and turns them into ads built on your brand. You choose what runs.",
   alternates: { canonical: "/" },
   icons: {
     icon: { url: "/icon.png?v=eb971cce", type: "image/png" },
@@ -62,15 +62,15 @@ export const metadata: Metadata = {
         alt: "Narrativee — Your AI brand designer for social media and ads.",
       },
     ],
-    title: "Narrativee | AI Brand Designer for Social Media & Ads",
+    title: "Narrativee | AI Creative Strategist for Your Ads",
     description:
-      "An AI brand designer alongside your team. Create editable social and ad creative using your brand and saved preferences. Try Narrativee in Studio.",
+      "Your full-time creative strategist: angles backed by your market, ads built on your brand, and you choose what runs.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Narrativee | AI Brand Designer for Social Media & Ads",
+    title: "Narrativee | AI Creative Strategist for Your Ads",
     description:
-      "Your AI brand designer for recurring social and ad creative. Bring your brand and the next brief. Try Narrativee in Studio.",
+      "Your full-time creative strategist: angles backed by your market, ads built on your brand, and you choose what runs.",
     images: ["/social-preview.png"],
   },
 };

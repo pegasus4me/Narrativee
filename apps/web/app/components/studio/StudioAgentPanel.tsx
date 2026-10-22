@@ -25,7 +25,7 @@ export const studioAgents = [
   },
   {
     id: "brand",
-    name: "Sage",
+    name: "Atlas",
     role: "Brand & direction",
     color: "#b5b0e4",
     avatar: "/agents/mascot-lavender.svg",
@@ -35,12 +35,12 @@ export const studioAgents = [
   },
   {
     id: "creator",
-    name: "Pixel",
+    name: "Milo",
     role: "Creator",
     color: "#efaacb",
     avatar: "/agents/mascot-pink.svg",
     description:
-      "Builds editable creatives and refines them from Sage's feedback.",
+      "Builds editable creatives and refines them from Atlas's feedback.",
     view: "canvas",
   },
 ] as const;

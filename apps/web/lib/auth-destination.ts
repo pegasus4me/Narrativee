@@ -10,6 +10,7 @@ export function authDestination(): string {
       if (
         target.origin === window.location.origin &&
         ([
+          "/admin",
           "/workspace",
           "/workspace/studio",
           "/workspace/campaigns",

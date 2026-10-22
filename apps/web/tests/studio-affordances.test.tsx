@@ -160,7 +160,7 @@ test("creator streams carry multiple output selections without changing the brie
     async (_url: unknown, init?: RequestInit) => {
       assert.equal(init?.credentials, "include");
       assert.deepEqual(JSON.parse(String(init?.body)), {
-        content: "@Sage brief @Scout and @Pixel",
+        content: "@Atlas brief @Scout and @Milo",
         agent: "team",
         outputs,
       });
@@ -175,7 +175,7 @@ test("creator streams carry multiple output selections without changing the brie
   );
   await streamStudioCreatorMessage(
     "project",
-    "@Sage brief @Scout and @Pixel",
+    "@Atlas brief @Scout and @Milo",
     () => {},
     () => {},
     "team",
@@ -287,8 +287,8 @@ test("approval streams send an explicit decision for the saved proposal and reta
 test("Studio replies identify their author with the matching avatar, name and role", () => {
   for (const [agent, name, role, avatar] of [
     ["research", "Scout", "Research", "/agents/mascot-mint.svg"],
-    ["brand", "Sage", "Brand &amp; direction", "/agents/mascot-lavender.svg"],
-    ["creator", "Pixel", "Creator", "/agents/mascot-pink.svg"],
+    ["brand", "Atlas", "Brand &amp; direction", "/agents/mascot-lavender.svg"],
+    ["creator", "Milo", "Creator", "/agents/mascot-pink.svg"],
   ] as const) {
     const markup = renderToStaticMarkup(<StudioReplyAuthor agent={agent} />);
     assert.ok(markup.includes(name));
@@ -373,7 +373,7 @@ test("completed replies retain the streamed author when the final message omits 
       );
       assert.match(
         completedAuthor,
-        finalAgent === "research" ? /Scout/ : /Pixel/,
+        finalAgent === "research" ? /Scout/ : /Milo/,
       );
       t.mock.restoreAll();
     }
@@ -406,7 +406,7 @@ test("collaboration streams preserve specialist contributions and report activit
       role: "assistant",
       agent: "creator",
       thread: "brand",
-      content: "Pixel direction",
+      content: "Milo direction",
     },
   ];
   for (const mode of ["messages", "creator"]) {
@@ -421,7 +421,7 @@ test("collaboration streams preserve specialist contributions and report activit
               type: "agent_activity",
               agent: "research",
               status: "working",
-              text: "Sage asked Scout",
+              text: "Atlas asked Scout",
             },
             { type: "delta", text: "Chosen direction" },
             {
@@ -597,19 +597,19 @@ test("Studio sends the selected agent without changing the brief and retains str
   }
 });
 
-test("chat and creator streams route agent discussion to Team and resolve Sage critique normally", async (t) => {
+test("chat and creator streams route agent discussion to Team and resolve Atlas critique normally", async (t) => {
   for (const endpoint of ["messages", "creator", "approval"] as const) {
     const events = [
       { type: "conversation_thread", thread: "team" },
       {
         type: "team_message",
         agent: "creator",
-        content: "Sage, review this headline.",
+        content: "Atlas, review this headline.",
       },
       {
         type: "team_message",
         agent: "brand",
-        content: "Pixel, make the use case explicit.",
+        content: "Milo, make the use case explicit.",
       },
       { type: "reply_agent", agent: "brand" },
       { type: "delta", text: "Let's discuss this direction here." },

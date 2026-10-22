@@ -27,10 +27,15 @@ export default function Header() {
   return (
     <header
       data-stuck={stuck}
-      className="sticky top-0 z-50 mx-auto w-full max-w-[1536px] px-4 pb-3"
+      className="sticky top-0 z-50 w-full px-4 pb-3"
     >
+      {/* Masked so the blur fades out downward instead of ending on a hard edge. */}
       <div
-        className={`mx-auto grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] transition-[width] duration-300 ease-out motion-reduce:transition-none lg:grid-cols-3 lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/80 to-white/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${stuck ? "opacity-100" : "opacity-0"}`}
+      />
+      <div
+        className={`mx-auto grid w-full max-w-[1504px] grid-cols-[1fr_auto] items-center gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] transition-[width] duration-300 ease-out motion-reduce:transition-none lg:grid-cols-3 lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}
       >
         <BrandLogo className="ml-2 lg:col-start-1 lg:row-start-1 lg:ml-0 lg:justify-self-start" />
 
@@ -64,14 +69,12 @@ export default function Header() {
 
         <div className="flex h-10 items-center justify-self-end gap-3 lg:col-start-3 lg:row-start-1">
           <label
-            className="relative flex items-center"
+            className="relative flex size-8 items-center justify-center rounded-full transition-colors hover:bg-[#f3f3f4] focus-within:ring-2 focus-within:ring-[#292929]/20"
             htmlFor="public-language"
           >
             <span className="sr-only">{t("Language")}</span>
-            <Globe
-              aria-hidden="true"
-              className="pointer-events-none absolute left-2 size-4"
-            />
+            <Globe aria-hidden="true" className="pointer-events-none size-4" />
+            {/* Invisible native select over the icon keeps the OS picker and keyboard access. */}
             <select
               id="public-language"
               aria-label={t("Language")}
@@ -79,7 +82,7 @@ export default function Header() {
               onChange={(event) =>
                 setLanguage(event.target.value === "fr" ? "fr" : "en")
               }
-              className="h-8 rounded-full bg-transparent pl-7 pr-2 text-sm font-medium text-[#292929] outline-none"
+              className="absolute inset-0 cursor-pointer appearance-none opacity-0"
             >
               <option value="en">EN</option>
               <option value="fr">FR</option>

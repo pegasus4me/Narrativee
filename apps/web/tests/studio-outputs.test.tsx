@@ -93,7 +93,7 @@ test("the Outputs popup retains platform and size selections, validates custom p
           <StudioCanvasPrompt
             projectId="project"
             brandId="brand"
-            draft="@Sage create an ad with @Scout and @Pixel"
+            draft="@Atlas create an ad with @Scout and @Milo"
             onDraftChange={() => {}}
             onSubmit={async (content, outputs) => {
               submitted.push({ content, outputs: structuredClone(outputs) });
@@ -192,7 +192,7 @@ test("the Outputs popup retains platform and size selections, validates custom p
     );
     await send();
     assert.deepEqual(submitted[0], {
-      content: "@Sage create an ad with @Scout and @Pixel",
+      content: "@Atlas create an ad with @Scout and @Milo",
       outputs: [
         {
           platform: "instagram",

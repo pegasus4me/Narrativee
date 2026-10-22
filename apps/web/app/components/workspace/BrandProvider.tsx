@@ -32,7 +32,8 @@ type Context = {
   select: (brand: Brand, showAnalysis?: boolean) => void;
   remove: (brand: Brand) => Promise<string | null>;
 };
-const BrandContext = createContext<Context | null>(null);
+/** Exported so tests can render components that read the active brand. */
+export const BrandContext = createContext<Context | null>(null);
 
 export function useBrands() {
   const context = useContext(BrandContext);

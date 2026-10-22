@@ -4,12 +4,26 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import WorkspaceHeader from "../app/components/workspace/WorkspaceHeader";
 import { LanguageProvider } from "../app/components/providers/LanguageProvider";
+import { BrandContext } from "../app/components/workspace/BrandProvider";
 
 test("workspace header shows the current page and an upgrade action", () => {
   for (const title of ["Studio", "Brand brain", "Overview"]) {
     const markup = renderToStaticMarkup(
       <LanguageProvider>
-        <WorkspaceHeader title={title} />
+        <BrandContext.Provider
+          value={{
+            brands: [],
+            active: null,
+            loading: false,
+            error: null,
+            legacyId: null,
+            retry: () => {},
+            select: () => {},
+            remove: async () => null,
+          }}
+        >
+          <WorkspaceHeader title={title} />
+        </BrandContext.Provider>
       </LanguageProvider>,
     );
     assert.ok(markup.includes(title));

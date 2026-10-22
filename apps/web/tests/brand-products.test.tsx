@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { LanguageProvider } from "../app/components/providers/LanguageProvider";
 import { BrandProducts } from "../app/workspace/brand-brain/BrandProducts";
 import { BrandBrainImages } from "../app/workspace/brand-brain/BrandBrainImages";
 import type { BrandBrainController } from "../app/workspace/brand-brain/useBrandBrain";
@@ -82,14 +83,18 @@ test("the library shows saved products while kit images exclude product photos",
     busy: false,
   } as unknown as BrandBrainController;
   const library = renderToStaticMarkup(
-    <BrandProducts brain={brain} brandId="brand" />,
+    <LanguageProvider>
+      <BrandProducts brain={brain} brandId="brand" />
+    </LanguageProvider>,
   );
   assert.match(library, /Orange chocolate/);
   assert.match(library, /Dark chocolate with orange/);
   assert.match(library, /Edit \/ add photos/);
   assert.match(library, /Remove packaging.png from Orange chocolate/);
   const kit = renderToStaticMarkup(
-    <BrandBrainImages brain={brain} brandId="brand" purpose="brand" />,
+    <LanguageProvider>
+      <BrandBrainImages brain={brain} brandId="brand" purpose="brand" />
+    </LanguageProvider>,
   );
   assert.doesNotMatch(kit, /Front packaging|packaging.png/);
 });

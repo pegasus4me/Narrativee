@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { fetchProjectImage, projectImageUrl } from "@/lib/api/studio-canvas";
 import type { StudioCreativeSummary } from "@/lib/api/studio";
@@ -9,6 +10,7 @@ const previewCache = new Map<string, string>();
 
 interface StudioCreativeCardProps {
   creative: StudioCreativeSummary;
+  campaignId?: string | null;
 }
 
 export function parseCreativeName(fullName: string) {
@@ -30,7 +32,10 @@ export function parseCreativeName(fullName: string) {
   return { platform: null, dimensions: null, title: fullName, full: fullName };
 }
 
-export function StudioCreativeCard({ creative }: StudioCreativeCardProps) {
+export function StudioCreativeCard({
+  creative,
+  campaignId,
+}: StudioCreativeCardProps) {
   const router = useRouter();
   const [imageSrc, setImageSrc] = useState<string | null>(
     () => previewCache.get(creative.assetId) ?? null,
@@ -77,11 +82,19 @@ export function StudioCreativeCard({ creative }: StudioCreativeCardProps) {
   }, [creative.projectId, creative.assetId]);
 
   const handleOpen = () => {
+    if (campaignId) {
+      router.push(
+        `/workspace/campaigns/${campaignId}/creatives/${creative.projectId}`,
+      );
+      return;
+    }
     const destination = creative.id
       ? `/workspace/studio/${creative.projectId}?focus=${encodeURIComponent(creative.id)}`
       : `/workspace/studio/${creative.projectId}`;
     router.push(destination);
   };
+
+  const trackingCode = `nrv-${creative.assetId.slice(0, 8).toLowerCase()}`;
 
   const handleDownload = async (event: React.MouseEvent) => {
     event.stopPropagation();
@@ -100,7 +113,8 @@ export function StudioCreativeCard({ creative }: StudioCreativeCardProps) {
       const safeTitle = title ?? "creative";
       const cleanName = safeTitle.replace(/[^a-z0-9_-]+/gi, "-").toLowerCase();
       anchor.href = downloadUrl;
-      anchor.download = `${cleanName || "creative"}.png`;
+      // Meta keeps the uploaded file name, so the code links its ads back to this creative.
+      anchor.download = `${cleanName || "creative"}-${trackingCode}.png`;
       anchor.click();
     } catch {
       window.open(
@@ -118,7 +132,7 @@ export function StudioCreativeCard({ creative }: StudioCreativeCardProps) {
         type="button"
         onClick={handleOpen}
         aria-label={`Open creative: ${title}`}
-        className="flex aspect-square w-full items-center justify-center bg-muted p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex aspect-square w-full items-center justify-center bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {loadingImage ? (
           <span role="status" className="text-xs text-muted-foreground">
@@ -154,20 +168,21 @@ export function StudioCreativeCard({ creative }: StudioCreativeCardProps) {
         >
           {title}
         </button>
-        {creative.projectTitle && (
-          <p className="truncate text-xs text-muted-foreground">
-            {creative.projectTitle}
-          </p>
-        )}
         <button
           type="button"
           onClick={handleDownload}
           disabled={downloading}
           aria-label={`Download image: ${title}`}
-          className="text-xs text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-foreground px-3 py-2 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
+          <Download size={14} aria-hidden="true" />
           {downloading ? "Downloading…" : "Download"}
         </button>
+        <p className="text-[11px] leading-snug text-muted-foreground">
+          Keep <span className="font-mono">{trackingCode}</span> in the file
+          name when you upload it to Meta: it&apos;s how Narrativee tracks this
+          creative&apos;s performance.
+        </p>
       </div>
     </article>
   );

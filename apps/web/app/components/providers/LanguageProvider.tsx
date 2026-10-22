@@ -5,7 +5,79 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { LanguageContext, type AppLanguage } from "./language-context";
 
 const french: Record<string, string> = {
+  "Where will you run this campaign?":
+    "Où souhaitez-vous diffuser cette campagne ?",
+  "Select one platform.": "Sélectionnez une plateforme.",
+  "Creative format": "Format créatif",
+  Platforms: "Plateformes",
+  "Coming soon": "Bientôt disponible",
+  Announcement: "Annonce",
+  "TikTok is coming soon": "TikTok sera bientôt disponible",
+  Image: "Image",
+  "Video (not available yet)": "Vidéo (pas encore disponible)",
+  "Campaign details (optional)": "Détails de la campagne (facultatif)",
+  "Campaign settings": "Paramètres de la campagne",
+  "Edit campaign settings": "Modifier les paramètres de la campagne",
+  "Save campaign settings": "Enregistrer les paramètres",
+  "Target market": "Marché cible",
+  "Use brand context": "Utiliser le contexte de marque",
+  "Start date": "Date de début",
+  "End date": "Date de fin",
+  Offer: "Offre",
+  "Not specified": "Non précisé",
+  "Regular price": "Prix habituel",
+  Promotion: "Promotion",
+  "Discount percentage (optional)": "Réduction en pourcentage (facultatif)",
+  "Campaign period": "Période de la campagne",
+
+  "Your creative team": "Votre équipe créative",
+  "Your creative specialist": "Votre spécialiste créatif",
+  Working: "Au travail",
+  "Elapsed time": "Temps écoulé",
+  "Waiting for Milo": "En attente de Milo",
+  Sleeping: "Au repos",
+  "Atlas researches your product and competitors. Milo develops creative angles when Atlas briefs them.":
+    "Atlas étudie votre produit et vos concurrents. Milo développe les angles créatifs lorsque Atlas lui confie le brief.",
+  "Your creative strategist": "Votre stratège créatif",
+  "I research your product and competitors, then develop creative angles for your review.":
+    "J’étudie votre produit et vos concurrents, puis je vous propose des angles créatifs à valider.",
+  "Campaign objective": "Objectif de la campagne",
+  "What should this campaign achieve?":
+    "Quel est l’objectif de cette campagne ?",
+  "Sell more": "Vendre plus",
+  "Launch a product": "Lancer un produit",
+  "Get leads": "Obtenir des prospects",
+  "Build brand awareness": "Faire connaître la marque",
+  "Find creative angles that encourage purchases.":
+    "Trouver des angles créatifs qui encouragent les achats.",
+  "Introduce a product and give people a reason to try it.":
+    "Présenter un produit et donner envie de l’essayer.",
+  "Encourage people to enquire, sign up or book.":
+    "Inciter les personnes à vous contacter, s’inscrire ou réserver.",
+  "Help new audiences discover and remember your brand.":
+    "Faire découvrir votre marque à de nouvelles audiences.",
+  "Step 1 of 2 · Name your campaign": "Étape 1 sur 2 · Nommez votre campagne",
+  "Step 2 of 2 · One objective shared by every creative in this folder":
+    "Étape 2 sur 2 · Un objectif commun à toutes les créas du dossier",
+  "Every creative in this folder works towards this objective.":
+    "Toutes les créas de ce dossier contribuent à cet objectif.",
+  "Change objective": "Modifier l’objectif",
+  "Save objective": "Enregistrer l’objectif",
+  "Choose an objective in the campaign folder":
+    "Choisir un objectif dans le dossier campagne",
+  "Could not save the campaign objective":
+    "Impossible d’enregistrer l’objectif de la campagne",
+  "Not set": "Non défini",
+
   Home: "Accueil",
+  "Welcome back": "Bon retour",
+  "Connect Meta to see which ads perform best":
+    "Connectez Meta pour voir quelles publicités performent le mieux",
+  "Your Meta connection expired — reconnect it":
+    "Votre connexion Meta a expiré — reconnectez-la",
+  "Choose a Meta ad account to track results":
+    "Choisissez un compte publicitaire Meta pour suivre les résultats",
+  campaigns: "campagnes",
   Upgrade: "Passer à l’offre supérieure",
   Studio: "Studio",
   Ads: "Publicités",
@@ -65,8 +137,14 @@ const french: Record<string, string> = {
   projects: "projets",
   "No projects yet": "Aucun projet pour le moment",
   "Back to campaign": "Retour à la campagne",
+  "Rename creative": "Renommer la création",
+  "Creative name": "Nom de la création",
+  "Save name": "Enregistrer le nom",
+  Cancel: "Annuler",
+  "Could not rename the project": "Impossible de renommer le projet",
   "Open creative": "Ouvrir la création",
   "Campaign creative": "Création de campagne",
+  Creative: "Créative",
   "Campaign performance": "Performances de la campagne",
   "Could not load campaign creative": "Impossible de charger la création",
   "Could not save the product": "Impossible d’enregistrer le produit",
@@ -77,9 +155,21 @@ const french: Record<string, string> = {
     "Choisissez le produit du Brand Brain associé à cette création.",
   "Choose a product": "Choisir un produit",
   "Meta performance": "Performances Meta",
-  "Results will appear here after this creative is linked to a Meta ad.":
-    "Les résultats apparaîtront ici lorsque cette création sera associée à une publicité Meta.",
-  "Waiting for Meta connection": "En attente de la connexion Meta",
+  "Checking Meta connection…": "Vérification de la connexion Meta…",
+  "Could not check Meta connection.":
+    "Impossible de vérifier la connexion Meta.",
+  "Meta connected": "Meta connecté",
+  "Meta not connected": "Meta non connecté",
+  "Meta connection expired": "Connexion Meta expirée",
+  "Meta connection is not configured.":
+    "La connexion Meta n’est pas configurée.",
+  "Reconnect Meta in Integrations.": "Reconnectez Meta dans les intégrations.",
+  "Connect Meta in Integrations.": "Connectez Meta dans les intégrations.",
+  "Choose an ad account in Integrations.":
+    "Choisissez un compte publicitaire dans les intégrations.",
+  "Performance reports are not available yet.":
+    "Les rapports de performance ne sont pas encore disponibles.",
+  "Manage Meta": "Gérer Meta",
   "Creative variations": "Variantes créatives",
   "No visual variations yet. They will appear here when produced in Studio.":
     "Aucune variante visuelle pour le moment. Elles apparaîtront ici après leur création dans Studio.",
@@ -105,6 +195,26 @@ const french: Record<string, string> = {
   "Log out": "Déconnexion",
   "Logging out…": "Déconnexion…",
   Account: "Compte",
+  "Generate creatives": "Générer les créas",
+  "Generating creatives…": "Création des créas en cours…",
+  "Creatives ready in your library": "Créas prêtes dans la bibliothèque",
+  variants: "variantes",
+  Sponsored: "Sponsorisé",
+  "Add to favorites": "Ajouter aux favoris",
+  "Favorites only": "Favoris uniquement",
+  "No favorites yet": "Aucun favori pour l’instant",
+  "Remove from favorites": "Retirer des favoris",
+  Copy: "Copier",
+  "Primary text": "le texte principal",
+  Headline: "le titre",
+  "Shop now": "Acheter",
+  "Learn more": "En savoir plus",
+  "Order now": "Commander",
+  "Sign Up": "S’inscrire",
+  "Get offer": "Profiter de l’offre",
+  Subscribe: "S’abonner",
+  "Add a photo of this product in Brand Brain before generating creatives.":
+    "Ajoute une photo de ce produit dans le Brand Brain avant de générer les créas.",
   "Open profile menu": "Ouvrir le menu du profil",
   "Manage plan": "Gérer l’abonnement",
   "Could not log out. Please try again.":
@@ -307,65 +417,57 @@ const french: Record<string, string> = {
   Pricing: "Tarifs",
   Login: "Connexion",
   "Get started": "Commencer",
-  "Amplify my brand →": "Faites rayonner ma marque →",
-  "Get campaign-ready ads without starting from scratch.":
-    "Créez des publicités prêtes pour vos campagnes sans repartir de zéro.",
-  "The shared workspace where your team and AI agents build on your brand, keeping every campaign true to what makes it yours.":
-    "L’espace partagé où votre équipe et des agents IA s’appuient sur votre marque pour créer des campagnes qui lui ressemblent.",
+  "Stop guessing what your ads should say.":
+    "Arrêtez de deviner ce que vos publicités doivent dire.",
+  "Get ready-to-launch ads for your next campaign, each built on an angle your market already responds to. No agency, no blank page.":
+    "Obtenez des publicités prêtes à lancer pour votre prochaine campagne, chacune construite sur un angle auquel votre marché réagit déjà. Sans agence, sans page blanche.",
+  "Start my first campaign →": "Lancer ma première campagne →",
   "Social platforms": "Réseaux sociaux",
   "Narrativee creative workspace": "Espace créatif Narrativee",
-  "A designer alongside your team": "Un designer aux côtés de votre équipe",
   "A creative designer alongside your team":
     "Un designer créatif aux côtés de votre équipe",
-  "A designer who knows your brand": "Un designer qui connaît votre marque",
-  "Bring your website, logo, imagery and references. Your designer uses your approved brand rules and saved preferences for each new brief.":
-    "Ajoutez votre site, votre logo, vos visuels et vos références. Votre designer suit vos règles de marque et préférences pour chaque nouveau brief.",
-  "A creative partner for your team": "Un partenaire créatif pour votre équipe",
-  "Share your audience, message and objective. Work with your designer on a concept, composition and visual direction that serve the brief.":
-    "Présentez votre audience, votre message et votre objectif. Élaborez avec votre designer un concept et une direction visuelle adaptés au brief.",
-  "Finished creative you can edit": "Des créations finalisées et modifiables",
-  "Keep your actual logo and imagery, with editable text and graphics. Adjust the details in Studio and export your creative when it is ready.":
-    "Conservez votre logo et vos visuels avec des textes et éléments graphiques modifiables. Ajustez votre création dans Studio puis exportez-la.",
-  "Brand context for the next brief":
-    "Le contexte de marque pour le prochain brief",
-  "Save the rules and feedback you want your designer to keep. The next request draws on that context, so you have less to explain again.":
-    "Enregistrez les règles et retours à conserver. Votre designer les prendra en compte dans les prochains briefs.",
-  "Your brand. Your feedback. Better creatives, together.":
-    "Votre marque. Vos retours. De meilleures créations, ensemble.",
-  "Narrativee learns how you like to create, helping you shape social posts and ads with less repeated briefing.":
-    "Narrativee s’adapte à votre façon de créer pour concevoir publications et publicités avec moins de briefs répétitifs.",
-  "What you can create": "Ce que vous pouvez créer",
-  "Ad creative": "Publicité",
-  "Give your next campaign a clear direction.":
-    "Donnez une direction claire à votre prochaine campagne.",
-  "Turn your offer, message and source imagery into a static ad creative that fits your brand and gives you a direction to refine.":
-    "Transformez votre offre, votre message et vos visuels en une publicité statique fidèle à votre marque, prête à être peaufinée.",
-  "Social media": "Réseaux sociaux",
-  "Show up as your brand.": "Exprimez votre marque.",
-  "Create social graphics for announcements, customer stories and everyday updates using your brand's colors, typography and imagery.":
-    "Créez des visuels pour vos annonces, témoignages clients et actualités avec les couleurs, la typographie et les images de votre marque.",
-  Promotions: "Promotions",
-  "Make the next offer feel like you.":
-    "Donnez à votre prochaine offre votre identité.",
-  "Bring a new offer or launch brief to your designer. Shape the message and visual together, then edit and export the finished asset.":
-    "Présentez votre offre ou brief de lancement à votre designer. Travaillez le message et le visuel, puis modifiez et exportez le résultat.",
-  "Meet your creative team": "Rencontrez votre équipe créative",
-  "Bring your website, brand materials and a brief. Work with your research, brand and creative agents in one shared workspace.":
-    "Ajoutez votre site, vos éléments de marque et un brief. Collaborez avec vos agents de recherche, de marque et de création dans un espace partagé.",
-  "Start creating →": "Créer →",
+  "Your next campaign, without the blank page":
+    "Votre prochaine campagne, sans page blanche",
+  "Never re-explain your brand": "Ne réexpliquez plus jamais votre marque",
+  "Brand Brain keeps your products, rules, audience and confirmed preferences, so every campaign starts from what makes your brand yours.":
+    "Brand Brain conserve vos produits, vos règles, votre audience et vos préférences confirmées : chaque campagne part de ce qui fait votre marque.",
+  "Brief once": "Un seul brief",
+  "Choose the objective, market, dates and offer. Each creative file inherits them for the product you want to advertise.":
+    "Choisissez l’objectif, le marché, les dates et l’offre. Chaque fichier créatif en hérite pour le produit à promouvoir.",
+  "Know what to say before you design": "Sachez quoi dire avant de créer",
+  "Your strategist studies competitor ads and your product, then proposes creative angles. You keep the ones worth pursuing.":
+    "Votre stratège étudie les publicités concurrentes et votre produit, puis propose des angles créatifs. Vous gardez ceux qui valent la peine.",
+  "Ads ready to launch": "Des publicités prêtes à lancer",
+  "Your creative agent turns each approved angle into ads built on your brand. Refine them in Studio and keep the ones you will run.":
+    "Votre agent créatif transforme chaque angle validé en publicités fidèles à votre marque. Affinez-les dans Studio et gardez celles que vous diffuserez.",
+  "Ads with a reason to work":
+    "Des publicités qui ont une raison de fonctionner",
+  "Any assistant can turn a product photo into an ad. Narrativee decides what the ad should say first, from what your market already responds to and what your brand stands for, so every creative carries a clear angle instead of a guess.":
+    "N’importe quel assistant peut transformer une photo produit en publicité. Narrativee décide d’abord de ce que la publicité doit dire, à partir de ce à quoi votre marché réagit déjà et de ce que défend votre marque : chaque création porte un angle clair, pas une supposition.",
+  "Better ads with every campaign":
+    "De meilleures publicités à chaque campagne",
+  "In development": "En développement",
+  "Connect your Meta ad account. Once your creatives are live, their results will come back to Narrativee, so the next angles start from what worked for your brand.":
+    "Connectez votre compte publicitaire Meta. Une fois vos créations en ligne, leurs résultats reviendront dans Narrativee : les prochains angles partiront de ce qui a fonctionné pour votre marque.",
+  "Agency-level creative, without the agency":
+    "Le niveau d’une agence, sans l’agence",
+  "Bring your website and your next campaign. Your strategist and creative agents work with you in one workspace, and you stay the creative director.":
+    "Apportez votre site et votre prochaine campagne. Vos agents stratège et créatif travaillent avec vous dans un même espace, et vous restez le directeur créatif.",
   "Frequently asked": "Questions fréquentes",
   "What is Narrativee?": "Qu’est-ce que Narrativee ?",
-  "Narrativee is an AI brand designer being built to help small businesses create recurring social and ad creative. Bring your brand and a brief, then create an editable asset you can refine and export.":
-    "Narrativee est un designer de marque IA conçu pour aider les petites entreprises à créer régulièrement des contenus sociaux et publicitaires. Apportez votre marque et un brief pour créer un visuel modifiable et exportable.",
-  "What is the brand brain?": "Qu’est-ce que l’identité de marque ?",
-  "Brand Brain holds your brand rules, references, imagery and saved feedback. Confirm your brand identity and save the preferences you want to reuse. Your designer receives that context for new briefs; automatic learning from Studio conversations is still in development.":
-    "L’identité de marque rassemble vos règles, références, visuels et retours enregistrés. Confirmez-la et sauvegardez vos préférences. Votre designer s’appuie sur ce contexte pour les nouveaux briefs. L’apprentissage automatique à partir des conversations Studio est en cours de développement.",
-  "What could I make with it?": "Que puis-je créer avec Narrativee ?",
-  "The first offer focuses on static social media and ad creative for an existing brand: announcements, promotional offers and customer stories. We are starting with one editable square creative per brief, with text, graphics and imagery you can adjust in Studio.":
-    "La première version crée des visuels statiques pour les réseaux sociaux et la publicité d’une marque existante : annonces, offres et témoignages clients. Chaque brief produit un visuel carré modifiable dans Studio.",
+  "Narrativee is a creative strategist for small businesses that run ads. Two agents work with you: one studies your market and proposes angles, the other turns the angles you approve into ad creatives built on your brand.":
+    "Narrativee est un stratège créatif pour les petites entreprises qui font de la publicité. Deux agents travaillent avec vous : l’un étudie votre marché et propose des angles, l’autre transforme les angles validés en publicités fidèles à votre marque.",
+  "How is it different from an image generator?":
+    "En quoi est-ce différent d’un générateur d’images ?",
+  "A generator turns a product photo into an image. Narrativee decides what the ad should say first, using your Brand Brain and the ads your competitors run, and you approve the angles before any creative is made.":
+    "Un générateur transforme une photo produit en image. Narrativee décide d’abord de ce que la publicité doit dire, à partir de votre Brand Brain et des publicités de vos concurrents, et vous validez les angles avant toute création.",
+  "Does it learn from my ad results?":
+    "Apprend-il des résultats de mes publicités ?",
+  "That is where Narrativee is heading. You can already connect your Meta ad account in read-only mode. Bringing each creative's results back into Narrativee, and learning from them for the next campaign, is still in development.":
+    "C’est la direction de Narrativee. Vous pouvez déjà connecter votre compte publicitaire Meta en lecture seule. Le retour des résultats de chaque création dans Narrativee, et l’apprentissage pour la campagne suivante, sont encore en développement.",
   "Can I try it today?": "Puis-je l’essayer dès aujourd’hui ?",
-  "Create an account to try the beta. Scan your website, review your Brand Brain, then brief your creative team in Studio. The first version creates one editable square social post or ad at a time.":
-    "Créez un compte pour essayer la bêta. Analysez votre site, vérifiez votre identité de marque, puis donnez un brief à votre équipe créative dans Studio. La première version crée un visuel carré modifiable à la fois.",
+  "Create an account to try the beta. Scan your website, review your Brand Brain, create a campaign, then review the angles your strategist proposes before your creatives are made. Meta ads come first; other platforms will follow.":
+    "Créez un compte pour essayer la bêta. Analysez votre site, vérifiez votre Brand Brain, créez une campagne, puis validez les angles proposés par votre stratège avant la création de vos visuels. Meta en premier, les autres plateformes suivront.",
   "Designed to keep creating.": "Conçu pour continuer à créer.",
   "Good creative. Simple pricing.": "De belles créations. Des tarifs simples.",
   "A little spark for your brand. A plan for wherever it goes.":
@@ -523,6 +625,7 @@ const french: Record<string, string> = {
   creative: "création",
   creatives: "créations",
   "Creatives Board": "Galerie de créations",
+  "All creatives": "Toutes les créas",
   All: "Tout",
   Square: "Carré",
   Portrait: "Portrait",
@@ -532,8 +635,8 @@ const french: Record<string, string> = {
   "Clear search": "Effacer la recherche",
   Clear: "Effacer",
   "No creatives created yet": "Aucune création pour le moment",
-  "Create your first campaign creative with Pixel. Describe your scene, pick formats, and your rendered creatives will automatically appear here in this gallery.":
-    "Créez votre premier visuel de campagne avec Pixel. Décrivez la scène, choisissez les formats et vos créations apparaîtront ici.",
+  "Create your first campaign creative with Milo. Describe your scene, pick formats, and your rendered creatives will automatically appear here in this gallery.":
+    "Créez votre premier visuel de campagne avec Milo. Décrivez la scène, choisissez les formats et vos créations apparaîtront ici.",
   "Create my first creative": "Créer ma première création",
   "No creatives match your filter": "Aucune création ne correspond au filtre",
   "Try adjusting your search terms or clearing format filters.":
