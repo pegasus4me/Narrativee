@@ -150,6 +150,9 @@ test("refreshing the same login session preserves workspace drafts and does not 
   } finally {
     await act(async () => root.unmount());
     container.remove();
+    // The auth client unmounts its session store (and removes its tab-broadcast listener)
+    // about one second after the last subscriber leaves, so keep window until then.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
       else Reflect.deleteProperty(globalThis, key);
