@@ -44,6 +44,10 @@ yarn-error.log*
 *.pem
 .agents/
 .wrangler/
+.trigger/
 
 # Generated Stripe sandbox configuration
 apps/backend/.env.billing.test
+
+# Local screenshots and lead exports, not part of the app
+outputs/

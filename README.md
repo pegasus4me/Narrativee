@@ -1,71 +1,69 @@
 # Narrativee
 
-**A shared creative workspace that turns an idea into campaign-ready assets—and uses confirmed feedback to make the next campaign easier.**
+**A full-time creative strategist for small businesses, instead of an agency.**
 
-Narrativee helps **small businesses** choose a product, describe the image they want, and refine it in one creative workspace. The human controls the scene and visual expectations. Agents translate the brief, generate the image, and inspect the finished pixels using the selected references and brand context.
+Narrativee is a workflow, not a single tool. Two agents work alongside the business owner: a strategist that studies the market and proposes creative angles, and a creative that turns the approved angles into ad creatives. Once those creatives run on the connected ad account, their results come back to Narrativee so the next campaign starts from what worked for that brand. The human remains the creative director at every step.
 
-The customer promise is **publishable creatives with less fixing, without repeating the same feedback every week**. Design quality is essential; the recurring value to prove is less effort to complete each campaign.
+This README describes the vision first, then what works today. Several parts of the loop are not built yet; see [Current status](#current-status) before treating any step as available.
 
-The core is **one human → one project conversation → coordinated agents**. The user does not choose an agent or switch between Discovery and Creation. Agent activity and handoffs remain visible as expandable details.
+## Who it is for
 
-## Initial beta delivery target
+Small businesses, starting with e-commerce brands that have a website, products and an ongoing need for ad creatives. Meta (Facebook and Instagram) ads come first; TikTok, Google, Threads and other platforms follow once the loop is proven on Meta.
 
-**Original public beta target: Thursday, October 8, 2026.** This date records the initial delivery plan; it does not establish production release status or a new deadline for the product directives below.
+They bring a brand, products and a campaign idea. They should not need a polished brief, prompting expertise or an agency.
 
-**Current release target: Tuesday, October 13, 2026.** Keep this release focused on a usable static-creative workflow and manual product entry. Automated Shopify import comes later. Production workflows now gate deployment on lightweight tests, build validation and a check of the served release; see [deployment](docs/launch/deployment.md).
+## Why a workflow, not a generator
 
-Replace the waitlist with **Try Narrativee** and let people sign up and complete a real creative brief. Set an explicit beta generation allowance before launch.
+Generating ad images from a product photo is now a commodity: a general assistant can read a website, extract a product and produce creatives. Narrativee began as that kind of image studio and moved away from it because it offers no defensible advantage.
 
-- **Tuesday, October 6:** trial entry, onboarding, Studio layout, and agent coordination.
-- **Wednesday, October 7:** real briefs, creative quality, reliability, latency, and generation cost.
-- **Thursday, October 8:** deploy and verify the complete production signup-to-export flow.
+The advantage to build is the **loop**: brand context, market evidence and the brand's own campaign results, accumulated campaign after campaign. A generator starts from zero each time; Narrativee should start each campaign from what the previous ones taught it.
 
-See the [launch plan](docs/launch/2026-10-08.md) for release gates and verification status. This is a delivery target, not a claim that the beta is already live.
+## The workflow
 
-## First customers
+**Brand Brain → campaign → creative file → angles → approval → creatives → selection → live on Meta → metrics → learning.**
 
-Small businesses that regularly need social posts and ad creatives. They bring an idea of what to promote, a brand, and source materials; they should not need a polished brief or expertise in prompting image models.
+1. **Brand Brain.** The brand's identity, rules, products, audience and confirmed preferences, kept separately for each business.
+2. **Campaign.** A campaign folder holds the objective (sales, product launch, leads or awareness), market, dates, platform and offer.
+3. **Creative file.** An executable file for the product being advertised. It inherits the campaign objective and uses the selected product and Brand Brain.
+4. **Angles.** The assigned strategist analyses competitors and the market, then proposes creative angles. No images are produced at this stage.
+5. **Approval.** The business owner validates the angles worth pursuing.
+6. **Creatives.** The creative agent produces 5–10 creatives, each tied to one approved angle, which the owner can refine.
+7. **Selection and launch.** The owner picks the creatives to use and runs them in their Meta ad campaign.
+8. **Metrics.** Because the Meta ad account is connected, each live creative's performance flows back into Narrativee.
+9. **Learning.** The agents use those results to improve the angles and creatives of the next campaign.
 
-A business owner can direct the agents alone. Brand context and confirmed preferences stay separate for each business. Teammate participation should fit into the same review process; invitations, shared permissions, and live coediting remain future capabilities.
+One campaign can contain several creative files; one product can be tested through several angles.
 
-The first paid outcome is **a coherent campaign package ready for approval or publishing**: creative images, copy and captions, and the required channel formats. Publishing integrations and measurable sales or lead performance are later extensions, rather than conditions for completing this first workflow.
+## Current status
 
-## Single creative workflow
+| Step | Status |
+|---|---|
+| Brand Brain, products, audience | Available |
+| Campaign folders and creative files | Available |
+| Strategist research and proposed angles | Early implementation; evidence quality still being validated |
+| Angle approval | Available |
+| Creative production from approved angles | Available in Studio; batch production of 5–10 creatives per file is not confirmed |
+| Meta ad account connection | Read-only connection per brand; no performance sync |
+| Linking a Narrativee creative to a live ad | Not built |
+| Metrics flowing back to Narrativee | Not built |
+| Learning from campaign results | Not built |
+| TikTok, Google, Threads and other platforms | Not built |
 
-**Product → brief and format → generate → corrections → export.**
+This repository describes local development; see [deployment](docs/launch/deployment.md) before treating a feature as released.
 
-1. Open Studio immediately. A new account can start with a minimal brand workspace; a website scan and complete brand review are not prerequisites.
-2. Select a product from Brand Brain or upload a product photo. The brief shows the selected product/reference images and distinguishes inspirations from product photos. Up to five selected references are sent to generation.
-3. Describe the scene, style, copy and expectations in the same composer, and choose the output formats. Explicit user choices constrain the art direction; unspecified details remain creative freedom. Missing essential information gets one question in the same conversation.
-4. Show a verified upper credit bound before the user clicks **Generate**. It includes planning, reviews and one possible automatic image correction per output; actual usage is charged. The new request executes without a second direction-approval step or mandatory Scout research.
-5. Select a generated image and describe a change in the same composer. **Apply changes** uses its actual pixels, preserves its intrinsic format, and asks the image reviewer to compare against the original. Retouched versions append to the canvas with a version number and source-image link; the original remains available.
-6. Export the chosen image. Brand Brain, product management, image-model settings and approved references remain accessible from the same workspace. Save lasting preferences explicitly in Brand Brain.
+## Research harness and agents
 
-Older saved proposals retain their approval/rejection controls and legacy API paths. Existing Discovery project URLs can use the single generation workflow without moving or deleting their saved history. The current implementation still requires live user validation; agent review is not proof of aesthetic quality or ad performance.
+The harness runs in the background through Trigger.dev. Its lead strategist loads the campaign objective and context, selected product, Brand Brain and available prior research. It can search Narrativee's Meta Ad Library integration and approved Treg research tools, save evidence and activity, then consult a creative specialist before proposing angles. The interface currently labels the strategist **Atlas** and the creative specialist **Milo**. Users can inspect a run, pause or resume it, and review proposed angles.
 
-## Studio and the agent team
+The harness is still model-directed: competitor discovery and relevance checking are not a deterministic, fully validated sequence. A relevant advertiser can still return an irrelevant ad, so users should inspect the evidence and proposed angles. A provider fallback does not guarantee relevant results; an unavailable source must be reported as a limitation, not treated as proof that no ads exist.
 
-The main workspace sits on the **left**, with Canvas, Brand Brain, and Research views. One side panel holds the project conversation and expandable agent activity. The layout takes inspiration from [Orbit](https://orbit-agent-workspace.vercel.app).
+For local setup, budgets, recovery behavior and verification, see [the creative harness guide](docs/creative-harness.md). For connecting a Meta account, see [Meta OAuth setup](docs/meta-oauth.md).
 
-| Agent                        | Responsibility                                                                                                         |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Scout — Research**         | Examine supplied brand and competitor evidence, then pass a grounded creative angle to the creator.                    |
-| **Sage — Brand & direction** | Check the proposed direction and actual rendered image for product fidelity, copy, hierarchy and brand fit.            |
-| **Pixel — Creator**          | Generate the entire creative with GPT Images using the approved direction, brand rules, and supplied image references. |
+## Creative production
 
-Agents share context and hand off work. Their visible activity should reflect real steps, including failures. The human remains the creative director.
+Studio retains the image-generation and canvas workflow: users provide a brief, product photos and references, generate static image creatives, request revisions and export. Brand Brain rules and product context guide production. Agent review can help check product fidelity, copy and brand fit, but it does not prove that a creative will convert. See the [creative quality benchmark](docs/research/creative-quality-benchmark.md) for the manual comparison plan.
 
-Agents must improve outcomes within the single workflow. Pixel executes the user's requested scene and Sage checks the plan and finished image. Scout remains available to the research APIs and saved research context; new direct image requests do not automatically call Scout. Agent suggestions cannot replace explicit user instructions. Lasting brand preferences still require explicit confirmation.
-
-Campaign planning uses a validated JSON brief for subject, composition, lighting/materials, typography, palette and reference roles. Eight authored art-direction recipes provide starting points; uploaded inspiration images provide visual examples. These recipes are not a gallery of independently tested ads. Planning can inspect up to twelve supplied references and must account for each as used or explicitly omitted. The final image receives up to five selected reference images with numbered roles, prioritizing relevant real products and logos. The proposal displays reference selections and omission reasons before approval.
-
-GPT Images receives labeled text instructions assembled from that JSON, alongside the reference pixels. Sage then inspects the actual generated PNG. A major observed defect can trigger one targeted edit using that PNG and the original references, followed by a second visual review. Reviews and corrections use credits and are disclosed before approval. Minor suggestions remain review notes. A failed review/correction keeps the generated draft available with Sage's notes in Creative Team. A correction is used only when the review improves without introducing a major defect in a new dimension. Automated checks do not establish aesthetic quality or conversion performance; the human still reviews the final image.
-
-The first manual quality comparison is specified in [the creative quality benchmark](docs/research/creative-quality-benchmark.md).
-
-Current competitor research uses website analysis. It does not establish which ads are active or converting. Ad-library and connected performance data are future capabilities required for those claims.
-
-## Brand Brain and the value to prove
+## Brand Brain
 
 Onboarding collects a **customer category** from a dropdown grouped by demographics, interests and behaviours, a **target segment** describing the specific people to reach, and **expectations for Narrativee** after adding a business. These are saved per brand in Brand Brain and remain editable under **Customers & expectations**. Existing customer profiles remain available as the target segment. Studio conversations, research handoffs, campaign planning and image review receive this context. User-provided audience context takes precedence over website inferences; it is not evidence of demand or performance, and the current creative brief can target a different audience or goal.
 
@@ -77,7 +75,22 @@ The onboarding **Your brand** step includes **Extract products**. It uses the co
 
 Feedback applies to the current campaign first. Agents should suggest reusable preferences with a clear confirmation such as **“Remember this for this brand?”** A correction such as “use less text on this ad” should not silently become a rule for every future campaign. Confirmed preferences stay specific to the relevant brand. The suggested-preference confirmation flow remains to be implemented.
 
-The differentiation to test is **continuity across campaigns**: approved examples, creative decisions, and confirmed preferences should reduce later briefing and corrections. Agent count and memory alone do not establish a competitive advantage. Customer validation and a demonstrated advantage over Zeely have not been established yet.
+## Next building blocks
+
+The loop depends on three pieces that do not exist yet, in this order:
+
+1. **Attribution.** Link each Narrativee creative to the Meta ad that runs it. Publishing the ad from Narrativee gives the cleanest link but requires `ads_management` and Meta app review; the current connection only has `ads_read`.
+2. **Performance sync.** Read each linked ad's metrics from the connected account on a schedule.
+3. **Learning.** Feed those results into the strategist and creative agents for the next campaign.
+
+Other platforms come after the loop is proven on Meta.
+
+## Risks to the vision
+
+- **Small budgets mean noisy data.** A small business running a few creatives on a modest daily budget produces few conversions. Learning should start at the level of angles rather than individual visuals, and must not treat chance results as lessons.
+- **Cold start.** The loop only pays off from the second or third campaign, so the first campaign must be worth paying for on its own: relevant angles and usable creatives.
+- **Cross-brand learning.** Aggregated, anonymised lessons by category could strengthen the loop beyond one brand's data, but would require explicit consent and must never leak one brand's context into another's.
+- **Public evidence has limits.** Meta Ad Library research provides public competitor examples. It does not expose commercial conversions or ROAS. Meta's EU/UK impression estimates are not currently collected by the harness; a CPM-based spend estimate would be a model, not observed spend.
 
 ## Subscription and cost directives
 
@@ -87,26 +100,23 @@ The existing catalog defines Starter at $19/month with 500 credits and Pro at $4
 
 ## Customer validation
 
-Test **two real campaign briefs with each of five small businesses**. Compare against each customer's existing workflow, including Zeely where they already use it.
+Test **two real campaign briefs with each of five small businesses**. Compare against each customer's existing workflow, including Zeely or an agency where they already use one.
 
 Measure:
 
-- Whether the customer actually uses the finished creatives.
+- Whether the customer actually uses the finished creatives in a live campaign.
 - Human time spent briefing, correcting, and approving, including help from the founder.
 - Revision rounds and repeated feedback, especially on the second campaign.
 - Cost per accepted creative, including retries and corrections.
+- Whether the second campaign needs less correction or performs better than the first, once metrics flow back.
 - Whether the customer returns with another real brief and pays.
 
 The agreed early success test is **at least three of five customers returning and paying, with an observable reduction in effort or corrections**. This is a proposed learning threshold, not market-wide proof. Positive reactions to the agent conversation or demo are insufficient if the customer still has to redesign the work elsewhere.
 
-## Current foundation and release scope
+## What is not complete yet
 
-Narrativee is in development. The existing foundation includes Brand Brain, website research, full-image creative generation, saved canvases, private uploads, and PNG export. Existing canvas layers remain supported. The local launch work adds direct trial entry, guided onboarding, coordinated agent handoffs, and the new Studio layout; production release still needs verification.
+- The loop from live Meta performance back to Narrativee: attribution, performance sync and learning (see [Next building blocks](#next-building-blocks)).
+- Competitor discovery and relevance checking need stronger structured stages. Research can still return adjacent or irrelevant ads, and a working provider does not guarantee good evidence.
+- Automatic publishing, video/UGC production, platforms beyond Meta, and a hands-off autopilot that launches and optimizes paid campaigns are not supported.
 
-The release uses one clear product-to-image workflow. Mandatory three-direction exploration and separate specialist conversations have been removed from the creation interface.
-
-Prioritize dependable creative quality, useful revisions that preserve approved elements, and confirmed feedback that improves subsequent work. Generation, saving, reopening, and export must remain reliable. New creatives are single PNG images: copy, typography, and graphics are rendered together. They can be moved and resized; decomposition into separately editable assets is planned for a later version. Live generation/retouch validation, final campaign captions, confirmed preference suggestions, and broader human collaboration still need verification or implementation. Video, UGC production, publishing integrations, and autonomous performance monitoring remain outside the initial static-creative workflow.
-
-See [roadmap.md](roadmap.md) for implementation status and priorities.
-
-- meta ads
+Narrativee is in development. Validate research evidence and generated work with users before relying on it for campaign decisions. See [roadmap.md](roadmap.md) for implementation priorities and [deployment](docs/launch/deployment.md) for release checks.

@@ -1,0 +1,55 @@
+# Autonomous creative strategy
+
+Campaign folders are created in two steps: name, then one selected business objective (sales, product launch, leads or awareness). The objective is saved on the folder and inherited by every creative file. Optional market, start/end dates and offer (regular price or promotion, with an optional discount percentage) are saved as structured campaign context and included in each new run’s immutable objective snapshot. Invalid date ranges and discounts without a promotion are rejected. Existing runs keep their original brief. Existing folders can choose or change their objective on the campaign page. Each creative file can launch a saved research run for its selected Brand Brain product and inherited campaign objective; no free-text campaign brief is required. The lead agent discovers and inspects research tools through treg, gathers evidence, briefs a creative specialist and submits 3–5 angles for human selection. Proposals contain the audience, problem, message, hook, visual direction, rationale, hypothesis and observed source URLs. Approved Brand Brain rules remain unchanged.
+
+## Local setup
+
+This milestone is deliberately local-only: the harness refuses production mode and remote database hosts. The configured Trigger project is [Narrativee](https://cloud.trigger.dev/orgs/we-do-bd96/projects/narrativee-_6Zl/env/dev/runs), reference `proj_uclnpbyzigdcivkwdzfc`, matching the supplied development API key. The CLI account must also have access to this project to run its development worker.
+
+All development database work uses `LOCAL_DATABASE_URL`. Keep it pointed at Docker Postgres, e.g. `postgresql://postgres:password@127.0.0.1:5432/postgres`. Check the selected host before applying migrations. Migration `0030_creative_harness.sql` is registered in `db:migrate-brands`.
+
+Configure these server-only values in `apps/backend/.env`:
+
+```dotenv
+LOCAL_DATABASE_URL=postgresql://postgres:password@127.0.0.1:5432/postgres
+TREG_TOKEN=<an org-scoped research agent token>
+TRIGGER_PROJECT_REF=<Narrativee project ref>
+TRIGGER_SECRET_KEY=<Trigger Development environment key>
+```
+
+`OPENAI_API_KEY` and the application's existing model pricing/credit configuration are also required. Never expose these keys through `NEXT_PUBLIC_` variables. The plugin credentials used by a coding assistant are not automatically available to the application.
+
+Run the API with `pnpm --filter backend dev`. From `apps/backend`, start the separate local worker:
+
+```sh
+pnpm dlx trigger.dev@4.7.5 dev --config trigger.config.ts --env-file .env
+```
+
+The local worker must remain running for background work. Closing a browser tab does not stop it. Nothing here deploys a worker or syncs local environment variables to a hosted environment. Only the saved run UUID is passed to Trigger; the local worker loads product and research context from the local database.
+
+## Execution and recovery
+
+- `creative_run` stores the product/brand snapshot, objective, checkpoint, sources, tool receipts, proposals and decisions. The public API does not return model conversation state or worker credentials.
+- One active run is allowed per creative file. Ownership is checked before reading or changing a run. RLS is enabled and browser database roles have no direct access.
+- The worker holds a renewable, fenced lease. Old workers cannot overwrite checkpoints after stop, recovery or another worker claim.
+- Model output and pending tool-call IDs are saved before tool execution. Tool results are saved before continuing. treg calls use stable idempotency keys and backend-owned customer/workspace/run attribution.
+- A $0.25 per-run research budget and $0.10 per-call ceiling are enforced separately from AI credits. Actual treg charges are recorded in the existing credit ledger; idempotent replays retain the original cost for the run's budget. Unknown outcomes keep their budget reservation. No new customer invoicing system is introduced.
+- Catalogue tools must have a `data` or research `routed` kind, GET/POST method and an approved research capability (`web.search`, `web.answer`, `web.extract`, `web.extract.batch`, `meta-ads.library.search`). Raw upstream URLs, publishing tools and account-management tools are not exposed.
+- Discovery returns only supported synchronous research endpoints with compact metadata. Query arrays use JSON encoding and scalar numbers are serialized as URL query strings. Large completed histories restart the model conversation from saved evidence and receipts; original receipts, citations, budgets and pending tool batches remain intact.
+- There is no fixed lead-agent turn limit. Each launch or explicit resume gets a 25-minute execution window, checked between model/tool calls before Trigger’s 30-minute hard timeout; automatic worker retries retain that deadline. Three consecutive rounds without a new successful tool result prompt a change of approach; five pause execution with saved evidence. Repeated outputs (ignoring receipt billing IDs, costs and request metadata), failed steps and responses without tool calls do not count as progress. New successful evidence, tool inspection, analysis or specialist output resets the stall counter. Resume resets the deadline and stall counter while retaining receipts, evidence and the remaining research budget. AI calls continue to use the existing credit ledger. It must identify relevant competitors, collect real sources and actual competitor ad records, select relevant creatives, submit a structured competitor comparison, and consult the creative specialist before submitting proposals. The comparison records competitor positioning, repeated creative patterns, opportunities, verified performance evidence when a source explicitly publishes it, and evidence limitations. Performance values require an exact excerpt present in the collected research and a source URL. A deterministic coverage score reports research completeness across advertiser diversity, sample size, visual evidence, market scope, sourced performance metrics and source depth; it does not rate ad outcomes. A failed request, count-only response, own-brand ad or generic library URL does not satisfy the evidence gate. At least one proposed angle must cite an observed competitor ad. The built-in `search_competitor_ads` tool reuses Narrativee’s existing native Meta Ad Library integration first; if Meta rejects the token or returns no relevant ads, the agent can use a Treg ad provider within the same run budget. Native Meta calls have no Treg charge. Provider failures and query evidence survive history condensation so rejected connections are not retried in a loop. Earlier unreviewed product-only runs remain incomplete, keep their saved draft, and can resume competitor research. The submission tool constrains citations to observed source URLs, which are also checked on receipt. Ad activity is never treated as proof of conversions.
+- Stop is cooperative: an already-started provider call may finish, but no subsequent work can be committed by that worker. Resume continues the saved checkpoint. Unknown tool calls older than 23 hours are not automatically replayed because treg's idempotency retention is limited.
+- A crash between a completed model response and its database checkpoint can require a fresh model call. Provider execution is not advertised as exactly-once.
+- Trigger.dev run traces record each lead/specialist model turn and tool call, including timestamps, duration, tool/provider identifiers, result counts and sanitized errors. Harness tool arguments are hashed in structured logs; activity messages omit generated search text. Harness instrumentation does not log prompts, model reasoning or credentials. The Narrativee activity feed remains the user-facing summary.
+- Select/reject decisions and feedback survive refreshes and enter the next completed run's research context. The public Meta library does not provide commercial conversion or ROAS metrics; account-level performance ingestion and automated learning from the user's own results remain separate milestones. Public platform benchmarks are included only when research returns an explicit, source-backed measurement.
+
+## Verification
+
+```sh
+cd apps/backend
+node --import tsx --test tests/harness-engine.test.ts
+node --import tsx scripts/run-billing-tests.ts harness
+```
+
+The integration runner refuses remote database hosts and creates a disposable `harness_flow_test_*` database. Providers and job dispatch are mocked: no paid research, real model calls or production writes are made by these checks.
+
+References: [Trigger setup](https://trigger.dev/docs/manual-setup), [treg product integration](https://treg.to/integrate.md), [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling).
