@@ -161,6 +161,20 @@ const unusedReferenceSchema = z.object({
   id: z.string().min(1).max(100),
   reason: z.string().min(5).max(250),
 });
+export const META_CALL_TO_ACTIONS = [
+  "SHOP_NOW",
+  "LEARN_MORE",
+  "ORDER_NOW",
+  "SIGN_UP",
+  "GET_OFFER",
+  "SUBSCRIBE",
+] as const;
+// Meta truncates the primary text after about 125 characters and the headline after about 40.
+export const campaignAdCopySchema = z.object({
+  primaryText: z.string().min(10).max(300),
+  headline: z.string().min(2).max(40),
+  callToAction: z.enum(META_CALL_TO_ACTIONS),
+});
 const creativeDetails = {
   name: z.string().min(1).max(80),
   concept: z.string().min(10).max(600),
@@ -174,6 +188,7 @@ export const campaignPlanningSchema = z.object({
     .array(
       z.object({
         ...creativeDetails,
+        adCopy: campaignAdCopySchema.nullable(),
         direction: directionSchema,
         references: z.array(referenceUseSchema).max(5),
         unusedReferences: z.array(unusedReferenceSchema).max(12),
@@ -190,6 +205,7 @@ export const campaignPlanSchema: z.ZodType<CampaignPlan> = z.object({
     .array(
       z.object({
         ...creativeDetails,
+        adCopy: campaignAdCopySchema.nullable().optional(),
         imagePrompt: z.string().min(30).max(4000),
         referenceIds: z.array(z.string().min(1).max(100)).max(6),
         direction: directionSchema.optional(),

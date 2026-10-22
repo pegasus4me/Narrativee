@@ -1,3 +1,5 @@
+import type { CampaignAdCopy } from "./campaign/campaign.types";
+import { nameUnplacedCreatives } from "./unplaced-creatives";
 import { deliveryMarker } from "../usage/operations";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../auth/auth";
@@ -192,6 +194,8 @@ export async function findStudioProject(id: string, userId: string) {
       campaignId: studioProject.campaignId,
       productId: studioProject.productId,
       campaignTitle: studioCampaign.title,
+      campaignGoal: studioCampaign.goal,
+      campaignContext: studioCampaign.context,
       title: studioProject.title,
       brandUrl: brand.url,
       createdAt: studioProject.createdAt,
@@ -295,6 +299,34 @@ export interface StudioCreativeSummary {
   width: number;
   height: number;
   createdAt: string;
+  /** Meta ad text written with the image; null for uploads and older creatives. */
+  adCopy: CampaignAdCopy | null;
+  isFavorite: boolean;
+}
+
+/** Adds or removes one of the user's creatives from their favorites; false when it is not theirs. */
+export async function setCreativeFavorite(
+  assetId: string,
+  userId: string,
+  favorite: boolean,
+): Promise<boolean> {
+  const updated = await db
+    .update(studioAsset)
+    .set({ favoritedAt: favorite ? new Date() : null })
+    .where(
+      and(
+        eq(studioAsset.id, assetId),
+        inArray(
+          studioAsset.projectId,
+          db
+            .select({ id: studioProject.id })
+            .from(studioProject)
+            .where(eq(studioProject.userId, userId)),
+        ),
+      ),
+    )
+    .returning({ id: studioAsset.id });
+  return updated.length > 0;
 }
 
 export async function listStudioCreatives(
@@ -334,7 +366,7 @@ export async function listStudioCreatives(
     .where(inArray(studioCanvas.projectId, projectIds));
 
   const projectMap = new Map(projects.map((project) => [project.id, project]));
-  const creatives: StudioCreativeSummary[] = [];
+  const creatives: Omit<StudioCreativeSummary, "adCopy" | "isFavorite">[] = [];
   const seenAssetIds = new Set<string>();
 
   for (const canvas of canvases) {
@@ -391,7 +423,7 @@ export async function listStudioCreatives(
     }
   }
 
-  // Also check if any messages announced complete creative images whose asset isn't on the canvas
+  // Generated images whose canvas was never open are named from the delivery message that followed them.
   const messages = await db
     .select({
       projectId: studioMessage.projectId,
@@ -413,42 +445,36 @@ export async function listStudioCreatives(
     .where(inArray(studioAsset.projectId, projectIds))
     .orderBy(desc(studioAsset.createdAt));
 
+  const unplacedNames = nameUnplacedCreatives(
+    assets.filter((asset) => !seenAssetIds.has(asset.id)),
+    messages,
+  );
   for (const asset of assets) {
-    if (!seenAssetIds.has(asset.id)) {
-      const project = projectMap.get(asset.projectId);
-      let matchedName: string | null = null;
-      for (const msg of messages) {
-        if (
-          msg.projectId === asset.projectId &&
-          msg.content.includes("complete creative image")
-        ) {
-          const match = msg.content.match(/- ([^\n]+)/);
-          if (match?.[1]) {
-            matchedName = match[1].trim();
-            break;
-          }
-        }
-      }
-      if (matchedName) {
-        seenAssetIds.add(asset.id);
-        creatives.push({
-          id: asset.id,
-          name: matchedName,
-          assetId: asset.id,
-          projectId: asset.projectId,
-          projectTitle: project?.title ?? "Untitled",
-          version: 1,
-          width: asset.width,
-          height: asset.height,
-          createdAt: asset.createdAt
-            ? new Date(asset.createdAt).toISOString()
-            : new Date().toISOString(),
-        });
-      }
-    }
+    const name = unplacedNames.get(asset.id);
+    if (!name) continue;
+    seenAssetIds.add(asset.id);
+    creatives.push({
+      id: asset.id,
+      name,
+      assetId: asset.id,
+      projectId: asset.projectId,
+      projectTitle: projectMap.get(asset.projectId)?.title ?? "Untitled",
+      version: 1,
+      width: asset.width,
+      height: asset.height,
+      createdAt: asset.createdAt.toISOString(),
+    });
   }
 
-  return creatives;
+  const assetById = new Map(assets.map((asset) => [asset.id, asset]));
+  return creatives.map((creative) => {
+    const asset = assetById.get(creative.assetId);
+    return {
+      ...creative,
+      adCopy: asset?.adCopy ?? null,
+      isFavorite: Boolean(asset?.favoritedAt),
+    };
+  });
 }
 
 export async function renameStudioProject(

@@ -289,7 +289,7 @@ export async function runCampaignRequest(
       if (describePlan(plan))
         discussion.say(
           "creator",
-          `Sage, here's ${attempt ? "the revised" : "the proposed"} composition for review.\n\n${describePlan(plan)}`,
+          `Atlas, here's ${attempt ? "the revised" : "the proposed"} composition for review.\n\n${describePlan(plan)}`,
         );
       emit(
         agentActivity("creator", "complete", "Composition ready for review"),
@@ -324,7 +324,7 @@ export async function runCampaignRequest(
         );
         discussion.say(
           "brand",
-          "Pixel, the plan passes the supplied brand rules, grounding and specificity checks. It's ready for the team to review and approve.",
+          "Milo, the plan passes the supplied brand rules, grounding and specificity checks. It's ready for the team to review and approve.",
         );
         break;
       }
@@ -354,7 +354,7 @@ export async function runCampaignRequest(
       emit({ type: "stage", text: "Refining brand fit and composition" });
       discussion.say(
         "brand",
-        `Pixel, please refine this direction.\n\n${feedback(issues)}`,
+        `Milo, please refine this direction.\n\n${feedback(issues)}`,
       );
       emit(
         agentActivity(
@@ -388,7 +388,7 @@ export async function runCampaignRequest(
             `### Proposed direction: ${creative.name}\n${creative.concept}\n\n- **Output:** ${campaignOutputLabel(outputs[index]!)}.\n- **Copy:** ${creative.copy.length ? creative.copy.join(" / ") : "No text"}.\n- **Art direction:** ${creative.imagePrompt}${creative.references?.length ? `\n- **References used:** ${creative.references.map((use) => `${context.references.find(({ id }) => id === use.id)?.caption} (${use.role}): ${use.instruction}`).join("; ")}.` : ""}${creative.unusedReferences?.length ? `\n- **References left out:** ${creative.unusedReferences.map((use) => `${context.references.find(({ id }) => id === use.id)?.caption}: ${use.reason}`).join("; ")}.` : ""}`,
         )
         .join("\n\n");
-      const content = `${directions}\n\nApprove to generate ${outputs.length} complete ${outputs.length === 1 ? "creative image" : "creative images"}. Sage will inspect each finished image. A major defect can trigger one targeted image correction; reviews and corrections use credits. Each output will be one PNG on the canvas; text and graphics are part of the image. Nothing has been added to the canvas.`;
+      const content = `${directions}\n\nApprove to generate ${outputs.length} complete ${outputs.length === 1 ? "creative image" : "creative images"}. Atlas will inspect each finished image. A major defect can trigger one targeted image correction; reviews and corrections use credits. Each output will be one PNG on the canvas; text and graphics are part of the image. Nothing has been added to the canvas.`;
       emit({ type: "reply_agent", agent: "creator" });
       emit({ type: "delta", text: content });
       emit(
@@ -443,7 +443,7 @@ export async function runCampaignRequest(
       );
       emit({
         type: "stage",
-        text: `Sage is inspecting the finished image: ${creative.name}`,
+        text: `Atlas is inspecting the finished image: ${creative.name}`,
       });
       emit(
         agentActivity(
@@ -478,7 +478,12 @@ export async function runCampaignRequest(
         .resize(output.width, output.height, { fit: "fill" })
         .png()
         .toBuffer();
-      const saved = await storeProjectImage(projectId, userId, bytes);
+      const saved = await storeProjectImage(
+        projectId,
+        userId,
+        bytes,
+        creative.adCopy,
+      );
       createdAssets.push(saved.id);
       document.frames.push({
         id: randomUUID(),
@@ -521,9 +526,13 @@ export async function runCampaignRequest(
     const reviewNotes = qualityResults.some(({ status }) => status !== "passed")
       ? "\n\nSage left review notes in this conversation. Check those notes before publishing; any unresolved or unreviewed output is a draft."
       : "\n\nSage inspected the finished images and reported no unresolved defects.";
+    const deliveredFrames = document.frames
+      .map((frame) => `- ${frame.name}`)
+      .join("\n");
+    // The library names images that never reached a canvas from this delivery list.
     const answer = generation
-      ? `Created ${document.frames.length === 1 ? "your image" : `${document.frames.length} images`}.${edit ? " The original remains on the canvas; this is a new version." : ""}${reviewNotes}\n\nSelect an image to request changes or export it.`
-      : `I created ${document.frames.length} complete ${document.frames.length === 1 ? "creative image" : "creative images"} for ${context.brandName}.\n\n${document.frames.map((frame) => `- ${frame.name}`).join("\n")}\n\n### Design approach\n${plan.creatives!.map((creative) => `**${creative.name}**\n${creative.concept}`).join("\n\n")}${reviewNotes}\n\nEach creative is a single PNG with its copy and layout rendered into the image. Select it to move, resize, or export it. Text and graphics are not separately editable yet.`;
+      ? `Created ${document.frames.length} complete ${document.frames.length === 1 ? "creative image" : "creative images"}.${edit ? " The original remains on the canvas; this is a new version." : ""}\n\n${deliveredFrames}${reviewNotes}\n\nSelect an image to request changes or export it.`
+      : `I created ${document.frames.length} complete ${document.frames.length === 1 ? "creative image" : "creative images"} for ${context.brandName}.\n\n${deliveredFrames}\n\n### Design approach\n${plan.creatives!.map((creative) => `**${creative.name}**\n${creative.concept}`).join("\n\n")}${reviewNotes}\n\nEach creative is a single PNG with its copy and layout rendered into the image. Select it to move, resize, or export it. Text and graphics are not separately editable yet.`;
     emit({ type: "reply_agent", agent: "creator" });
     emit(
       agentActivity(

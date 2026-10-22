@@ -1,3 +1,6 @@
+import type { CampaignContext } from "../../studio/campaign-context";
+import type { CampaignGoal } from "../../studio/campaign-goal";
+import type { CampaignAdCopy } from "../../studio/campaign/campaign.types";
 import { relations, sql } from "drizzle-orm";
 import type {
   VisualApproval,
@@ -8,10 +11,12 @@ import {
   check,
   bigserial,
   bigint,
+  date,
   integer,
   index,
   foreignKey,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -132,6 +137,41 @@ export const brand = pgTable(
   },
   (table) => [
     index("brand_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const metaConnection = pgTable("meta_connection", {
+  brandId: uuid("brand_id")
+    .primaryKey()
+    .references(() => brand.id, { onDelete: "cascade" }),
+  metaUserId: text("meta_user_id").notNull(),
+  metaUserName: text("meta_user_name").notNull(),
+  encryptedAccessToken: text("encrypted_access_token").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  adAccountId: text("ad_account_id"),
+  adAccountName: text("ad_account_name"),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const metaOauthState = pgTable(
+  "meta_oauth_state",
+  {
+    stateHash: text("state_hash").primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("meta_oauth_state_brand_idx").on(table.brandId),
+    index("meta_oauth_state_user_idx").on(table.userId),
+    index("meta_oauth_state_expiry_idx").on(table.expiresAt),
   ],
 );
 
@@ -304,9 +344,19 @@ export const studioCampaign = pgTable(
       .notNull()
       .references(() => brand.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    goal: text("goal").$type<CampaignGoal>(),
+    context: jsonb("context").$type<CampaignContext>().notNull().default({}),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
+    check(
+      "studio_campaign_goal_check",
+      sql`${table.goal} IN ('sales', 'launch', 'leads', 'awareness')`,
+    ),
+    check(
+      "studio_campaign_context_object_check",
+      sql`jsonb_typeof(${table.context}) = 'object'`,
+    ),
     index("studio_campaign_user_idx").on(table.userId),
     index("studio_campaign_brand_idx").on(table.brandId),
     uniqueIndex("studio_campaign_owner_idx").on(
@@ -415,11 +465,92 @@ export const studioAsset = pgTable(
     bytes: integer("bytes").notNull(),
     width: integer("width").notNull(),
     height: integer("height").notNull(),
+    // Meta primary text, headline and button written with a generated creative.
+    adCopy: jsonb("ad_copy").$type<CampaignAdCopy>(),
+    // Set when the owner keeps this creative in their favorites.
+    favoritedAt: timestamp("favorited_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
   },
   (table) => [index("studio_asset_project_idx").on(table.projectId)],
+);
+
+export const creativeAdLink = pgTable(
+  "creative_ad_link",
+  {
+    assetId: uuid("asset_id")
+      .notNull()
+      .references(() => studioAsset.id, { onDelete: "cascade" }),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    metaAdId: text("meta_ad_id").notNull(),
+    method: text("method").$type<"filename" | "code" | "manual">().notNull(),
+    // Set for filename links; ties the creative to its image-level numbers inside multi-image ads.
+    imageHash: text("image_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.assetId, table.metaAdId] }),
+    index("creative_ad_link_brand_idx").on(table.brandId),
+    check(
+      "creative_ad_link_method_check",
+      sql`${table.method} IN ('filename', 'code', 'manual')`,
+    ),
+  ],
+);
+
+export const metaAdInsightDaily = pgTable(
+  "meta_ad_insight_daily",
+  {
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    metaAdId: text("meta_ad_id").notNull(),
+    date: date("date").notNull(),
+    adName: text("ad_name").notNull(),
+    currency: text("currency").notNull(),
+    spend: numeric("spend").notNull(),
+    impressions: bigint("impressions", { mode: "number" }).notNull(),
+    clicks: bigint("clicks", { mode: "number" }).notNull(),
+    purchases: numeric("purchases").notNull(),
+    purchaseValue: numeric("purchase_value").notNull(),
+    attributionSetting: text("attribution_setting"),
+    syncedAt: timestamp("synced_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.brandId, table.metaAdId, table.date] }),
+  ],
+);
+
+export const metaAdImageInsightDaily = pgTable(
+  "meta_ad_image_insight_daily",
+  {
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    metaAdId: text("meta_ad_id").notNull(),
+    imageHash: text("image_hash").notNull(),
+    date: date("date").notNull(),
+    spend: numeric("spend").notNull(),
+    impressions: bigint("impressions", { mode: "number" }).notNull(),
+    clicks: bigint("clicks", { mode: "number" }).notNull(),
+    purchases: numeric("purchases").notNull(),
+    purchaseValue: numeric("purchase_value").notNull(),
+    syncedAt: timestamp("synced_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.brandId, table.metaAdId, table.imageHash, table.date],
+    }),
+  ],
 );
 
 export const userRelations = relations(user, ({ many }) => ({

@@ -27,17 +27,17 @@ export function createTeamDiscussion(emit: (event: TeamChatEvent) => void) {
 }
 export const agentNames = {
   research: "Scout",
-  brand: "Sage",
-  creator: "Pixel",
+  brand: "Atlas",
+  creator: "Milo",
 };
 
 const agentFocus = {
   research:
     "You are Scout, the research agent. Focus on brand and competitor evidence, positioning, and creative angles. Use the supplied research; do not claim to run a new scan or know which ads convert. If evidence is missing, explain what is needed.",
   brand:
-    "You are Sage, the brand and direction agent. Focus on approved Brand Brain rules, consistency, brand fit, and critique of the existing creative. Distinguish approved rules from proposed changes.",
+    "You are Atlas, the brand and direction agent. Focus on approved Brand Brain rules, consistency, brand fit, and critique of the existing creative. Distinguish approved rules from proposed changes.",
   creator:
-    "You are Pixel, the creative agent. Explain and refine creative ideas using the actual saved canvas context and brand rules.",
+    "You are Milo, the creative agent. Explain and refine creative ideas using the actual saved canvas context and brand rules.",
 } satisfies Record<CreativeAgent, string>;
 
 export function focusAgentPrompt(

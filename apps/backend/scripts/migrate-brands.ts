@@ -60,6 +60,14 @@ async function main() {
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",
       "0028_studio_project_product.sql",
+      "0029_meta_oauth.sql",
+      "0030_creative_harness.sql",
+      "0031_campaign_goal.sql",
+      "0032_campaign_context.sql",
+      "0033_creative_attribution.sql",
+      "0034_creative_image_insights.sql",
+      "0035_creative_ad_copy.sql",
+      "0036_creative_favorites.sql",
     ]) {
       await connection.query(await readFile(`drizzle/${name}`, "utf8"));
     }

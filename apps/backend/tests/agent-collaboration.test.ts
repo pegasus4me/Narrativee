@@ -24,7 +24,7 @@ function call(name: string, arguments_: object): ResponseOutputItem {
 }
 const text = (content: string) => ({ output: [], text: content });
 
-test("selected image inputs reach Sage, mentioned teammates and delegated agents once per turn", async () => {
+test("selected image inputs reach Atlas, mentioned teammates and delegated agents once per turn", async () => {
   const attachments: ResponseInputItem[] = [
     {
       role: "user",
@@ -49,7 +49,7 @@ test("selected image inputs reach Sage, mentioned teammates and delegated agents
     turns: [
       {
         role: "user",
-        content: "@Scout and @Sage, can this reference work with my product?",
+        content: "@Scout and @Atlas, can this reference work with my product?",
       },
     ],
     attachments,
@@ -86,7 +86,7 @@ test("explicit mentions consult each tagged teammate before the main reply witho
       {
         role: "user",
         content:
-          "@Scout verify the claim and @Pixel propose a hierarchy. @Scout",
+          "@Scout verify the claim and @Milo propose a hierarchy. @Scout",
       },
     ],
     settings: async () => defaultAgentSettings,
@@ -99,7 +99,7 @@ test("explicit mentions consult each tagged teammate before the main reply witho
       if (request.agent === "creator")
         return text("Use the verified claim as the primary headline");
       assert.match(request.system, /primary headline/);
-      return text("Here is the combined direction from Scout and Pixel");
+      return text("Here is the combined direction from Scout and Milo");
     },
   });
   assert.deepEqual(calls, ["research", "creator", "brand"]);
@@ -107,7 +107,7 @@ test("explicit mentions consult each tagged teammate before the main reply witho
     result.contributions.map((reply) => reply.agent),
     ["research", "creator"],
   );
-  assert.match(result.content, /Scout and Pixel/);
+  assert.match(result.content, /Scout and Milo/);
 });
 
 test("failed mentioned agents are reported honestly and older mentions are not invoked again", async () => {
@@ -116,7 +116,7 @@ test("failed mentioned agents are reported honestly and older mentions are not i
     agent: "creator",
     system: "Context",
     turns: [
-      { role: "user", content: "@Sage previous discussion" },
+      { role: "user", content: "@Atlas previous discussion" },
       { role: "assistant", content: "Prior answer" },
       { role: "user", content: "@Scout verify this" },
     ],
@@ -136,7 +136,7 @@ test("failed mentioned agents are reported honestly and older mentions are not i
   assert.deepEqual(result.contributions, []);
 });
 
-test("Sage consumes teammate findings and prepares a proposal for human approval", async () => {
+test("Atlas consumes teammate findings and prepares a proposal for human approval", async () => {
   const activity: AgentActivityEvent[] = [];
   const teamEvents: TeamChatEvent[] = [];
   let sageTurns = 0;
@@ -213,7 +213,7 @@ test("Sage consumes teammate findings and prepares a proposal for human approval
     );
     assert.ok(!request.tools.some((tool) => tool.name === "propose_visual"));
     return text(
-      "Review the proposed direction using Scout's evidence before Pixel creates it.",
+      "Review the proposed direction using Scout's evidence before Milo creates it.",
     );
   };
   const result = await collaborateWithAgents({
@@ -270,7 +270,7 @@ test("Sage consumes teammate findings and prepares a proposal for human approval
     result.contributions.map((item) => item.agent),
     ["brand", "research", "brand", "creator", "brand", "creator"],
   );
-  assert.match(result.content, /before Pixel creates/);
+  assert.match(result.content, /before Milo creates/);
   assert.equal(
     result.contributions.at(-1)?.approval?.contextHash,
     "server-only-context-hash",
@@ -278,7 +278,7 @@ test("Sage consumes teammate findings and prepares a proposal for human approval
   assert.ok(
     activity.some(
       (item) =>
-        item.agent === "research" && item.text.includes("Sage asked Scout"),
+        item.agent === "research" && item.text.includes("Atlas asked Scout"),
     ),
   );
 });

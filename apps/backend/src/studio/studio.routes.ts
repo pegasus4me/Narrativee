@@ -1,3 +1,5 @@
+import { campaignContextSchema } from "./campaign-context";
+import { campaignGoalIds } from "./campaign-goal";
 import { billingError, AccessError } from "../billing/catalog";
 import { Router, type Response } from "express";
 import { z } from "zod";
@@ -7,6 +9,7 @@ import {
   findOrCreateStudioProject,
   findStudioProject,
   listStudioCreatives,
+  setCreativeFavorite,
   listStudioProjects,
   readStudioMessages,
   renameStudioProject,
@@ -25,6 +28,7 @@ import { BoardResearchUnavailableError } from "../brand-board/research";
 import { JevConfigurationError, JevRequestError } from "./identity.judgment";
 import { agentFailureMessage } from "./agent-errors";
 import { canvasRouter } from "./canvas/canvas.routes";
+import { harnessRouter } from "./harness/harness.routes";
 import { adReferencesRouter } from "../ad-references/ad-references.routes";
 import { CampaignError } from "./campaign/campaign.service";
 import { campaignOutputsSchema } from "./campaign/campaign.schema";
@@ -36,6 +40,7 @@ import { ApprovalError } from "./visual-approval";
 import { requireTrialAccess } from "../usage/usage.routes";
 import {
   createStudioCampaign,
+  setCampaignGoal,
   deleteStudioCampaign,
   listStudioCampaigns,
   moveStudioProject,
@@ -60,6 +65,8 @@ const createSchema = z.object({
   title: z.string().trim().min(1).max(100).optional(),
 });
 const campaignSchema = z.object({
+  context: campaignContextSchema.default({}),
+  goal: z.enum(campaignGoalIds),
   brandId: z.string().uuid(),
   title: z.string().trim().min(1).max(100),
 });
@@ -69,6 +76,7 @@ const projectWorkflowSchema = z.object({
 const moveSchema = z.object({ campaignId: z.string().uuid().nullable() });
 const productSchema = z.object({ productId: z.string().uuid().nullable() });
 const renameSchema = z.object({ title: z.string().trim().min(1).max(100) });
+const favoriteSchema = z.object({ favorite: z.boolean() }).strict();
 const messageSchema = z.object({
   content: z.string().trim().min(1).max(4000),
   agent: z.enum(["team", "research", "brand", "creator"]).optional(),
@@ -98,6 +106,7 @@ export function createStudioRouter(generate?: StudioReply) {
 
   router.use(canvasRouter);
   router.use(adReferencesRouter);
+  router.use(harnessRouter);
 
   router.post(
     [
@@ -212,6 +221,33 @@ export function createStudioRouter(generate?: StudioReply) {
     }
   });
 
+  router.put(
+    "/creatives/:assetId/favorite",
+    async (request: AuthRequest, response: Response) => {
+      const assetId = projectIdSchema.safeParse(request.params.assetId);
+      const body = favoriteSchema.safeParse(request.body);
+      if (!assetId.success || !body.success) {
+        response.status(400).json({ error: "Invalid favorite request" });
+        return;
+      }
+      try {
+        const updated = await setCreativeFavorite(
+          assetId.data,
+          request.user!.id,
+          body.data.favorite,
+        );
+        if (!updated) {
+          response.status(404).json({ error: "Creative not found" });
+          return;
+        }
+        response.json({ isFavorite: body.data.favorite });
+      } catch (error) {
+        console.error("Could not update creative favorite:", error);
+        response.status(500).json({ error: "Could not update favorites" });
+      }
+    },
+  );
+
   router.get("/campaigns", async (request: AuthRequest, response: Response) => {
     const brandId = projectIdSchema.safeParse(request.query.brandId);
     if (!brandId.success) {
@@ -242,7 +278,7 @@ export function createStudioRouter(generate?: StudioReply) {
       if (!parsed.success) {
         response.status(400).json({
           error:
-            "A valid brand and a campaign name of 1–100 characters are required",
+            "A valid brand, campaign name of 1–100 characters and objective are required",
         });
         return;
       }
@@ -251,6 +287,8 @@ export function createStudioRouter(generate?: StudioReply) {
           parsed.data.brandId,
           request.user!.id,
           parsed.data.title,
+          parsed.data.goal,
+          parsed.data.context,
         );
         if (!campaign) {
           response.status(404).json({ error: "Brand not found" });
@@ -261,6 +299,39 @@ export function createStudioRouter(generate?: StudioReply) {
         console.error("Could not create campaign:", error);
         response.status(500).json({ error: "Could not create the campaign" });
       }
+    },
+  );
+
+  router.patch(
+    "/campaigns/:id/goal",
+    async (request: AuthRequest, response) => {
+      const campaignId = z.string().uuid().safeParse(request.params.id);
+      const body = z
+        .object({
+          goal: z.enum(campaignGoalIds),
+          context: campaignContextSchema.optional(),
+          title: z.string().trim().min(1).max(100).optional(),
+        })
+        .strict()
+        .safeParse(request.body);
+      if (!campaignId.success || !body.success) {
+        response.status(400).json({
+          error: "Choose a valid campaign name, objective, dates and offer.",
+        });
+        return;
+      }
+      const campaign = await setCampaignGoal(
+        campaignId.data,
+        request.user!.id,
+        body.data.goal,
+        body.data.context,
+        body.data.title,
+      );
+      if (!campaign) {
+        response.status(404).json({ error: "Campaign not found" });
+        return;
+      }
+      response.json(campaign);
     },
   );
 
@@ -542,7 +613,7 @@ export function createStudioRouter(generate?: StudioReply) {
         ) {
           response
             .status(400)
-            .json({ error: "Image and video models belong to Pixel" });
+            .json({ error: "Image and video models belong to Milo" });
           return;
         }
         const catalog = await listAgentModels();

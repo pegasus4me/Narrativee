@@ -1,3 +1,5 @@
+import type { CampaignContext } from "./campaign-context";
+import type { CampaignGoal } from "./campaign-goal";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "../auth/auth";
 import {
@@ -19,6 +21,8 @@ export async function listStudioCampaigns(brandId: string, userId: string) {
       id: studioCampaign.id,
       brandId: studioCampaign.brandId,
       title: studioCampaign.title,
+      goal: studioCampaign.goal,
+      context: studioCampaign.context,
       createdAt: studioCampaign.createdAt,
     })
     .from(studioCampaign)
@@ -35,6 +39,8 @@ export async function createStudioCampaign(
   brandId: string,
   userId: string,
   title: string,
+  goal: CampaignGoal,
+  context: CampaignContext = {},
 ) {
   return db.transaction(async (transaction) => {
     const [ownedBrand] = await transaction
@@ -46,11 +52,13 @@ export async function createStudioCampaign(
     if (!ownedBrand) return null;
     const [campaign] = await transaction
       .insert(studioCampaign)
-      .values({ brandId, userId, title })
+      .values({ brandId, userId, title, goal, context })
       .returning({
         id: studioCampaign.id,
         brandId: studioCampaign.brandId,
         title: studioCampaign.title,
+        goal: studioCampaign.goal,
+        context: studioCampaign.context,
         createdAt: studioCampaign.createdAt,
       });
     return campaign ?? null;
@@ -171,4 +179,28 @@ export async function setStudioProjectProduct(
       .returning({ id: studioProject.id, productId: studioProject.productId });
     return updated ?? null;
   });
+}
+
+export async function setCampaignGoal(
+  id: string,
+  userId: string,
+  goal: CampaignGoal,
+  context?: CampaignContext,
+  title?: string,
+) {
+  const [campaign] = await db
+    .update(studioCampaign)
+    .set({
+      goal,
+      ...(title === undefined ? {} : { title }),
+      ...(context === undefined ? {} : { context }),
+    })
+    .where(and(eq(studioCampaign.id, id), eq(studioCampaign.userId, userId)))
+    .returning({
+      id: studioCampaign.id,
+      title: studioCampaign.title,
+      goal: studioCampaign.goal,
+      context: studioCampaign.context,
+    });
+  return campaign ?? null;
 }

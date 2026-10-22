@@ -70,6 +70,10 @@ test(
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",
       "0028_studio_project_product.sql",
+      "0031_campaign_goal.sql",
+      "0032_campaign_context.sql",
+      "0035_creative_ad_copy.sql",
+      "0036_creative_favorites.sql",
     ])
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     const { auth } = await import("../src/auth/auth");
@@ -134,7 +138,7 @@ test(
       ),
     };
     const discussionBrief =
-      "Sage, discuss the launch direction without creating artwork";
+      "Atlas, discuss the launch direction without creating artwork";
     const providerUsage = {
       input_tokens: 200,
       output_tokens: 10,
@@ -323,10 +327,10 @@ test(
           if (system.includes("You are Scout"))
             reply =
               "Scout finding: introduce the verified offering; do not invent competitor claims.";
-          else if (system.includes("You are Pixel")) {
+          else if (system.includes("You are Milo")) {
             assert.match(JSON.stringify(body.input), /Scout finding/);
             reply =
-              "Pixel direction: a product-led composition with the approved #123456 palette.";
+              "Milo direction: a product-led composition with the approved #123456 palette.";
           } else if (handoffs.length < 3) {
             const name =
               handoffs.length === 2 ? "propose_visual" : "delegate_agent";
@@ -344,7 +348,7 @@ test(
                   : {
                       kind: "campaign_creation",
                       brief:
-                        "Sage's chosen product-led launch. Use Scout's verified offering and Pixel's approved #123456 palette.",
+                        "Atlas's chosen product-led launch. Use Scout's verified offering and Milo's approved #123456 palette.",
                     };
             output = [
               {
@@ -366,7 +370,7 @@ test(
             );
             reply = discussion
               ? "Here is the direction. No new artwork was created."
-              : "The proposed direction uses Scout's findings. Review it and approve before Pixel creates it.";
+              : "The proposed direction uses Scout's findings. Review it and approve before Milo creates it.";
           }
           return new Response(
             [
@@ -568,6 +572,8 @@ test(
           if (directRun) baseCreative.referenceIds = [uploadedId];
           payload.creatives = planningOutputs.map((_, index) => ({
             ...structuredClone(baseCreative),
+            // The planner returns null ad copy for outputs that are not Meta placements.
+            adCopy: null,
             direction: {
               recipeId: "studio-product",
               subject: baseCreative.imagePrompt,
@@ -630,7 +636,7 @@ test(
         assert.equal(
           body.get("model"),
           "gpt-image-2",
-          "Pixel uses the saved image model",
+          "Milo uses the saved image model",
         );
         assert.match(String(body.get("prompt")), /complete finished creative/);
         assert.match(String(body.get("prompt")), /Meet Acme/);
@@ -810,7 +816,7 @@ test(
           assert.equal(
             images.length,
             2,
-            "Sage receives only the chosen style and product photo",
+            "Atlas receives only the chosen style and product photo",
           );
           for (const image of images) {
             assert.equal(image.type, "input_image");
@@ -984,7 +990,7 @@ test(
       assert.equal(
         repairedJudgments,
         2,
-        "Approval does not repeat Sage review",
+        "Approval does not repeat Atlas review",
       );
       assert.equal(detailedReviews, 1);
       const teamEvents = stream
@@ -1225,7 +1231,7 @@ test(
         "UPDATE brand_brain_asset SET archived_at=NULL WHERE id=$1",
         [sourceId],
       );
-      // Editorial concerns are a normal Sage conversation, never a failed request.
+      // Editorial concerns are a normal Atlas conversation, never a failed request.
       const imagesBeforeFeedback = imageCalls;
       const planningBeforeFeedback = planningCalls;
       persistentReview = true;
@@ -1379,10 +1385,10 @@ test(
         snapshot,
         "Failure does not overwrite saved work",
       );
-      // Tagging Sage in Team prepares a direction and waits for a human decision.
+      // Tagging Atlas in Team prepares a direction and waits for a human decision.
       failImage = false;
       collaborativeRun = true;
-      const collaborativeBrief = "Sage, create an ad from our chosen direction";
+      const collaborativeBrief = "Atlas, create an ad from our chosen direction";
       const selectedOutputs: CampaignOutput[] = [
         {
           platform: "instagram",
@@ -2017,7 +2023,7 @@ test(
       );
       failVisualReview = false;
 
-      // Composer selections are saved with Pixel's prompt and require explicit approval.
+      // Composer selections are saved with Milo's prompt and require explicit approval.
       directRun = true;
       const quoteResponse = await call(
         `${endpoint}/generation-cost`,

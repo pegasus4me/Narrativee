@@ -23,6 +23,28 @@ test(
     try {
       await migrate();
       await pool.query(
+        "SELECT encrypted_access_token, ad_account_id FROM meta_connection LIMIT 0",
+      );
+      await pool.query(
+        "SELECT state_hash, consumed_at FROM meta_oauth_state LIMIT 0",
+      );
+      for (const table of [
+        "meta_connection",
+        "meta_oauth_state",
+        "creative_ad_link",
+        "meta_ad_insight_daily",
+        "meta_ad_image_insight_daily",
+      ])
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT relrowsecurity FROM pg_class WHERE oid=$1::regclass",
+              [table],
+            )
+          ).rows[0].relrowsecurity,
+          true,
+        );
+      await pool.query(
         `INSERT INTO "user" (id, name, email, "emailVerified") VALUES ('deployment-test', 'Test', 'release@example.test', false)`,
       );
       const brand = (

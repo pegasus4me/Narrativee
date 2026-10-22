@@ -1,3 +1,4 @@
+import type { CampaignAdCopy } from "../campaign/campaign.types";
 import { deliveryMarker } from "../../usage/operations";
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -118,6 +119,7 @@ export async function storeProjectImage(
   projectId: string,
   userId: string,
   bytes: Uint8Array,
+  adCopy?: CampaignAdCopy | null,
 ) {
   const project = await requireCanvasProject(projectId, userId);
   const image = sharp(bytes, { limitInputPixels: 40_000_000 });
@@ -144,6 +146,7 @@ export async function storeProjectImage(
       bytes: png.length,
       width: metadata.width,
       height: metadata.height,
+      adCopy: adCopy ?? null,
     });
   } catch (error) {
     await removeAsset(objectKey).catch(() => undefined);

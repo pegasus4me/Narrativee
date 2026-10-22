@@ -1,91 +1,63 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  studioCanvasContext,
-  studioUploadIds,
-} from "../src/studio/canvas/canvas.context";
-import { campaignSystemPrompt } from "../src/studio/campaign/campaign.generator";
-import { buildCreativeDirectionSystemPrompt } from "../src/studio/prompts/creative-direction.prompt";
-import type { CanvasSnapshot } from "../src/studio/canvas/canvas.schema";
+  campaignContextSchema,
+  campaignContextObjective,
+} from "../src/studio/campaign-context";
 
-test("canvas context distinguishes project uploads from generated imagery and filters metadata", () => {
-  const snapshot: CanvasSnapshot = {
-    version: 1,
-    canvas: {
-      objects: [
-        {
-          type: "Image",
-          width: 1000,
-          height: 500,
-          scaleX: 0.5,
-          scaleY: 0.5,
-          clipPath: {
-            left: 0,
-            top: 0,
-            width: 500,
-            height: 250,
-            absolutePositioned: true,
-          },
-          data: {
-            assetId: "upload",
-            kind: "upload",
-            name: "product.png",
-            arbitrary: "not relevant",
-          },
-        },
-        {
-          type: "Image",
-          data: {
-            assetId: "generated",
-            kind: "campaign",
-            name: "Generated art",
-          },
-        },
-        {
-          type: "Textbox",
-          text: "Hello",
-          fontFamily: "Instrument Sans",
-          fill: "#123456",
-        },
-      ],
-    },
-    viewport: [1, 0, 0, 1, 0, 0],
-    favorites: [],
-  };
-  assert.deepEqual(studioUploadIds(snapshot), [
-    { id: "upload", name: "product.png" },
-  ]);
-  assert.equal(studioCanvasContext(snapshot)[2]!.text, "Hello");
-  assert.equal(studioCanvasContext(snapshot)[0]!.scaleX, 0.5);
-  assert.deepEqual(studioCanvasContext(snapshot)[0]!.clipPath, {
-    left: 0,
-    top: 0,
-    width: 500,
-    height: 250,
-    absolutePositioned: true,
-  });
-  assert.ok(
-    !JSON.stringify(studioCanvasContext(snapshot)).includes("not relevant"),
-  );
-  assert.deepEqual(studioUploadIds(null), []);
-  assert.deepEqual(studioCanvasContext(null), []);
+test("campaign details are optional but reject incomplete dates and unqualified discounts", () => {
+  assert.deepEqual(campaignContextSchema.parse({}), {});
+  for (const value of [
+    { startDate: "2026-10-01" },
+    { startDate: "2026-12-31", endDate: "2026-10-01" },
+    { startDate: "2026-02-30", endDate: "2026-03-01" },
+    { market: "France" },
+    { offer: "regular_price", discountPercent: 20 },
+    { offer: "promotion", discountPercent: 100 },
+    { offer: "promotion", discountPercent: 2.5 },
+    { platforms: [] },
+    { platforms: ["facebook", "facebook"] },
+    { platforms: ["youtube"] },
+    { platforms: ["tiktok"] },
+    { platforms: ["facebook", "tiktok"] },
+    { format: "video" },
+  ])
+    assert.equal(campaignContextSchema.safeParse(value).success, false);
 });
 
-test("design explanations are client-facing, grounded in saved work and do not claim unseen pixels", () => {
+test("selected platforms and supported creative format reach the research objective", () => {
+  const delivery = {
+    platforms: ["facebook"],
+    format: "image",
+  };
+  const context = campaignContextSchema.parse(delivery);
+  assert.deepEqual(context, delivery);
+  const objective = campaignContextObjective(context);
+  assert.match(objective, /Distribution platform: facebook/);
+  assert.match(objective, /Meta Ad Library only for competitor-ad research/);
   assert.match(
-    campaignSystemPrompt,
-    /why this hierarchy, composition, typography, colors and imagery serve the brief/,
+    objective,
+    /do not use TikTok or other platforms as ad evidence/,
   );
-  assert.match(
-    campaignSystemPrompt,
-    /never treat them as approved Brand Brain rules/,
-  );
-  const prompt = buildCreativeDirectionSystemPrompt({
-    studioMode: "creation",
-    canvas: [{ text: "SODA" }],
+  assert.match(objective, /Creative format: static image/);
+  assert.match(objective, /not video scripts/);
+});
+
+test("the harness receives explicit campaign details without inventing missing offers", () => {
+  const context = campaignContextSchema.parse({
+    market: "FR",
+    startDate: "2026-10-01",
+    endDate: "2026-12-31",
+    offer: "promotion",
+    discountPercent: 20,
   });
-  assert.match(prompt, /saved design approaches/);
-  assert.match(prompt, /Canvas metadata is not a screenshot/);
-  assert.match(prompt, /without starting a new/);
-  assert.match(prompt, /never private chain-of-thought/);
+  assert.equal(
+    campaignContextObjective(context),
+    "Target market: France (FR). Campaign period: 2026-10-01 to 2026-12-31. Offer: 20% discount.",
+  );
+  assert.equal(campaignContextObjective({}), "");
+  assert.match(
+    campaignContextObjective({ offer: "promotion" }),
+    /Do not invent a discount/,
+  );
 });

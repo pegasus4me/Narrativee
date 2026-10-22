@@ -262,8 +262,15 @@ test(
       ];
       resumed.run.checkpoint.proposals = {
         summary: "Angles",
-        angles: ["a", "b", "c"].map((id) => ({
+        angles: (
+          [
+            ["a", "routine_identity"],
+            ["b", "demonstration"],
+            ["c", "comparison"],
+          ] as const
+        ).map(([id, family]) => ({
           id,
+          family,
           title: id,
           audience: "Curls",
           problem: "Frizz",

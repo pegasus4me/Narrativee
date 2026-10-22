@@ -176,7 +176,7 @@ test("structured directions become labeled text and numbered image roles, includ
   );
 });
 
-test("Sage receives generated pixels first and real references, not just the planned direction", async (t) => {
+test("Atlas receives generated pixels first and real references, not just the planned direction", async (t) => {
   t.mock.method(globalThis, "fetch", async (_input, init) => {
     const body = JSON.parse(String(init?.body));
     assert.equal(body.text.format.name, "campaign_image_review");

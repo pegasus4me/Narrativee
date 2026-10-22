@@ -8,6 +8,7 @@ import {
   type CompetitorAd,
   type HarnessContext,
   type HarnessState,
+  validateProposals,
 } from "../src/studio/harness/harness.schema";
 import { euReachFromAdDetails } from "../src/studio/harness/ad-reach-lookup";
 import { AccessError } from "../src/billing/catalog";
@@ -549,8 +550,9 @@ test("invented URLs are dropped from the creative draft instead of voiding it", 
   const state = stateWithSelectedAd();
   state.competitiveAnalysis = analysis;
   const known = state.sources.map(({ url }) => url);
-  const angle = (id: string) => ({
+  const angle = (id: string, family: string) => ({
     id,
+    family,
     title: `Angle ${id}`,
     audience: "French adults who skip vegetables",
     problem: "Eating enough greens every day is hard.",
@@ -568,7 +570,11 @@ test("invented URLs are dropped from the creative draft instead of voiding it", 
         output: [],
         text: JSON.stringify({
           summary: "Three directions",
-          angles: ["a", "b", "c"].map(angle),
+          angles: [
+            angle("a", "routine_identity"),
+            angle("b", "comparison"),
+            angle("c", "seasonal_moment"),
+          ],
         }),
       };
     if (step++) throw new Error(STOP);
@@ -606,4 +612,91 @@ test("carousel and dynamic ads keep the visuals stored on their cards", () => {
     },
   });
   assert.deepEqual(ad?.media, ["https://scontent.example.com/preview.jpg"]);
+});
+
+test("a proposal set may not repeat an angle family", () => {
+  const angle = (id: string) => ({
+    id,
+    family: "product_proof",
+    title: id,
+    audience: "French adults",
+    problem: "Greens are hard to eat daily.",
+    message: "91 nutrients in one scoop.",
+    hook: "91 nutriments, une cuillère.",
+    visualDirection: "Pack and scoop on black.",
+    rationale: "Women's Best leads with 80+ ingredients.",
+    hypothesis: "A number-led hook lifts thumb-stop rate.",
+    sourceUrls: [competitorAd.sourceUrl],
+  });
+  assert.throws(
+    () =>
+      validateProposals(
+        { summary: "Three angles", angles: ["a", "b", "c"].map(angle) },
+        [{ url: competitorAd.sourceUrl, title: "Rival Greens" }],
+      ),
+    /different family/,
+  );
+});
+
+test("a brand whose name lookup finds no page falls back to its own ads by keyword", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const paths: string[] = [];
+  const treg = new TregClient(async (input) => {
+    const url = new URL(String(input));
+    paths.push(url.pathname);
+    if (url.pathname.endsWith("company-ads"))
+      return Response.json({ results: [] });
+    return Response.json({
+      searchResults: [
+        {
+          ad_archive_id: "301",
+          page_name: "yfood",
+          snapshot: { body: { text: "Ton repas à boire" } },
+        },
+        {
+          ad_archive_id: "302",
+          page_name: "Greyfood",
+          snapshot: { body: { text: "Plats cuisinés" } },
+        },
+      ],
+    });
+  });
+  const state = initialState();
+  await runScript(
+    state,
+    scriptedLead([["search_advertiser_ads", { brand: "yfood" }]]),
+    treg,
+  );
+  assert.deepEqual(paths, [
+    "/call/scrapecreators.x.v1-facebook-adlibrary-company-ads",
+    "/call/scrapecreators.x.v1-facebook-adlibrary-search-ads",
+  ]);
+  const result = JSON.parse(state.results["call-1"]!);
+  assert.deepEqual(
+    result.ads.map((ad: { advertiser: string }) => ad.advertiser),
+    ["yfood"],
+  );
+});
+
+test("a category search lists which advertisers are active", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const treg = new TregClient(async () =>
+    Response.json({
+      searchResults: ["yfood", "yfood", "Panda Tea"].map((page, index) => ({
+        ad_archive_id: String(400 + index),
+        page_name: page,
+        snapshot: { body: { text: `Annonce ${index}` } },
+      })),
+    }),
+  );
+  const state = initialState();
+  await runScript(
+    state,
+    scriptedLead([["search_category_ads", { keyword: "repas à boire" }]]),
+    treg,
+  );
+  assert.deepEqual(JSON.parse(state.results["call-1"]!).activeAdvertisers, [
+    { advertiser: "yfood", ads: 2 },
+    { advertiser: "Panda Tea", ads: 1 },
+  ]);
 });

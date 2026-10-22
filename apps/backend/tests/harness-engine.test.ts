@@ -74,10 +74,16 @@ const rivalSelections = rivalAds.map((ad) => ({
   relevance: "A competing curl cream sold to the same curly-hair audience.",
   evidenceExcerpt: ad.text,
 }));
+const ANGLE_FAMILY_BY_ID = {
+  ritual: "routine_identity",
+  texture: "demonstration",
+  simplicity: "problem_agitation",
+} as const;
 const proposals = {
   summary: "Three directions for review",
-  angles: ["ritual", "texture", "simplicity"].map((id) => ({
+  angles: (["ritual", "texture", "simplicity"] as const).map((id) => ({
     id,
+    family: ANGLE_FAMILY_BY_ID[id],
     title: id,
     audience: "People with curly hair",
     problem: "Frizz",
@@ -1183,10 +1189,7 @@ test("Meta ad-library research is capped so repeated searches cannot hold a run"
 
   assert.equal(f.calls(), 5);
   assert.equal(state.metaAdsResearchCalls, 5);
-  assert.match(
-    state.results[`meta-search-6`]!,
-    /search limit \(5 per run\)/,
-  );
+  assert.match(state.results[`meta-search-6`]!, /search limit \(5 per run\)/);
 });
 
 test("a provider limit does not block another provider in a saved run", async () => {

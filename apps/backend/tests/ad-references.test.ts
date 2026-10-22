@@ -94,6 +94,10 @@ test("rejects unsafe remote media and invalid search inputs", () => {
   assert.deepEqual(adSearchSchema.parse({ query: " skincare " }), {
     query: "skincare",
     country: "ALL",
+    mediaType: "ALL",
+    publisherPlatforms: [],
+    languages: [],
+    exactPhrase: false,
   });
   assert.throws(() => adSearchSchema.parse({ query: "a" }));
   assert.throws(() =>

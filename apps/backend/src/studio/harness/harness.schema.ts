@@ -4,9 +4,22 @@ import type {
   ResponseOutputItem,
 } from "openai/resources/responses/responses";
 
+/** Strategic families; a proposal set uses each at most once so angles truly differ. */
+export const ANGLE_FAMILIES = [
+  "problem_agitation",
+  "objection_busting",
+  "comparison",
+  "social_proof",
+  "routine_identity",
+  "demonstration",
+  "seasonal_moment",
+  "product_proof",
+] as const;
+
 export const angleSchema = z
   .object({
     id: z.string().min(1).max(60),
+    family: z.enum(ANGLE_FAMILIES),
     title: z.string().min(1).max(150),
     audience: z.string().min(1).max(600),
     problem: z.string().min(1).max(1000),
@@ -248,6 +261,13 @@ export function validateProposals(value: unknown, sources: Source[]) {
   const known = new Set(sources.map(({ url }) => url));
   if (new Set(parsed.angles.map(({ id }) => id)).size !== parsed.angles.length)
     throw new Error("Give each angle a distinct ID.");
+  if (
+    new Set(parsed.angles.map(({ family }) => family)).size !==
+    parsed.angles.length
+  )
+    throw new Error(
+      "Each angle must come from a different family; replace the duplicates with another strategic approach.",
+    );
   for (const angle of parsed.angles)
     if (angle.sourceUrls.some((url) => !known.has(url)))
       throw new Error(

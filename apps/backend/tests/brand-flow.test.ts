@@ -65,6 +65,8 @@ test(
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",
       "0028_studio_project_product.sql",
+      "0031_campaign_goal.sql",
+      "0032_campaign_context.sql",
     ]) {
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     }

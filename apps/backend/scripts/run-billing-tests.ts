@@ -13,6 +13,8 @@ async function main() {
     throw new Error("Disposable tests require local Postgres");
   const suite = process.argv[2] ?? "billing";
   const options: Record<string, { file: string; prefix: string }> = {
+    harness: { file: "harness-flow.test.ts", prefix: "harness_flow_test" },
+    meta: { file: "meta-flow.test.ts", prefix: "meta_flow_test" },
     billing: { file: "billing.test.ts", prefix: "billing_test" },
     trial: { file: "trial-flow.test.ts", prefix: "trial_flow_test" },
     products: {
@@ -39,6 +41,8 @@ async function main() {
     suite === "ci"
       ? [
           "schema",
+          "harness",
+          "meta",
           "onboarding",
           "analysis-recovery",
           "brands",

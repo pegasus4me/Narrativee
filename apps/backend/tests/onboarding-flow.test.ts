@@ -39,6 +39,9 @@ test(
       "0021_billing.sql",
       "0023_brand_products.sql",
       "0024_trial_allowance.sql",
+      // The readiness probe also reads the studio project and campaign tables.
+      "0008_studio_projects.sql",
+      "0026_studio_campaigns.sql",
     ])
       await pool.query(await readFile(`drizzle/${name}`, "utf8"));
 

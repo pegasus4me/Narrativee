@@ -15,3 +15,5 @@ The API listens on port `3002` by default. To build and test the production cont
 ```sh
 docker build -f apps/backend/Dockerfile -t narrativee-api .
 ```
+
+For read-only Meta ad account connections, see [Meta OAuth setup](../../docs/meta-oauth.md).

@@ -54,10 +54,28 @@ export interface LegacyCampaignPlan {
   document: CampaignDocument | null;
   imageBrief: string | null;
 }
+/** Meta buttons a feed ad can show under its headline. */
+export type MetaCallToAction =
+  | "SHOP_NOW"
+  | "LEARN_MORE"
+  | "ORDER_NOW"
+  | "SIGN_UP"
+  | "GET_OFFER"
+  | "SUBSCRIBE";
+
+/** The text Meta shows around the image: primary text above, headline and button below. */
+export interface CampaignAdCopy {
+  primaryText: string;
+  headline: string;
+  callToAction: MetaCallToAction;
+}
+
 export interface CampaignCreative {
   name: string;
   concept: string;
   copy: string[];
+  // Only Facebook and Instagram outputs carry ad copy; older proposals have none.
+  adCopy?: CampaignAdCopy | null;
   imagePrompt: string;
   referenceIds: string[];
   // Older saved image proposals have only imagePrompt/referenceIds.

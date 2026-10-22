@@ -64,8 +64,8 @@ function request(
 test("composer metadata never turns conversation into image generation, including mentions and selected images", async () => {
   for (const content of [
     "Hello",
-    "@Sage what do you think of our positioning?",
-    "@Pixel explain why you chose this layout",
+    "@Atlas what do you think of our positioning?",
+    "@Milo explain why you chose this layout",
     "Don't generate anything, let's discuss the campaign",
   ]) {
     for (const generation of [
@@ -116,7 +116,7 @@ test("composer metadata never turns conversation into image generation, includin
           assert.equal(
             typeof prepareVisual,
             "function",
-            "Pixel's proposal tool stays available while discussing selected materials",
+            "Milo's proposal tool stays available while discussing selected materials",
           );
           return exchange;
         },
@@ -204,7 +204,7 @@ test("an unavailable classifier cannot fall through to image generation", async 
   assert.equal(visuals, 0);
 });
 
-test("choosing a direction saves Pixel's approval card with the selected materials", async () => {
+test("choosing a direction saves Milo's approval card with the selected materials", async () => {
   const generation = { referenceIds: ["style"], styleReferenceIds: ["style"] };
   const approval = {
     kind: "campaign_creation" as const,
@@ -222,7 +222,7 @@ test("choosing a direction saves Pixel's approval card with the selected materia
     readStudioTeamContext: async () => history,
     classifyCreatorIntentWithJev: async () => "campaign_creation",
     runCollaborativeConversation: async () =>
-      assert.fail("Move the chosen direction to Pixel"),
+      assert.fail("Move the chosen direction to Milo"),
     runCampaignRequest: async (
       _project,
       _brand,
@@ -259,7 +259,7 @@ test("choosing a direction saves Pixel's approval card with the selected materia
   });
 });
 
-test("Sage can hand selected materials to Pixel when a conversational turn requests a proposal", async () => {
+test("Atlas can hand selected materials to Milo when a conversational turn requests a proposal", async () => {
   const generation = { referenceIds: ["style"], styleReferenceIds: ["style"] };
   let classifications = 0;
   let prepared = false;

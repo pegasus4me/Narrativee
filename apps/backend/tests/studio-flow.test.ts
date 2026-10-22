@@ -48,6 +48,8 @@ test(
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",
       "0028_studio_project_product.sql",
+      "0031_campaign_goal.sql",
+      "0032_campaign_context.sql",
     ]) {
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     }
@@ -678,7 +680,7 @@ test(
         defaults.settings,
       );
       const mentionBrief =
-        "@Scout check the evidence; @Pixel propose a hierarchy. @Scout";
+        "@Scout check the evidence; @Milo propose a hierarchy. @Scout";
       const mentioned = await (
         await call(
           `${secondPath}/messages`,
@@ -710,7 +712,7 @@ test(
       const teamMention = await (
         await call(
           `${secondPath}/messages`,
-          { content: "@Pixel explain the proposed hierarchy" },
+          { content: "@Milo explain the proposed hierarchy" },
           ownerCookie,
         )
       ).json();
@@ -794,7 +796,7 @@ test(
           ).json()
         ).settings,
         defaults.settings,
-        "Sage settings must not alter Scout",
+        "Atlas settings must not alter Scout",
       );
       const otherBrandResponse = await call(
         "/brands",
@@ -855,8 +857,13 @@ test(
         async () => {
           const campaignPath = "/studio/projects/campaigns";
           assert.equal(
-            (await call(campaignPath, { brandId: brand.id, title: "Launch" }))
-              .status,
+            (
+              await call(campaignPath, {
+                brandId: brand.id,
+                title: "Launch",
+                goal: "sales",
+              })
+            ).status,
             401,
           );
           for (const title of ["", "   ", "x".repeat(101)]) {
@@ -875,31 +882,120 @@ test(
             (
               await call(
                 campaignPath,
-                { brandId: brand.id, title: "Launch" },
+                { brandId: brand.id, title: "Launch", goal: "sales" },
                 otherCookie,
               )
             ).status,
             404,
           );
+          const campaignContext = {
+            market: "FR",
+            startDate: "2026-10-01",
+            endDate: "2026-12-31",
+            offer: "promotion",
+            discountPercent: 20,
+          };
           const createdCampaign = await call(
             campaignPath,
-            { brandId: brand.id, title: "  Summer launch  " },
+            {
+              brandId: brand.id,
+              title: "  Summer launch  ",
+              goal: "sales",
+              context: campaignContext,
+            },
             ownerCookie,
           );
           assert.equal(createdCampaign.status, 201);
           const campaign = await createdCampaign.json();
           assert.equal(campaign.title, "Summer launch");
+          assert.equal(campaign.goal, "sales");
+          assert.deepEqual(campaign.context, campaignContext);
+          assert.equal(
+            (
+              await call(
+                campaignPath,
+                {
+                  brandId: brand.id,
+                  title: "Invalid dates",
+                  goal: "sales",
+                  context: { startDate: "2026-12-31", endDate: "2026-10-01" },
+                },
+                ownerCookie,
+              )
+            ).status,
+            400,
+          );
+          const goalPath = `${campaignPath}/${campaign.id}/goal`;
+          assert.equal(
+            (await call(goalPath, { goal: "awareness" }, otherCookie, "PATCH"))
+              .status,
+            404,
+          );
+          assert.equal(
+            (await call(goalPath, { goal: "unknown" }, ownerCookie, "PATCH"))
+              .status,
+            400,
+          );
+          const savedGoal = await call(
+            goalPath,
+            { goal: "awareness" },
+            ownerCookie,
+            "PATCH",
+          );
+          assert.equal(savedGoal.status, 200);
+          const updatedGoal = await savedGoal.json();
+          assert.equal(updatedGoal.goal, "awareness");
+          assert.deepEqual(
+            updatedGoal.context,
+            campaignContext,
+            "Goal-only updates preserve campaign details",
+          );
+          const updatedContext = await call(
+            goalPath,
+            {
+              goal: "awareness",
+              context: { market: "GB", offer: "regular_price" },
+            },
+            ownerCookie,
+            "PATCH",
+          );
+          assert.deepEqual((await updatedContext.json()).context, {
+            market: "GB",
+            offer: "regular_price",
+          });
+          const invalidContext = await call(
+            goalPath,
+            { goal: "sales", context: { discountPercent: 20 } },
+            ownerCookie,
+            "PATCH",
+          );
+          assert.equal(invalidContext.status, 400);
+          assert.equal(
+            (
+              await call(
+                campaignPath,
+                { brandId: brand.id, title: "Missing goal" },
+                ownerCookie,
+              )
+            ).status,
+            400,
+          );
+
           const secondCampaign = await (
             await call(
               campaignPath,
-              { brandId: brand.id, title: "Winter launch" },
+              { brandId: brand.id, title: "Winter launch", goal: "launch" },
               ownerCookie,
             )
           ).json();
           const foreignCampaign = await (
             await call(
               campaignPath,
-              { brandId: otherBrand.id, title: "Other brand campaign" },
+              {
+                brandId: otherBrand.id,
+                title: "Other brand campaign",
+                goal: "sales",
+              },
               ownerCookie,
             )
           ).json();
@@ -1098,7 +1194,11 @@ test(
           const freshCampaign = await (
             await call(
               campaignPath,
-              { brandId: freshBrand.id, title: "First campaign" },
+              {
+                brandId: freshBrand.id,
+                title: "First campaign",
+                goal: "sales",
+              },
               ownerCookie,
             )
           ).json();

@@ -274,7 +274,7 @@ test("selected materials prepare a prompt for approval before rendering or retou
       events.some(
         (event) => event.type === "reply_agent" && event.agent === "creator",
       ),
-      "Pixel presents the prompt for approval",
+      "Milo presents the prompt for approval",
     );
     dependencies.createCampaignPlan = async () => {
       throw new Error(
