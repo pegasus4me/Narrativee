@@ -29,16 +29,21 @@ export function metaConfig() {
   const appSecret = process.env.META_APP_SECRET;
   const configId = process.env.META_LOGIN_CONFIG_ID;
   const encryptionKey = process.env.ENCRYPTION_KEY;
-  if (
-    !appId ||
-    !appSecret ||
-    !configId ||
-    !/^[a-f\d]{64}$/i.test(encryptionKey ?? "")
-  )
+  const isKeyValid = /^[a-f\d]{64}$/i.test(encryptionKey ?? "");
+  if (!appId || !appSecret || !configId || !isKeyValid) {
+    // Names only, never values: tells operators which deploy variable to fix.
+    const invalid = [
+      !appId && "META_APP_ID",
+      !appSecret && "META_APP_SECRET",
+      !configId && "META_LOGIN_CONFIG_ID",
+      !isKeyValid && "ENCRYPTION_KEY (must be 64 hex characters)",
+    ].filter(Boolean);
+    console.warn("Meta connection not configured:", invalid.join(", "));
     throw new MetaError(
       503,
       "Meta connection is not configured. Contact your workspace administrator.",
     );
+  }
   const backend = new URL(
     process.env.BACKEND_URL ||
       process.env.BETTER_AUTH_URL ||
@@ -48,8 +53,14 @@ export function metaConfig() {
   if (
     process.env.NODE_ENV === "production" &&
     (backend.protocol !== "https:" || frontend.protocol !== "https:")
-  )
+  ) {
+    console.warn(
+      "Meta connection requires HTTPS origins:",
+      backend.origin,
+      frontend.origin,
+    );
     throw new MetaError(503, "Meta connection requires HTTPS.");
+  }
   return {
     appId,
     appSecret,
