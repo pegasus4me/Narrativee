@@ -30,7 +30,7 @@ jobs:
       NEXT_PUBLIC_APP_REVISION: ${{ github.sha }}
     steps:
       # Cloudflare deploys the site itself through its Git integration; this workflow only checks it.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with:
           version: 9.0.0
