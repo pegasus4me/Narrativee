@@ -16,6 +16,6 @@ export default defineConfig({
 
   // Your Supabase connection string
   dbCredentials: {
-    url: (process.env.NODE_ENV === "production" ? process.env.DATABASE_URL : process.env.LOCAL_DATABASE_URL) || process.env.DATABASE_URL!,
+    url: (process.env.NODE_ENV === "production" ? process.env.DATABASE_URL : process.env.LOCAL_DATABASE_URL) as string,
   },
 });
