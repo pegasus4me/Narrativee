@@ -5,18 +5,8 @@ export const PLAN_CREDITS: Record<string, number> = {
   pro: 7000,
 };
 
-const imageModels = [
-  { name: "GPT Image 2", logo: "/openai.svg" },
-  { name: "Nano Banana 2", logo: "/model-logos/nanobanana.svg" },
-  { name: "Seedream 4.5", logo: "/model-logos/bytedance.svg" },
-  { name: "FLUX.2", logo: "/model-logos/flux.svg" },
-  { name: "Ideogram 3", logo: "/model-logos/ideogram.svg" },
-  { name: "Recraft V4", logo: "/model-logos/recraft.svg" },
-  { name: "GPT Image 2.5 Flare", logo: "/openai.svg" },
-  { name: "Nano Banana Pro", logo: "/model-logos/nanobanana.svg" },
-  { name: "FLUX.3", logo: "/model-logos/flux.svg" },
-  { name: "Qwen Image 3", logo: "/model-logos/qwen.svg" },
-] as const;
+// Only models the backend can generate with today (see backend studio/media-models.ts).
+const imageModels = [{ name: "GPT Image 2", logo: "/openai.svg" }] as const;
 
 // Marketing features; price and allowance values are served by /api/billing/plans.
 export const pricingPlans = [
@@ -24,14 +14,17 @@ export const pricingPlans = [
     name: "Starter",
     description: "For your brand’s next chapter.",
     monthlyPrice: 19,
-    imageModels: imageModels.slice(0, 6),
+    imageModels,
     features: [
       "2,000 credits every month",
-      "2 seats included",
-      "Your personal AI brand designer",
-      "A Brand Brain for your business",
-      "Social posts and ad creatives",
-      "Your own logos and imagery",
+      "1 seat included",
+      "A Brand Brain built from your website",
+      "AI creative team in the Studio",
+      "Ads and posts in square, portrait and landscape",
+      "Meta ad copy written with every visual",
+      "Competitor ad research from the Meta Ad Library",
+      "Learns from the top-performing ads in your market",
+      "Meta ad results tracked per creative",
       "Editable text and graphics",
       "Export ready-to-share PNGs",
     ],
@@ -45,13 +38,9 @@ export const pricingPlans = [
       "7,000 credits every month",
       "4 seats included",
       "Everything in Starter, plus…",
-      "More room for recurring creative",
-      "Research and creative direction",
-      "Saved brand rules and references",
-      "Competitor discovery",
-      "A shared creative workspace",
+      "3.5× the credits for recurring campaigns",
       "Priority support",
-      "Access to new features",
+      "Early access to new features",
     ],
   },
   {
