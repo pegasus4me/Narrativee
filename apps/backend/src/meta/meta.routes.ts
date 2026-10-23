@@ -23,6 +23,7 @@ import {
   linkCreativeManually,
   listAccountAds,
   readPerformanceReport,
+  type ReportScope,
   syncCreativePerformance,
   unlinkCreative,
 } from "./creative-performance.service";
@@ -360,17 +361,20 @@ const reportQuerySchema = z
     projectId: z.string().uuid().optional(),
     campaignId: z.string().uuid().optional(),
   })
-  .refine((query) => Boolean(query.projectId) !== Boolean(query.campaignId), {
-    message: "Pass exactly one of projectId or campaignId",
+  // Neither id means the whole brand.
+  .refine((query) => !(query.projectId && query.campaignId), {
+    message: "Pass at most one of projectId or campaignId",
   });
 
 metaRouter.get(
   "/brands/:brandId/creative-performance",
   handle(async (request, response, brandId) => {
     const query = reportQuerySchema.parse(request.query);
-    const scope = query.projectId
-      ? ({ kind: "project", id: query.projectId } as const)
-      : ({ kind: "campaign", id: query.campaignId! } as const);
+    const scope: ReportScope = query.projectId
+      ? { kind: "project", id: query.projectId }
+      : query.campaignId
+        ? { kind: "campaign", id: query.campaignId }
+        : { kind: "brand" };
     response.json({
       days: query.days,
       ...(await readPerformanceReport(brandId, scope, query.days)),

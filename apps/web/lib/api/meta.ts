@@ -89,7 +89,8 @@ export interface CreativePerformanceReport {
 /** Which creatives a report covers. */
 export type PerformanceScope =
   | { kind: "project"; id: string }
-  | { kind: "campaign"; id: string };
+  | { kind: "campaign"; id: string }
+  | { kind: "brand" };
 
 export const getCreativePerformance = (
   brandId: string,
@@ -101,7 +102,9 @@ export const getCreativePerformance = (
     brandId,
     `/creative-performance?${new URLSearchParams({
       days: String(days),
-      [scope.kind === "project" ? "projectId" : "campaignId"]: scope.id,
+      ...(scope.kind !== "brand" && {
+        [scope.kind === "project" ? "projectId" : "campaignId"]: scope.id,
+      }),
     })}`,
     { signal },
   );

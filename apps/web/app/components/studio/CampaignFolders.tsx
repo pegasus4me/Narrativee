@@ -10,6 +10,7 @@ import {
   type StudioCampaign,
   type StudioChat,
 } from "@/lib/api/studio";
+import { sortByRecentActivity } from "@/lib/sort-by-recent-activity";
 import { useLanguage } from "../providers/language-context";
 import CampaignWorkflowControl from "./CampaignWorkflowControl";
 import { LoaderCircle } from "lucide-react";
@@ -50,8 +51,9 @@ export default function CampaignFolders({
     ])
       .then(([folders, chats]) => {
         if (controller.signal.aborted) return;
-        setCampaigns(folders);
-        setProjects(chats);
+        const sorted = sortByRecentActivity(folders, chats);
+        setCampaigns(sorted.campaigns);
+        setProjects(sorted.projects);
         setLoading(false);
       })
       .catch((cause: unknown) => {

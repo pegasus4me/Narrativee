@@ -76,11 +76,13 @@ test("campaign folders nest only their own projects, search children, and refres
       id: "summer",
       brandId: "brand",
       title: "Summer launch",
+      createdAt: "2026-10-02T00:00:00.000Z",
     },
     {
       id: "winter",
       brandId: "brand",
       title: "Winter launch",
+      createdAt: "2026-10-01T00:00:00.000Z",
     },
   ];
   const projects = [
@@ -88,6 +90,7 @@ test("campaign folders nest only their own projects, search children, and refres
       id: "first",
       campaignId: "summer",
       title: "Beach ads",
+      updatedAt: "2026-10-03T00:00:00.000Z",
       kind: "creation",
       workflowEnabled: false,
     },
@@ -95,6 +98,7 @@ test("campaign folders nest only their own projects, search children, and refres
       id: "second",
       campaignId: "winter",
       title: "Snow ads",
+      updatedAt: "2026-10-02T00:00:00.000Z",
       kind: "creation",
       workflowEnabled: false,
     },
@@ -102,6 +106,7 @@ test("campaign folders nest only their own projects, search children, and refres
       id: "old",
       campaignId: null,
       title: "Existing project",
+      updatedAt: "2026-10-01T00:00:00.000Z",
       kind: "discovery",
       workflowEnabled: false,
     },
@@ -131,6 +136,7 @@ test("campaign folders nest only their own projects, search children, and refres
           id: "new-file",
           campaignId: JSON.parse(String(init.body)).campaignId,
           title: "New creative",
+          updatedAt: "2026-10-04T00:00:00.000Z",
           kind: "creation",
           workflowEnabled: false,
         });

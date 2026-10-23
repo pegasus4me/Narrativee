@@ -18,3 +18,7 @@ export const socialPlatformLogos: Record<string, string> = Object.fromEntries(
     `${iconBase}/${platform}.svg`,
   ]),
 );
+
+/** Full-colour Meta logo used wherever the Meta Ads connection is mentioned. */
+export const META_LOGO_URL =
+  "https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/meta-color.png";

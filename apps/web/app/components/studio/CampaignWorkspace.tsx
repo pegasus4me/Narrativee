@@ -30,7 +30,11 @@ import { StudioCreativeCard } from "@/app/components/studio/StudioCreativeCard";
 import { useLanguage } from "@/app/components/providers/language-context";
 import CampaignPlatformLogo from "./CampaignPlatformLogo";
 import CampaignProjectCard from "./CampaignProjectCard";
-import HomeNudge from "./HomeNudge";
+import {
+  GettingStartedChecklist,
+  HomeBrandSummary,
+  HomePerformanceOverview,
+} from "@/app/components/home";
 import { CreativePerformancePanel } from "./performance";
 import { DeleteStudioCampaignButton } from "./StudioTrashButton";
 
@@ -332,7 +336,9 @@ export default function CampaignWorkspace({
   }
 
   return (
-    <div className="flex flex-col gap-5 px-6 py-4 md:px-10 max-w-9xl mx-auto min-h-full">
+    <div
+      className={`mx-auto flex min-h-full w-full flex-col gap-5 px-6 py-4 md:px-10 ${campaignId ? "max-w-9xl" : "max-w-7xl"}`}
+    >
       <NewCampaignDialog
         key={`${active.id}:${campaignSettingsOpen ? (campaign?.id ?? "edit") : "new"}`}
         brandId={active.id}
@@ -370,15 +376,16 @@ export default function CampaignWorkspace({
               />
             )}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {campaignId
-              ? t("All projects and creatives for this campaign.")
-              : `${active.name} · ${campaigns.length} ${t("campaigns")} · ${allCreatives.length} ${t("creatives")}`}
-          </p>
-          {!campaignId && (
-            <div className="mt-4">
-              <HomeNudge brandId={active.id} />
-            </div>
+          {campaignId ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("All projects and creatives for this campaign.")}
+            </p>
+          ) : (
+            <HomeBrandSummary
+              brand={active}
+              campaignCount={campaigns.length}
+              creativeCount={allCreatives.length}
+            />
           )}
         </div>
 
@@ -432,6 +439,19 @@ export default function CampaignWorkspace({
           )}
         </div>
       </div>
+
+      {!campaignId && !loading && (
+        <>
+          <GettingStartedChecklist
+            key={active.id}
+            brandId={active.id}
+            firstCampaignId={campaigns[0]?.id ?? null}
+            creativeCount={allCreatives.length}
+            onCreateCampaign={() => setCampaignDialogOpen(true)}
+          />
+          <HomePerformanceOverview brandId={active.id} />
+        </>
+      )}
 
       {campaign && (
         <CampaignGoalSettings
