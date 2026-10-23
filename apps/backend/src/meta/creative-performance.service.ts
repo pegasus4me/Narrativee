@@ -266,10 +266,11 @@ export async function unlinkCreative(
     );
 }
 
-/** Which creatives a report covers: one creative file (project) or a whole campaign. */
+/** Which creatives a report covers: one creative file (project), a whole campaign, or the whole brand. */
 export type ReportScope =
   | { readonly kind: "project"; readonly id: string }
-  | { readonly kind: "campaign"; readonly id: string };
+  | { readonly kind: "campaign"; readonly id: string }
+  | { readonly kind: "brand" };
 
 const metricColumns = {
   spend: z.coerce.number(),
@@ -296,7 +297,7 @@ const imageDayRowSchema = z.object({
   ...metricColumns,
 });
 
-/** Performance of one creative file or campaign over the last `days`, in the ad account's currency. */
+/** Performance of one creative file, campaign or the whole brand over the last `days`, in the ad account's currency. */
 export async function readPerformanceReport(
   brandId: string,
   scope: ReportScope,
@@ -306,9 +307,11 @@ export async function readPerformanceReport(
   const since = isoDay(now - (days - 1) * DAY_MS);
   const until = isoDay(now);
   const scopeFilter =
-    scope.kind === "project"
-      ? sql`project.id = ${scope.id}`
-      : sql`project.campaign_id = ${scope.id}`;
+    scope.kind === "brand"
+      ? sql`TRUE`
+      : scope.kind === "project"
+        ? sql`project.id = ${scope.id}`
+        : sql`project.campaign_id = ${scope.id}`;
   const links = z.array(linkRowSchema).parse(
     (
       await db.execute(sql`

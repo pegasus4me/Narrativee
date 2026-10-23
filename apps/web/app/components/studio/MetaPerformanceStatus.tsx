@@ -1,5 +1,6 @@
 "use client";
 
+import { META_LOGO_URL } from "@/lib/social-platform-logos";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -73,7 +74,7 @@ export default function MetaPerformanceStatus({
       className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-normal text-muted-foreground"
     >
       <img
-        src="https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/meta-color.png"
+        src={META_LOGO_URL}
         alt=""
         className="h-4 w-4 shrink-0 object-contain"
       />

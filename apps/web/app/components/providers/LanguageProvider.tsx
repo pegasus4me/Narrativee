@@ -71,13 +71,36 @@ const french: Record<string, string> = {
 
   Home: "Accueil",
   "Welcome back": "Bon retour",
-  "Connect Meta to see which ads perform best":
-    "Connectez Meta pour voir quelles publicités performent le mieux",
-  "Your Meta connection expired — reconnect it":
-    "Votre connexion Meta a expiré — reconnectez-la",
-  "Choose a Meta ad account to track results":
-    "Choisissez un compte publicitaire Meta pour suivre les résultats",
+  "Your Meta results will show here": "Vos résultats Meta s’afficheront ici",
+  "Connect Meta Ads and run a campaign to see spend and revenue across all your campaigns.":
+    "Connectez Meta Ads et lancez une campagne pour voir les dépenses et le chiffre d’affaires de toutes vos campagnes.",
+  Spend: "Dépenses",
+  Revenue: "Chiffre d’affaires",
+  "Cost / purchase": "Coût / achat",
+  "Get started with Narrativee": "Bien démarrer avec Narrativee",
+  "steps done": "étapes terminées",
+  "Hide checklist": "Masquer la checklist",
+  "Setup progress": "Progression de la configuration",
+  "Review your Brand Brain": "Vérifiez votre Brand Brain",
+  "Check the products and audience Narrativee learned from your website.":
+    "Vérifiez les produits et l’audience que Narrativee a appris de votre site.",
+  "Pick a goal and let your creative team plan the ads.":
+    "Choisissez un objectif et laissez votre équipe créative planifier les publicités.",
+  "New campaign": "Nouvelle campagne",
+  "Generate your first creative": "Générez votre première création",
+  "Open your campaign and create an ad in the Studio.":
+    "Ouvrez votre campagne et créez une publicité dans le Studio.",
+  "Create a creative": "Créer une création",
+  "Choose your Meta ad account": "Choisissez votre compte publicitaire Meta",
+  "Connect Meta Ads": "Connectez Meta Ads",
+  "See which creatives bring in sales, synced every day.":
+    "Voyez quelles créations génèrent des ventes, synchronisé chaque jour.",
+  "Choose account": "Choisir le compte",
+  "Connect Meta": "Connecter Meta",
+  "All campaigns": "Toutes les campagnes",
+  "Last 30 days": "30 derniers jours",
   campaigns: "campagnes",
+  campaign: "campagne",
   Upgrade: "Passer à l’offre supérieure",
   Studio: "Studio",
   Ads: "Publicités",

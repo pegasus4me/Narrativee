@@ -1,5 +1,6 @@
 "use client";
 
+import { META_LOGO_URL } from "@/lib/social-platform-logos";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,7 +61,7 @@ export default function MetaConnection({ brandId }: { brandId: string }) {
     >
       <div className="flex items-center gap-3">
         <img
-          src="https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/meta-color.png"
+          src={META_LOGO_URL}
           alt="Meta"
           className="h-7 w-7 object-contain"
         />

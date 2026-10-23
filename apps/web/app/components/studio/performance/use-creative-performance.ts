@@ -8,7 +8,7 @@ import {
   type PerformanceScope,
 } from "@/lib/api/meta";
 
-/** Loads a creative file's or campaign's Meta report and lets the user trigger a fresh sync. */
+/** Loads a creative file's, campaign's or brand's Meta report and lets the user trigger a fresh sync. */
 export function useCreativePerformance(
   brandId: string,
   scope: PerformanceScope,
@@ -25,13 +25,19 @@ export function useCreativePerformance(
   const [error, setError] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [revision, setRevision] = useState(0);
-  const { kind, id } = scope;
+  const { kind } = scope;
+  const id = scope.kind === "brand" ? null : scope.id;
 
   useEffect(() => {
     const controller = new AbortController();
     setIsLoading(true);
     setError(null);
-    getCreativePerformance(brandId, { kind, id }, days, controller.signal)
+    getCreativePerformance(
+      brandId,
+      kind === "brand" || !id ? { kind: "brand" } : { kind, id },
+      days,
+      controller.signal,
+    )
       .then((result) => {
         if (controller.signal.aborted) return;
         // An API running older code answers with another shape; fail the panel, not the page.
