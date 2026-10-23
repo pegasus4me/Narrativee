@@ -31,7 +31,7 @@ jobs:
     steps:
       # Cloudflare deploys the site itself through its Git integration; this workflow only checks it.
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.0.0
       - uses: actions/setup-node@v4
