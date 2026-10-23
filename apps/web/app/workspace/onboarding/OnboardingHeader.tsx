@@ -1,5 +1,7 @@
-import { Check, ChevronRight, Globe } from "lucide-react";
+import { useState } from "react";
+import { Check, ChevronRight, Globe, LogOut } from "lucide-react";
 import BrandLogo from "@/app/components/commons/BrandLogo";
+import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/app/components/providers/language-context";
 
 const steps = [
@@ -12,29 +14,53 @@ const steps = [
 
 export default function OnboardingHeader({ step }: { step: number }) {
   const { language, setLanguage, t } = useLanguage();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function logOut() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    const result = await authClient.signOut().catch(() => null);
+    if (result && !result.error) {
+      window.location.assign("/auth/signin");
+      return;
+    }
+    setIsLoggingOut(false);
+  }
 
   return (
     <header className="grid items-center gap-8 px-6 py-6 sm:px-10 lg:grid-cols-[1fr_auto_1fr] lg:py-8">
       <div className="flex items-center justify-between lg:contents">
         <BrandLogo compact />
-        <label className="relative flex items-center text-xs text-muted-foreground lg:col-start-3 lg:row-start-1 lg:justify-self-end">
-          <span className="sr-only">{t("Language")}</span>
-          <Globe
-            aria-hidden="true"
-            className="pointer-events-none absolute left-2 size-4"
-          />
-          <select
-            aria-label={t("Language")}
-            value={language}
-            onChange={(event) =>
-              setLanguage(event.target.value === "fr" ? "fr" : "en")
-            }
-            className="h-8 rounded-full border-0 bg-background pl-7 pr-2 text-foreground"
+        <div className="flex items-center gap-2 lg:col-start-3 lg:row-start-1 lg:justify-self-end">
+          <label className="relative flex items-center text-xs text-muted-foreground">
+            <span className="sr-only">{t("Language")}</span>
+            <Globe
+              aria-hidden="true"
+              className="pointer-events-none absolute left-2 size-4"
+            />
+            <select
+              aria-label={t("Language")}
+              value={language}
+              onChange={(event) =>
+                setLanguage(event.target.value === "fr" ? "fr" : "en")
+              }
+              className="h-8 rounded-full border-0 bg-background pl-7 pr-2 text-foreground"
+            >
+              <option value="en">EN</option>
+              <option value="fr">FR</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => void logOut()}
+            disabled={isLoggingOut}
+            aria-label={t("Log out")}
+            title={t("Log out")}
+            className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-          </select>
-        </label>
+            <LogOut aria-hidden="true" size={16} />
+          </button>
+        </div>
       </div>
       <nav
         aria-label={t("Onboarding progress")}
