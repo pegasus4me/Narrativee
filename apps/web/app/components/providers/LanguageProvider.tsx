@@ -503,23 +503,28 @@ const french: Record<string, string> = {
   "every month": "par mois",
   "2,000 credits every month": "2 000 crédits par mois",
   "7,000 credits every month": "7 000 crédits par mois",
-  "2 seats included": "2 sièges inclus",
+  "1 seat included": "1 siège inclus",
   "4 seats included": "4 sièges inclus",
-  "Your personal AI brand designer": "Votre designer de marque IA",
-  "A Brand Brain for your business":
-    "Une identité de marque pour votre entreprise",
-  "Social posts and ad creatives": "Publications et créations publicitaires",
-  "Your own logos and imagery": "Vos logos et vos visuels",
   "Editable text and graphics": "Textes et éléments graphiques modifiables",
   "Export ready-to-share PNGs": "Export PNG prêt à partager",
+  "A Brand Brain built from your website":
+    "Un Brand Brain construit à partir de votre site",
+  "AI creative team in the Studio": "Une équipe créative IA dans le Studio",
+  "Ads and posts in square, portrait and landscape":
+    "Publicités et publications en carré, portrait et paysage",
+  "Meta ad copy written with every visual":
+    "Textes d’annonce Meta rédigés avec chaque visuel",
+  "Competitor ad research from the Meta Ad Library":
+    "Recherche des publicités concurrentes dans la bibliothèque Meta",
+  "Learns from the top-performing ads in your market":
+    "Apprend des publicités les plus performantes de votre marché",
+  "Meta ad results tracked per creative":
+    "Résultats Meta suivis pour chaque création",
+  "3.5× the credits for recurring campaigns":
+    "3,5× plus de crédits pour vos campagnes récurrentes",
+  "Early access to new features":
+    "Accès anticipé aux nouvelles fonctionnalités",
   "Everything in Starter, plus…": "Tout ce qui est inclus dans Découverte, et…",
-  "More room for recurring creative":
-    "Plus de capacité pour créer régulièrement",
-  "Research and creative direction": "Recherche et direction créative",
-  "Saved brand rules and references":
-    "Règles de marque et références enregistrées",
-  "Competitor discovery": "Découverte des concurrents",
-  "A shared creative workspace": "Un espace créatif partagé",
   "Priority support": "Assistance prioritaire",
   "Access to new features": "Accès aux nouvelles fonctionnalités",
   "A plan built around your business": "Une offre adaptée à votre entreprise",
