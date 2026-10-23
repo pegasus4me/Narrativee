@@ -1,0 +1,26 @@
+name: Docs sync
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generated blocks are up to date
+        run: node scripts/docs-sync.mjs --check
+      - name: Warn about covered code changed without its doc
+        if: github.event_name == 'pull_request'
+        run: node scripts/docs-sync.mjs --drift origin/${{ github.base_ref }}

@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+/**
+ * Keeps docs/*.md in sync with the code.
+ *
+ *   node scripts/docs-sync.mjs               rewrite every generated block
+ *   node scripts/docs-sync.mjs --check       exit 1 if a generated block is stale
+ *   node scripts/docs-sync.mjs --drift <ref> warn about covered code changed since <ref> without its doc
+ *
+ * A doc opts in with frontmatter `covers:` (list of repo paths). Facts extracted from those
+ * paths (routes, env vars, tables, jobs, pages) replace whatever sits between the markers.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const DOCS_DIR = join(ROOT, "docs");
+const START_MARKER = "<!-- docs-sync:start -->";
+const END_MARKER = "<!-- docs-sync:end -->";
+const SKIPPED_DIRS = new Set(["node_modules", "dist", ".next", "tests", "output"]);
+const SOURCE_FILE = /\.(ts|tsx|mjs|js)$/;
+
+const ROUTE = /\b(\w*[Rr]outer|app)\.(get|post|put|patch|delete)\(\s*["'`]([^"'`]*)["'`]/g;
+const MOUNT = /\b(app|\w*[Rr]outer)\.use\(\s*["'`]([^"'`]+)["'`]\s*,\s*([A-Za-z_]\w*Router)\b/g;
+const ENV = /process\.env\.([A-Z][A-Z0-9_]*)/g;
+const TABLE = /pgTable\(\s*["'`]([^"'`]+)["'`]/g;
+const TASK = /(schedules\.task|schemaTask|task)\(\{\s*id:\s*["'`]([^"'`]+)["'`](?:,\s*cron:\s*["'`]([^"'`]+)["'`])?/g;
+
+/** Covered paths declared in a doc's frontmatter, e.g. `covers:\n  - apps/backend/src/billing`. */
+function readCovers(markdown) {
+  const frontmatter = markdown.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+  const block = frontmatter.match(/^covers:\s*\n((?:\s+-\s+.+\n?)+)/m)?.[1] ?? "";
+  return [...block.matchAll(/-\s+(.+)/g)].map((match) => match[1].trim());
+}
+
+function listSourceFiles(path) {
+  if (!existsSync(path)) return [];
+  if (!statSync(path).isDirectory()) return SOURCE_FILE.test(path) ? [path] : [];
+  return readdirSync(path)
+    .filter((name) => !SKIPPED_DIRS.has(name) && !name.includes(".test."))
+    .flatMap((name) => listSourceFiles(join(path, name)));
+}
+
+const toPosix = (path) => path.split(sep).join("/");
+const link = (file, docDir) => `[${toPosix(relative(ROOT, file))}](${toPosix(relative(docDir, file))})`;
+const unique = (rows) => [...new Map(rows.map((row) => [row.join("|"), row])).values()].sort((a, b) => a.join().localeCompare(b.join()));
+
+/** Next.js app-router page file → URL path. */
+function pageRoute(file) {
+  const match = toPosix(file).match(/\/app(\/.*)?\/page\.tsx$/);
+  return match ? match[1] || "/" : null;
+}
+
+function extractFacts(files, docDir) {
+  const facts = { mounts: [], routes: [], env: [], tables: [], tasks: [], pages: [] };
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    for (const [, , prefix, router] of source.matchAll(MOUNT)) facts.mounts.push([prefix, `\`${router}\``, link(file, docDir)]);
+    for (const [, , method, path] of source.matchAll(ROUTE)) facts.routes.push([method.toUpperCase(), `\`${path}\``, link(file, docDir)]);
+    for (const [, name] of source.matchAll(ENV)) facts.env.push([`\`${name}\``, link(file, docDir)]);
+    for (const [, name] of source.matchAll(TABLE)) facts.tables.push([`\`${name}\``, link(file, docDir)]);
+    for (const [, , id, cron] of source.matchAll(TASK)) facts.tasks.push([`\`${id}\``, cron ? `\`${cron}\`` : "on demand", link(file, docDir)]);
+    const page = pageRoute(file);
+    if (page) facts.pages.push([`\`${page}\``, link(file, docDir)]);
+  }
+  return facts;
+}
+
+function table(title, headers, rows) {
+  if (rows.length === 0) return "";
+  const lines = [`| ${headers.join(" | ")} |`, `| ${headers.map(() => "---").join(" | ")} |`];
+  for (const row of unique(rows)) lines.push(`| ${row.join(" | ")} |`);
+  return `### ${title}\n\n${lines.join("\n")}\n`;
+}
+
+/** Env vars are grouped so one variable read in many files is one row. */
+function envRows(rows) {
+  const filesByName = new Map();
+  for (const [name, file] of rows) filesByName.set(name, new Set([...(filesByName.get(name) ?? []), file]));
+  return [...filesByName].map(([name, files]) => [name, [...files].sort().join("<br>")]);
+}
+
+function renderFacts(facts) {
+  const sections = [
+    table("Mounted routers", ["Prefix", "Router", "Source"], facts.mounts),
+    table("HTTP routes", ["Method", "Path (relative to mount)", "Source"], facts.routes),
+    table("Pages", ["Route", "Source"], facts.pages),
+    table("Background jobs", ["Task id", "Schedule", "Source"], facts.tasks),
+    table("Database tables", ["Table", "Source"], facts.tables),
+    table("Environment variables", ["Variable", "Read in"], envRows(facts.env)),
+  ].filter(Boolean);
+  const body = sections.length ? sections.join("\n") : "_Nothing extracted from the covered paths._\n";
+  return `${START_MARKER}\n<!-- Generated by scripts/docs-sync.mjs from \`covers\`. Do not edit by hand. -->\n\n${body}${END_MARKER}`;
+}
+
+function listDocs() {
+  return readdirSync(DOCS_DIR, { recursive: true })
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => {
+      const path = join(DOCS_DIR, name);
+      const markdown = readFileSync(path, "utf8");
+      return { path, markdown, covers: readCovers(markdown) };
+    })
+    .filter((doc) => doc.covers.length > 0);
+}
+
+function syncDoc(doc) {
+  const start = doc.markdown.indexOf(START_MARKER);
+  const end = doc.markdown.indexOf(END_MARKER);
+  if (start === -1 || end === -1) return doc.markdown;
+  const files = doc.covers.flatMap((path) => listSourceFiles(join(ROOT, path)));
+  return doc.markdown.slice(0, start) + renderFacts(extractFacts(files, dirname(doc.path))) + doc.markdown.slice(end + END_MARKER.length);
+}
+
+function changedFilesSince(ref) {
+  return execFileSync("git", ["diff", "--name-only", `${ref}...HEAD`], { cwd: ROOT, encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean);
+}
+
+function reportDrift(ref) {
+  const changed = changedFilesSince(ref);
+  for (const doc of listDocs()) {
+    const docPath = toPosix(relative(ROOT, doc.path));
+    if (changed.includes(docPath)) continue;
+    const touched = changed.filter((file) => doc.covers.some((cover) => file === cover || file.startsWith(`${cover.replace(/\/$/, "")}/`)));
+    if (touched.length === 0) continue;
+    // GitHub annotation format; prints as plain text elsewhere.
+    console.log(`::warning file=${docPath}::${touched.length} covered file(s) changed without updating this doc: ${touched.slice(0, 5).join(", ")}`);
+  }
+}
+
+function main() {
+  const [mode, ref] = process.argv.slice(2);
+  if (mode === "--drift") return reportDrift(ref ?? "origin/main");
+
+  const stale = [];
+  for (const doc of listDocs()) {
+    const synced = syncDoc(doc);
+    if (synced === doc.markdown) continue;
+    stale.push(toPosix(relative(ROOT, doc.path)));
+    if (mode !== "--check") writeFileSync(doc.path, synced);
+  }
+  if (mode === "--check" && stale.length) {
+    console.error(`Stale generated docs: ${stale.join(", ")}\nRun: pnpm docs:sync`);
+    process.exit(1);
+  }
+  console.log(stale.length ? `Updated ${stale.join(", ")}` : "Docs in sync.");
+}
+
+main();

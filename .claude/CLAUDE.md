@@ -56,3 +56,8 @@
 - Comment *why*, not *what* — the code shows what, comments explain intent
 - Add JSDoc to all exported functions, types, and composables
 - Avoid stale comments; update or remove them when code changes
+## Internal docs
+
+- Internal technical docs live in `docs/` (index: `docs/README.md`); each doc lists the code it describes under `covers:`
+- When a change alters behavior, a flow or a decision described in a covered doc, update that doc's prose in the same change
+- After touching routes, env vars, tables, Trigger tasks or web pages, run `pnpm docs:sync`; never edit between `docs-sync` markers by hand
