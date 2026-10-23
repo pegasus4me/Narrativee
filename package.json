@@ -13,8 +13,8 @@
     "docs:serve": "npx docsify-cli@4.4.4 serve docs --port 4000"
   },
   "devDependencies": {
-    "prettier": "^3.6.2",
-    "turbo": "^2.6.1",
+    "prettier": "^3.9.10",
+    "turbo": "^2.11.9",
     "typescript": "5.9.2"
   },
   "packageManager": "pnpm@9.0.0",
