@@ -7,3 +7,4 @@ export {
   roas,
 } from "./format-metrics";
 export { default as PerformanceTrendChart } from "./PerformanceTrendChart";
+export { default as EmptyPerformanceChart } from "./EmptyPerformanceChart";
