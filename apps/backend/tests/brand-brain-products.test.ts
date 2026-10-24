@@ -369,7 +369,7 @@ test(
                   products: [
                     {
                       name: "Orange chocolate",
-                      description: "Must not restore archived chocolate",
+                      description: "Restores archived chocolate",
                       url: "/products/orange",
                       images: [],
                     },
@@ -409,7 +409,7 @@ test(
         );
         assert.equal(extraction.status, 200);
         const result = await extraction.json();
-        assert.equal(result.imported, 1);
+        assert.equal(result.imported, 2);
         assert.equal(result.photos, 1);
         assert.ok(
           result.warnings.some((warning: string) =>
@@ -427,7 +427,14 @@ test(
           ).description,
           "Keep my edited description",
         );
-        assert.equal(library.products.length, 2);
+        assert.equal(library.products.length, 3);
+        // The chocolate comes back with the photo removed alongside it, not the one removed on its own before.
+        assert.deepEqual(
+          library.assets
+            .filter((asset: { productId: string }) => asset.productId === product.id)
+            .map((asset: { id: string }) => asset.id),
+          [photos[1].id],
+        );
         const photo = library.assets.find(
           (asset: { productId: string }) => asset.productId === extracted.id,
         );
@@ -449,7 +456,7 @@ test(
         assert.equal(repeated.photos, 0);
         assert.equal(
           (await (await call(endpoint, owner.cookie)).json()).assets.length,
-          1,
+          2,
         );
         assert.equal(
           (
@@ -465,12 +472,11 @@ test(
         const afterRemoval = await (
           await call(`${endpoint}/products/extract`, owner.cookie, {}, "POST")
         ).json();
-        assert.equal(afterRemoval.imported, 0);
+        assert.equal(afterRemoval.imported, 1);
         assert.equal(afterRemoval.photos, 0);
-        assert.equal(
-          (await (await call(endpoint, owner.cookie)).json()).products.length,
-          1,
-        );
+        const restored = await (await call(endpoint, owner.cookie)).json();
+        assert.equal(restored.products.length, 3);
+        assert.equal(restored.assets.length, 2);
       } finally {
         globalThis.fetch = originalFetch;
         if (originalKey === undefined) delete process.env.FIRECRAWL_API_KEY;
