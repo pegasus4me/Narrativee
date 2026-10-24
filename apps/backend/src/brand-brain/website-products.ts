@@ -21,6 +21,11 @@ function publicUrl(value: string, base: string) {
   }
 }
 
+// Sites often redirect between example.com and www.example.com, so both count as the brand's own site.
+function siteHost(url: string) {
+  return new URL(url).hostname.replace(/^www\./, "");
+}
+
 export function websiteProducts(
   document: FirecrawlDocument,
   pageUrl: string,
@@ -37,7 +42,7 @@ export function websiteProducts(
     const parsed = productInput.safeParse(value);
     if (!parsed.success) continue;
     const url = publicUrl(parsed.data.url || pageUrl, pageUrl);
-    if (!url || new URL(url).origin !== new URL(pageUrl).origin) continue;
+    if (!url || siteHost(url) !== siteHost(pageUrl)) continue;
     const images = [
       ...new Set(
         parsed.data.images
@@ -64,7 +69,6 @@ export function productPageUrls(
   links: string[] | undefined,
   websiteUrl: string,
 ) {
-  const origin = new URL(websiteUrl).origin;
   return [
     ...new Set(
       (links ?? [])
@@ -73,7 +77,7 @@ export function productPageUrls(
         .filter((url): url is string =>
           Boolean(
             url &&
-              new URL(url).origin === origin &&
+              siteHost(url) === siteHost(websiteUrl) &&
               url !== websiteUrl &&
               /\/(?:products?|shop)\/[^/?#]+/i.test(new URL(url).pathname),
           ),
