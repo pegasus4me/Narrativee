@@ -1,8 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "../auth/auth";
 import { brand, brandBrainAsset, brandProduct } from "../auth/schema/schema";
-import { FirecrawlClient } from "../analysis/firecrawl.client";
+import {
+  FirecrawlClient,
+  MAX_EXTRACTED_PRODUCTS,
+} from "../analysis/firecrawl.client";
 import { BrainError } from "./brain-http";
 import { downloadWebsiteImage } from "./website-image";
 import { uploadAsset, removeAsset } from "./storage";
@@ -45,7 +48,7 @@ async function extract(brandId: string) {
   const homepage = await scraper.extractInitialProducts(record.url);
   const candidates = websiteProducts(homepage, record.url);
   const warnings: string[] = [];
-  if (candidates.length < 4) {
+  if (candidates.length < MAX_EXTRACTED_PRODUCTS) {
     const pages = productPageUrls(homepage.links, record.url);
     const results = await Promise.allSettled(
       pages.map(async (url) =>
@@ -67,7 +70,7 @@ async function extract(brandId: string) {
           (other) => other.name.toLowerCase() === product.name.toLowerCase(),
         ) === index,
     )
-    .slice(0, 4);
+    .slice(0, MAX_EXTRACTED_PRODUCTS);
   let imported = 0;
   let photos = 0;
   for (const product of unique) {
@@ -79,7 +82,6 @@ async function extract(brandId: string) {
         .for("update")
         .limit(1);
       if (!owner) throw new BrainError(404, "Brand not found");
-      // Include archived products so extraction never restores a removed product.
       const [existing] = await tx
         .select()
         .from(brandProduct)
@@ -90,6 +92,24 @@ async function extract(brandId: string) {
           ),
         )
         .limit(1);
+      if (existing?.archivedAt) {
+        // Extraction is an explicit request, so it brings back a removed product and the photos removed with it.
+        const [restored] = await tx
+          .update(brandProduct)
+          .set({ archivedAt: null, updatedAt: new Date() })
+          .where(eq(brandProduct.id, existing.id))
+          .returning();
+        await tx
+          .update(brandBrainAsset)
+          .set({ archivedAt: null })
+          .where(
+            and(
+              eq(brandBrainAsset.productId, existing.id),
+              gte(brandBrainAsset.archivedAt, existing.archivedAt),
+            ),
+          );
+        return { product: restored!, created: true };
+      }
       if (existing) return { product: existing, created: false };
       const [created] = await tx
         .insert(brandProduct)
@@ -101,7 +121,6 @@ async function extract(brandId: string) {
         .returning();
       return { product: created!, created: true };
     });
-    if (saved.product.archivedAt) continue;
     if (saved.created) imported++;
     if (!product.images.length)
       warnings.push(

@@ -15,7 +15,7 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 
 1. **Site analysis** (`analysis/`). A public URL is normalized and checked against the URL policy. Firecrawl scrapes it and an OpenAI synthesizer produces the brand diagnosis and the competitor research. Scans run in the background; `recoverInterruptedScans` restarts them after a crash or deploy. The homepage scrape and the discovery searches of the first onboarding scan are not charged to the customer.
 2. **Brand Brain import** (`brand-brain/website-sync.ts`). The completed analysis is turned into brain items (text, colors, fonts) and assets (images uploaded to storage). Concurrent syncs for the same brand share one promise. A failing image never drops the usable text. Archived findings are included in the import, so a finding the user removed stays removed.
-3. **Products and business context.** These are extracted from the website and edited by the user. Studio and the harness read them through `loadCampaignContext` / `BrandBrainContext`.
+3. **Products and business context.** These are extracted from the website and edited by the user. Extraction only runs when the user asks for it, so a removed product found again on the website is restored, with the photos removed alongside it; photos removed on their own stay removed, and existing products keep the user's edits. Studio and the harness read them through `loadCampaignContext` / `BrandBrainContext`.
 4. **Brand board** (`brand-board/`) is a CLI-only experiment. See its [README](../apps/backend/src/brand-board/README.md).
 
 ## Reference

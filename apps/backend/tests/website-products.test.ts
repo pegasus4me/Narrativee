@@ -93,7 +93,7 @@ test("Firecrawl product extraction requests bounded JSON fields and preserves ho
   assert.equal(
     typeof formats[1] === "object" &&
       formats[1].schema.properties.products.maxItems,
-    4,
+    10,
   );
   assert.deepEqual(requests[1]!.formats, [
     "markdown",
