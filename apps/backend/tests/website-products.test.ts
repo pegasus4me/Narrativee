@@ -102,3 +102,29 @@ test("Firecrawl product extraction requests bounded JSON fields and preserves ho
     "screenshot",
   ]);
 });
+
+test("website products on www belong to a brand saved without www", () => {
+  const products = websiteProducts(
+    {
+      json: {
+        products: [
+          {
+            name: "Collagen",
+            description: "Marine collagen.",
+            url: "https://www.shop.example/products/collagen",
+            images: [],
+          },
+        ],
+      },
+    },
+    "https://shop.example/",
+  );
+  assert.equal(products[0]?.url, "https://www.shop.example/products/collagen");
+  assert.deepEqual(
+    productPageUrls(
+      ["https://www.shop.example/products/collagen"],
+      "https://shop.example/",
+    ),
+    ["https://www.shop.example/products/collagen"],
+  );
+});
