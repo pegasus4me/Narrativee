@@ -343,8 +343,8 @@ const french: Record<string, string> = {
   Workspace: "Votre espace",
   "Your brand": "Votre marque",
   "Your products": "Vos produits",
-  "Extract up to four products from your website, including their titles, descriptions and photos. Review or edit them before continuing.":
-    "Extrayez jusqu’à quatre produits de votre site, avec leurs titres, descriptions et photos. Vérifiez ou modifiez-les avant de continuer.",
+  "Extract up to 10 products from your website, including their titles, descriptions and photos. Review or edit them before continuing.":
+    "Extrayez jusqu’à 10 produits de votre site, avec leurs titres, descriptions et photos. Vérifiez ou modifiez-les avant de continuer.",
   "Add your product titles, descriptions and photos so your designer can use them.":
     "Ajoutez les titres, descriptions et photos de vos produits pour que votre designer puisse les utiliser.",
   "Extract products": "Extraire les produits",

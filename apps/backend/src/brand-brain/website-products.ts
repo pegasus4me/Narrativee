@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { normalizePublicUrl } from "../analysis/url-policy";
-import type { FirecrawlDocument } from "../analysis/firecrawl.client";
+import {
+  MAX_EXTRACTED_PRODUCTS,
+  type FirecrawlDocument,
+} from "../analysis/firecrawl.client";
 
 const productInput = z.object({
   name: z.string().trim().min(1).max(160),
@@ -54,7 +57,7 @@ export function websiteProducts(
     )
       products.push({ ...parsed.data, url, images: images.slice(0, 3) });
   }
-  return products.slice(0, 4);
+  return products.slice(0, MAX_EXTRACTED_PRODUCTS);
 }
 
 export function productPageUrls(

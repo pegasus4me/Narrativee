@@ -2,7 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "../auth/auth";
 import { brand, brandBrainAsset, brandProduct } from "../auth/schema/schema";
-import { FirecrawlClient } from "../analysis/firecrawl.client";
+import {
+  FirecrawlClient,
+  MAX_EXTRACTED_PRODUCTS,
+} from "../analysis/firecrawl.client";
 import { BrainError } from "./brain-http";
 import { downloadWebsiteImage } from "./website-image";
 import { uploadAsset, removeAsset } from "./storage";
@@ -45,7 +48,7 @@ async function extract(brandId: string) {
   const homepage = await scraper.extractInitialProducts(record.url);
   const candidates = websiteProducts(homepage, record.url);
   const warnings: string[] = [];
-  if (candidates.length < 4) {
+  if (candidates.length < MAX_EXTRACTED_PRODUCTS) {
     const pages = productPageUrls(homepage.links, record.url);
     const results = await Promise.allSettled(
       pages.map(async (url) =>
@@ -67,7 +70,7 @@ async function extract(brandId: string) {
           (other) => other.name.toLowerCase() === product.name.toLowerCase(),
         ) === index,
     )
-    .slice(0, 4);
+    .slice(0, MAX_EXTRACTED_PRODUCTS);
   let imported = 0;
   let photos = 0;
   for (const product of unique) {

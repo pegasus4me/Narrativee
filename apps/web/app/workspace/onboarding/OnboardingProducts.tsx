@@ -41,7 +41,7 @@ export default function OnboardingProducts({
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           {t(
             website
-              ? "Extract up to four products from your website, including their titles, descriptions and photos. Review or edit them before continuing."
+              ? "Extract up to 10 products from your website, including their titles, descriptions and photos. Review or edit them before continuing."
               : "Add your product titles, descriptions and photos so your designer can use them.",
           )}
         </p>
