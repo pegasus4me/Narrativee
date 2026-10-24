@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import landingWorkspace from "public/landing-workspace.png";
 import Header from "./components/commons/Header";
+import FinalCallToAction from "./components/landing/FinalCallToAction";
+import PromiseContrast from "./components/landing/PromiseContrast";
+import ResultsLoop from "./components/landing/ResultsLoop";
 import StartCreatingLink from "./components/landing/StartCreatingLink";
 import VisitorStats from "./components/landing/VisitorStats";
+import { WorkflowDemo } from "./components/landing/workflow-demo";
 import { useLanguage } from "./components/providers/language-context";
 import {
   socialPlatformBackgrounds,
@@ -14,20 +17,26 @@ import {
 
 const steps = [
   {
-    title: "Never re-explain your brand",
-    copy: "Brand Brain keeps your products, rules, audience and confirmed preferences, so every campaign starts from what makes your brand yours.",
+    title: "Drop your website",
+    copy: "Narrativee reads your site and builds your Brand Brain: products, colors, fonts and tone.",
   },
   {
-    title: "Brief once",
-    copy: "Choose the objective, market, dates and offer. Each creative file inherits them for the product you want to advertise.",
+    title: "Say what the campaign is for",
+    copy: "Pick an objective and a product. That is the whole brief.",
   },
   {
-    title: "Know what to say before you design",
-    copy: "Your strategist studies competitor ads and your product, then proposes creative angles. You keep the ones worth pursuing.",
+    title: "Study what wins in your market",
+    isWide: true,
+    copy: "Competitor ads from the Meta Ad Library, ranked by reach, run time and variants, become 3 to 5 proposed angles.",
   },
   {
-    title: "Ads ready to launch",
-    copy: "Your creative agent turns each approved angle into ads built on your brand. Refine them in Studio and keep the ones you will run.",
+    title: "Keep the angles worth running",
+    copy: "Select or reject each angle. Your choices shape the next run.",
+  },
+  {
+    title: "Get ads ready to launch",
+    isWide: true,
+    copy: "Ads in your brand, in every Meta format, with their ad copy.",
   },
 ];
 
@@ -35,22 +44,22 @@ const questions = [
   {
     question: "What is Narrativee?",
     answer:
-      "Narrativee is a creative strategist for small businesses that run ads. Two agents work with you: one studies your market and proposes angles, the other turns the angles you approve into ad creatives built on your brand.",
+      "Narrativee turns your website into Meta ads built on what already works in your market. A research team studies your competitors' ads and proposes angles; a creative team turns the ones you pick into ads and their copy.",
   },
   {
     question: "How is it different from an image generator?",
     answer:
-      "A generator turns a product photo into an image. Narrativee decides what the ad should say first, using your Brand Brain and the ads your competitors run, and you approve the angles before any creative is made.",
+      "A generator turns a prompt into an image. Narrativee first finds the competitor ads that reach the most people and run the longest in your market, proposes angles from them, and only builds ads on the angles you approve.",
   },
   {
-    question: "Does it learn from my ad results?",
+    question: "Does it track my ad results?",
     answer:
-      "That is where Narrativee is heading. You can already connect your Meta ad account in read-only mode. Bringing each creative's results back into Narrativee, and learning from them for the next campaign, is still in development.",
+      "Yes. Connect your Meta ad account in read-only mode and Narrativee shows the results of each creative it made, so you know which angles to keep.",
   },
   {
     question: "Can I try it today?",
     answer:
-      "Create an account to try the beta. Scan your website, review your Brand Brain, create a campaign, then review the angles your strategist proposes before your creatives are made. Meta ads come first; other platforms will follow.",
+      "Create an account to try the beta: enter your website, create a campaign, pick the angles you like and get your first ads. Meta ads come first; other platforms will follow.",
   },
 ];
 
@@ -124,103 +133,60 @@ export default function Home(): React.ReactNode {
 
         <section
           className="relative left-1/2 mb-[110px] w-[min(calc(100vw-48px),1120px)] -translate-x-1/2 overflow-hidden rounded-xl md:mb-[155px]"
-          aria-label={t("Narrativee creative workspace")}
+          aria-label={t("From website to ads")}
         >
-          <Image
-            src={landingWorkspace}
-            alt="Narrativee Studio showing AI agents and two skincare campaign creatives"
-            sizes="(max-width: 1168px) calc(100vw - 48px), 1120px"
-            className="block h-auto w-full"
-          />
+          <WorkflowDemo />
         </section>
 
         <section
           id="features"
-          className="relative left-1/2 mb-[110px] w-screen -translate-x-1/2 scroll-mt-24 bg-[#111111] py-20 text-white md:mb-[155px] md:py-28"
+          className="relative left-1/2 mb-[110px] w-screen -translate-x-1/2 scroll-mt-24 bg-[#111111] py-16 text-white md:mb-[155px] md:py-20"
         >
-          <div className="mx-auto grid w-[calc(100%-48px)] grid-cols-1 gap-7 md:w-[min(60%,1120px)] md:grid-cols-2 md:gap-6">
-            <div className="max-w-[420px]">
-              <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-white md:text-[calc(2.75rem+1px)]">
-                {t("Your next campaign, without the blank page")}
+          <ol className="mx-auto m-0 grid w-[calc(100%-48px)] list-none grid-cols-1 gap-x-14 gap-y-9 p-0 md:w-[min(80%,1120px)] md:grid-cols-3 md:gap-y-16">
+            <li className="md:col-span-2">
+              <h2 className="m-0 max-w-[560px] text-4xl font-medium leading-[1.1] tracking-[-0.035em] text-white md:text-[calc(3.25rem+1px)]">
+                {t("Your website in. Ads ready to launch out.")}
               </h2>
-            </div>
-            <ol className="m-0 max-w-[720px] list-none p-0">
-              {steps.map((step, index) => (
-                <li
-                  className="pb-[21px] md:pb-[27px] mb-[25px] md:mb-[34px] last:mb-0 border-b border-[#333333]"
-                  key={step.title}
+            </li>
+            {steps.map((step, index) => (
+              <li
+                key={step.title}
+                className={step.isWide ? "md:col-span-2" : undefined}
+              >
+                <span
+                  aria-hidden="true"
+                  className="block text-[40px] font-medium leading-none tracking-[-0.05em] text-[#2e2e2e] md:text-[72px]"
                 >
-                  <div className="mb-[5px] text-[21px] md:text-[23px] font-[550] text-[#f3f3f3]">
-                    <span className="mr-3 text-[#737373]">{index + 1}</span>
-                    {t(step.title)}
-                  </div>
-                  <p className="m-0 max-w-[610px] text-[18px] md:text-[20px] font-medium leading-[1.5] text-[#a3a3a3]">
-                    {t(step.copy)}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3
+                  className={`m-0 mt-3 font-[550] tracking-[-0.025em] text-[#f3f3f3] ${
+                    step.isWide
+                      ? "text-[24px] md:text-[32px] leading-[1.15]"
+                      : "text-[19px] md:text-[21px] leading-[1.25]"
+                  }`}
+                >
+                  {t(step.title)}
+                </h3>
+                <p
+                  className={`m-0 mt-2 font-medium leading-[1.45] text-[#8a8a8a] ${
+                    step.isWide
+                      ? "max-w-[520px] text-[17px] md:text-[19px]"
+                      : "max-w-[300px] text-[16px]"
+                  }`}
+                >
+                  {t(step.copy)}
+                </p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section
-          id="solution"
-          className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6"
-        >
-          <div className="max-w-[420px]">
-            <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
-              {t("Ads with a reason to work")}
-            </h2>
-          </div>
-          <div className="md:col-start-2 max-w-[690px]">
-            <p className="m-0 text-[20px] md:text-[23px] font-medium tracking-[-0.02em] leading-[1.5] text-[#595959]">
-              {t(
-                "Any assistant can turn a product photo into an ad. Narrativee decides what the ad should say first, from what your market already responds to and what your brand stands for, so every creative carries a clear angle instead of a guess.",
-              )}
-            </p>
-          </div>
-        </section>
+        <PromiseContrast />
 
-        <section className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6">
-          <div className="max-w-[420px]">
-            <h2 className="m-0 text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
-              {t("Better ads with every campaign")}
-            </h2>
-          </div>
-          <div className="md:col-start-2 max-w-[690px]">
-            <div className="mb-4 text-sm uppercase tracking-[0.08em] text-[#666666]">
-              {t("In development")}
-            </div>
-            <p className="m-0 text-[20px] md:text-[23px] font-medium tracking-[-0.02em] leading-[1.5] text-[#595959]">
-              {t(
-                "Connect your Meta ad account. Once your creatives are live, their results will come back to Narrativee, so the next angles start from what worked for your brand.",
-              )}
-            </p>
-          </div>
-        </section>
+        <ResultsLoop />
 
-        <section
-          id="get-started"
-          className="mb-[110px] md:mb-[155px] scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6"
-        >
-          <h2 className="m-0 max-w-[420px] text-4xl font-medium leading-[1.15] tracking-[-0.035em] text-[#171717] md:text-[calc(2.75rem+1px)]">
-            {t("Agency-level creative, without the agency")}
-          </h2>
-          <div className="md:col-start-2 max-w-[700px]">
-            <p className="m-0 mb-[26px] text-[20px] md:text-[22px] leading-[1.5] text-[#595959]">
-              {t(
-                "Bring your website and your next campaign. Your strategist and creative agents work with you in one workspace, and you stay the creative director.",
-              )}
-            </p>
-            <StartCreatingLink
-              location="footer"
-              websiteInput
-              className="inline-flex items-center rounded-full px-6 py-3 text-base font-semibold text-white"
-            >
-              {t("Start my first campaign →")}
-            </StartCreatingLink>
-          </div>
-        </section>
+        <FinalCallToAction />
 
         <section
           className="mb-[110px] md:mb-[155px] scroll-mt-12 grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-6"
