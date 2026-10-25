@@ -10,7 +10,7 @@ Campaign folders are created in two steps: name, then one selected business obje
 
 ## Local setup
 
-This milestone is deliberately local-only: the harness refuses production mode and remote database hosts. The configured Trigger project is [Narrativee](https://cloud.trigger.dev/orgs/we-do-bd96/projects/narrativee-_6Zl/env/dev/runs), reference `proj_uclnpbyzigdcivkwdzfc`, matching the supplied development API key. The CLI account must also have access to this project to run its development worker.
+In development the harness only runs against local Postgres: it refuses a missing or remote `LOCAL_DATABASE_URL`, so a laptop can never write runs into a hosted database. Hosted environments (`NODE_ENV=production` or `RENDER=true`) run it on `DATABASE_URL`, the same rule the shared pool in `auth/auth.ts` uses; see [Production](#production). The configured Trigger project is [Narrativee](https://cloud.trigger.dev/orgs/we-do-bd96/projects/narrativee-_6Zl/env/dev/runs), reference `proj_uclnpbyzigdcivkwdzfc`, matching the supplied development API key. The CLI account must also have access to this project to run its development worker.
 
 All development database work uses `LOCAL_DATABASE_URL`. Keep it pointed at Docker Postgres, e.g. `postgresql://postgres:password@127.0.0.1:5432/postgres`. Check the selected host before applying migrations. Migration `0030_creative_harness.sql` is registered in `db:migrate-brands`.
 
@@ -32,6 +32,15 @@ pnpm dlx trigger.dev@4.7.5 dev --config trigger.config.ts --env-file .env
 ```
 
 The local worker must remain running for background work. Closing a browser tab does not stop it. Nothing here deploys a worker or syncs local environment variables to a hosted environment. Only the saved run UUID is passed to Trigger; the local worker loads product and research context from the local database.
+
+## Production
+
+The Launch research button is enabled only when the API reports the harness available: `TREG_TOKEN`, `TRIGGER_SECRET_KEY`, `TRIGGER_PROJECT_REF` and `OPENAI_API_KEY` are set and `DATABASE_URL` is present. A missing value keeps the button disabled with "Autonomous research is being set up."
+
+- **API (Render).** Set the four values above. `TRIGGER_SECRET_KEY` must be the Trigger **Production** key; a development key queues runs for a local `trigger.dev dev` worker that is not running.
+- **Worker (Trigger.dev Production).** Deploy from `apps/backend` with `pnpm dlx trigger.dev@4.7.5 deploy --config trigger.config.ts`. The worker loads everything from the database, so its environment needs `NODE_ENV=production`, `DATABASE_URL`, `TREG_TOKEN`, `OPENAI_API_KEY` and `META_ACCESS_TOKEN` (native Ad Library search; without it the agent falls back to paid treg providers). The hosted `DATABASE_URL` uses `sslmode=verify-full` with a CA file path; that file must exist in the worker image, or the URL must point to a path the worker can read.
+- **Connections.** Supabase session mode allows 15 clients. Each worker process opens up to 5, alongside the API, so keep worker concurrency low or move the worker to the transaction pooler.
+- **Database.** Migrations `0030_creative_harness.sql` and later must be applied (`pnpm --filter backend db:migrate-brands` against production).
 
 ## Execution and recovery
 
