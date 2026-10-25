@@ -65,6 +65,23 @@ export function websiteProducts(
   return products.slice(0, MAX_EXTRACTED_PRODUCTS);
 }
 
+/**
+ * Returns the description a product's own page gives it, or null when the page does not list it.
+ * Listing cards often show only a badge or tagline, so the product page is the better source.
+ */
+export function pageDescription(
+  card: WebsiteProduct,
+  pageProducts: readonly WebsiteProduct[],
+): string | null {
+  const match =
+    pageProducts.find((product) => product.url === card.url) ??
+    pageProducts.find(
+      (product) => product.name.toLowerCase() === card.name.toLowerCase(),
+    ) ??
+    (pageProducts.length === 1 ? pageProducts[0] : undefined);
+  return match?.description ?? null;
+}
+
 export function productPageUrls(
   links: string[] | undefined,
   websiteUrl: string,

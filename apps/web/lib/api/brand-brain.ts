@@ -125,7 +125,12 @@ export const createBrandProduct = (
     headers: { "Content-Type": "application/json" },
   });
 export const extractBrandProducts = (brandId: string) =>
-  request<{ imported: number; photos: number; warnings: string[] }>(
+  request<{
+    imported: number;
+    refreshed: number;
+    photos: number;
+    warnings: string[];
+  }>(
     brandId,
     "/products/extract",
     { method: "POST" },

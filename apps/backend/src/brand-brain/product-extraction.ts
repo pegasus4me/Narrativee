@@ -10,6 +10,7 @@ import { BrainError } from "./brain-http";
 import { downloadWebsiteImage } from "./website-image";
 import { uploadAsset, removeAsset } from "./storage";
 import {
+  pageDescription,
   productPageUrls,
   websiteProducts,
   type WebsiteProduct,
@@ -17,7 +18,12 @@ import {
 
 const extractions = new Map<
   string,
-  Promise<{ imported: number; photos: number; warnings: string[] }>
+  Promise<{
+    imported: number;
+    refreshed: number;
+    photos: number;
+    warnings: string[];
+  }>
 >();
 
 export function extractBrandProducts(brandId: string) {
@@ -48,8 +54,10 @@ async function extract(brandId: string) {
   const homepage = await scraper.extractInitialProducts(record.url);
   const candidates = websiteProducts(homepage, record.url);
   const warnings: string[] = [];
+  const visitedPages = new Set([record.url]);
   if (candidates.length < MAX_EXTRACTED_PRODUCTS) {
     const pages = productPageUrls(homepage.links, record.url);
+    for (const page of pages) visitedPages.add(page);
     const results = await Promise.allSettled(
       pages.map(async (url) =>
         websiteProducts(await scraper.extractInitialProducts(url), url),
@@ -71,9 +79,15 @@ async function extract(brandId: string) {
         ) === index,
     )
     .slice(0, MAX_EXTRACTED_PRODUCTS);
+  const detailed = await Promise.all(
+    unique.map((product) =>
+      withPageDescription(scraper, product, visitedPages, warnings),
+    ),
+  );
   let imported = 0;
+  let refreshed = 0;
   let photos = 0;
-  for (const product of unique) {
+  for (const product of detailed) {
     const saved = await db.transaction(async (tx) => {
       const [owner] = await tx
         .select({ id: brand.id })
@@ -92,11 +106,19 @@ async function extract(brandId: string) {
           ),
         )
         .limit(1);
+      // shortcut: an unedited import is recognised by still matching the listing card text,
+      // so a description taken from an earlier page read is not refreshed when the site changes it.
+      const description =
+        existing &&
+        existing.description === product.cardDescription &&
+        existing.description !== product.description
+          ? product.description
+          : existing?.description;
       if (existing?.archivedAt) {
         // Extraction is an explicit request, so it brings back a removed product and the photos removed with it.
         const [restored] = await tx
           .update(brandProduct)
-          .set({ archivedAt: null, updatedAt: new Date() })
+          .set({ archivedAt: null, description, updatedAt: new Date() })
           .where(eq(brandProduct.id, existing.id))
           .returning();
         await tx
@@ -110,6 +132,14 @@ async function extract(brandId: string) {
           );
         return { product: restored!, created: true };
       }
+      if (existing && description !== existing.description) {
+        const [updated] = await tx
+          .update(brandProduct)
+          .set({ description, updatedAt: new Date() })
+          .where(eq(brandProduct.id, existing.id))
+          .returning();
+        return { product: updated!, created: false, refreshed: true };
+      }
       if (existing) return { product: existing, created: false };
       const [created] = await tx
         .insert(brandProduct)
@@ -122,6 +152,7 @@ async function extract(brandId: string) {
       return { product: created!, created: true };
     });
     if (saved.created) imported++;
+    if ("refreshed" in saved) refreshed++;
     if (!product.images.length)
       warnings.push(
         `No product photos were found for ${product.name}. You can add photos manually.`,
@@ -137,7 +168,30 @@ async function extract(brandId: string) {
       }
     }
   }
-  return { imported, photos, warnings };
+  return { imported, refreshed, photos, warnings };
+}
+
+// Reads the product's own page for its description; the card text is kept to recognise unedited imports.
+async function withPageDescription(
+  scraper: FirecrawlClient,
+  product: WebsiteProduct,
+  visitedPages: ReadonlySet<string>,
+  warnings: string[],
+): Promise<WebsiteProduct & { cardDescription: string }> {
+  const card = { ...product, cardDescription: product.description };
+  if (visitedPages.has(product.url)) return card;
+  try {
+    const page = websiteProducts(
+      await scraper.extractInitialProducts(product.url),
+      product.url,
+    );
+    return { ...card, description: pageDescription(product, page) ?? product.description };
+  } catch {
+    warnings.push(
+      `The product page of ${product.name} could not be read, so its listing description is used.`,
+    );
+    return card;
+  }
 }
 
 async function importPhoto(

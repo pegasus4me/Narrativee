@@ -353,6 +353,8 @@ const french: Record<string, string> = {
     "Lecture des fiches produits et enregistrement des photos. Cela peut prendre une minute.",
   "Products and photos are saved in Brand Brain.":
     "Les produits et leurs photos sont enregistrés dans Brand Brain.",
+  "Product descriptions were updated from their product pages.":
+    "Les descriptions des produits ont été mises à jour depuis leurs fiches produits.",
   "No new products were found. You can add a product manually below.":
     "Aucun nouveau produit trouvé. Vous pouvez ajouter un produit manuellement ci-dessous.",
   "Could not extract products. Please try again.":
