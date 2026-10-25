@@ -1339,14 +1339,15 @@ export async function runHarnessEngine(options: {
                 throw new Error(
                   "Creative patterns must cite selected ads and URLs returned by research.",
                 );
-            for (const signal of analysis.performanceSignals) {
+            // One unverifiable metric must not discard the whole analysis; it is dropped and reported.
+            const performanceProblem = (
+              signal: CompetitiveAnalysis["performanceSignals"][number],
+            ): string | null => {
               const excerpt = signal.evidenceExcerpt
                 .replace(/\s+/g, " ")
                 .toLowerCase();
               if (!excerpt.includes(signal.value.toLowerCase()))
-                throw new Error(
-                  "A published performance value must appear in its exact evidence excerpt.",
-                );
+                return "The value does not appear in its evidence excerpt.";
               const sourcedExcerpt = Object.values(state.results).some(
                 (output) => {
                   const normalized = output
@@ -1360,10 +1361,19 @@ export async function runHarnessEngine(options: {
                 },
               );
               if (!knownSources.has(signal.sourceUrl) || !sourcedExcerpt)
-                throw new Error(
-                  "Performance metrics must cite a research URL and include an exact excerpt found in its collected evidence.",
-                );
-            }
+                return "The excerpt was not found in the evidence collected from this research URL.";
+              return null;
+            };
+            const skippedPerformanceSignals =
+              analysis.performanceSignals.flatMap((signal) => {
+                const reason = performanceProblem(signal);
+                return reason
+                  ? [{ metric: signal.metric, value: signal.value, reason }]
+                  : [];
+              });
+            analysis.performanceSignals = analysis.performanceSignals.filter(
+              (signal) => !performanceProblem(signal),
+            );
             for (const opportunity of analysis.opportunities)
               if (opportunity.sourceUrls.some((url) => !knownSources.has(url)))
                 throw new Error(
@@ -1423,6 +1433,11 @@ export async function runHarnessEngine(options: {
               ...analysis,
               coverage: state.competitiveCoverage,
               note: "Evidence coverage measures research completeness, not competitor ad performance or quality.",
+              ...(skippedPerformanceSignals.length > 0 && {
+                skippedPerformanceSignals,
+                skippedNote:
+                  "These metrics were left out because their value or excerpt is not in the collected evidence. The analysis is saved without them; continue with the next step.",
+              }),
             };
             break;
           }
