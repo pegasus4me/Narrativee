@@ -83,6 +83,17 @@ export type CreativeRun = {
       signal: { basis: "eu_reach"; euReach: number } | { basis: "delivery" };
     }>;
   } | null;
+  /** Spend range implied by Meta EU reach and a market CPM band; an estimate, not reported spend. */
+  spendEstimate?: {
+    cpmMarket: string;
+    cpmEur: { low: number; high: number };
+    ads: Array<{
+      adId: string;
+      advertiser: string;
+      euReach: number;
+      spendEur: { low: number; high: number };
+    }>;
+  } | null;
   competitiveCoverage?: {
     score: number;
     label: "low" | "partial" | "strong";
