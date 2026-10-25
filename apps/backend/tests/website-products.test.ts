@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  pageDescription,
   productPageUrls,
   websiteProducts,
 } from "../src/brand-brain/website-products";
@@ -127,4 +128,39 @@ test("website products on www belong to a brand saved without www", () => {
     ),
     ["https://www.shop.example/products/collagen"],
   );
+});
+
+test("a product's own page description replaces its listing card badge", () => {
+  const card = {
+    name: "Créatine Glow™",
+    description: "Vitamines B6 & B12 incluses",
+    url: "https://shop.example/products/creatine-glow",
+    images: [],
+  };
+  const page = (name: string, url: string, description: string) => ({
+    name,
+    description,
+    url,
+    images: [],
+  });
+  const related = page(
+    "Omega 3",
+    "https://shop.example/products/omega-3",
+    "Huile de poisson en gélules.",
+  );
+  assert.equal(
+    pageDescription(card, [
+      related,
+      page("Creatine Glow", card.url, "Créatine en poudre pour femmes, 3 g par jour."),
+    ]),
+    "Créatine en poudre pour femmes, 3 g par jour.",
+  );
+  assert.equal(
+    pageDescription(card, [
+      related,
+      page("créatine glow™", "https://shop.example/x", "Matched by name."),
+    ]),
+    "Matched by name.",
+  );
+  assert.equal(pageDescription(card, [related, { ...related, name: "Zinc" }]), null);
 });

@@ -78,7 +78,9 @@ export function ProductExtractor({
             {t(
               result.imported || result.photos
                 ? "Products and photos are saved in Brand Brain."
-                : "No new products were found. You can add a product manually below.",
+                : result.refreshed
+                  ? "Product descriptions were updated from their product pages."
+                  : "No new products were found. You can add a product manually below.",
             )}
           </p>
           {result.warnings.map((warning, index) => (

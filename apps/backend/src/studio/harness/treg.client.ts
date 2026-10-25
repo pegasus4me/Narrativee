@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizePublicUrl } from "../../analysis/url-policy";
 import type { ResearchAd, ResearchEndpoint, Source } from "./harness.schema";
+import { HarnessLimitError } from "./harness.progress";
 
 export const AD_LIBRARY_CAPABILITIES = new Set([
   "meta-ads.library.search",
@@ -328,6 +329,11 @@ export class TregClient {
     )
       throw new Error(
         "Research usage could not be reconciled. This run needs review.",
+      );
+    // A rejected server credential fails every provider, so retrying only burns the run.
+    if (response.status === 401)
+      throw new HarnessLimitError(
+        "Research is unavailable: the research provider rejected Narrativee's server credential (TREG_TOKEN). Your evidence is saved; resume once it is fixed.",
       );
     const raw = await response.json().catch(() => null);
     const safe = clean(raw) as Record<string, unknown> | null;

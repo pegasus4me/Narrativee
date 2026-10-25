@@ -200,6 +200,29 @@ test("a competitive analysis waits for web discovery and several named ad search
   );
 });
 
+test("a rejected Treg credential stops the run at once instead of stalling", async () => {
+  process.env.TREG_TOKEN = "expired-token";
+  const treg = new TregClient(async () =>
+    Response.json({ detail: "invalid token" }, { status: 401 }),
+  );
+  await assert.rejects(
+    runHarnessEngine({
+      runId: "gates",
+      userId: "owner",
+      objective: "Launch Daily Greens",
+      budgetMicro: 250_000,
+      context,
+      state: initialState(),
+      treg,
+      save: async () => {},
+      active: async () => {},
+      meterResearch: async (_, work) => work(),
+      respond: scriptedLead([["search_web", { query: "poudres greens" }]]),
+    }),
+    /rejected Narrativee's server credential/,
+  );
+});
+
 test("search_web routes through Treg and counts as competitor discovery", async () => {
   process.env.TREG_TOKEN = "test-token";
   let requested: { path: string; body: unknown } | undefined;
@@ -382,6 +405,49 @@ test("a reject verdict removes a selected ad without needing evidence", async ()
   );
   assert.deepEqual(state.competitorAds, []);
   assert.equal(state.competitiveAnalysis, undefined);
+});
+
+test("one bad ad verdict is skipped instead of failing the whole selection", async () => {
+  const state = initialState();
+  const otherAd = { ...competitorAd, id: "222", text: "Autre marque, shaker" };
+  state.results.ads = JSON.stringify({ ads: [competitorAd, otherAd] });
+  const requests: Parameters<AgentRespond>[0][] = [];
+  await runScript(
+    state,
+    scriptedLead(
+      [
+        [
+          "select_competitor_ads",
+          {
+            ads: [
+              {
+                id: competitorAd.id,
+                relationship: "direct",
+                relevance: "Sells a greens powder in France.",
+                evidenceExcerpt: "poudre de super greens",
+              },
+              {
+                id: otherAd.id,
+                relationship: "direct",
+                relevance: "Claims a greens powder with an invented excerpt.",
+                evidenceExcerpt: "not in the ad",
+              },
+            ],
+          },
+        ],
+      ],
+      (request) => requests.push(request),
+    ),
+  );
+  assert.deepEqual(
+    state.competitorAds?.map((ad) => ad.id),
+    [competitorAd.id],
+  );
+  const result = JSON.parse(state.results["call-1"]!);
+  assert.equal(result.error, undefined);
+  assert.equal(result.skipped[0].id, otherAd.id);
+  // The forced selection handoff ends once a selection call succeeds.
+  assert.ok(requests[1]!.tools.length > 1);
 });
 
 test("advertiser ad search asks for one brand's ads in the campaign country", async () => {
