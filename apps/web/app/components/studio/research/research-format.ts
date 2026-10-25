@@ -1,3 +1,4 @@
+import type { AdSignalStat } from "@/lib/api/harness";
 import type { AppLanguage } from "../../providers/language-context";
 
 const LOCALES: Readonly<Record<AppLanguage, string>> = {
@@ -59,4 +60,20 @@ export function hostOf(url: string): string {
   } catch {
     return url;
   }
+}
+
+const TRANSLATED_SIGNAL_KINDS: ReadonlySet<AdSignalStat["kind"]> = new Set([
+  "format",
+  "offer",
+  "cta",
+]);
+
+/** Harness-named signals are translated; keywords, phrases and themes stay in the ad's language. */
+export function signalLabel(
+  signal: AdSignalStat,
+  t: (text: string) => string,
+): string {
+  return TRANSLATED_SIGNAL_KINDS.has(signal.kind)
+    ? t(signal.label)
+    : signal.label;
 }

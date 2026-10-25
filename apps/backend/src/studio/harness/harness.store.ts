@@ -225,6 +225,7 @@ export function publicRun(run: HarnessRun | null) {
         competitorAds: run.checkpoint.competitorAds ?? [],
         competitiveAnalysis: run.checkpoint.competitiveAnalysis ?? null,
         adRanking: run.checkpoint.adRanking ?? null,
+        adAnalytics: run.checkpoint.adAnalytics ?? null,
         spendEstimate: estimateCompetitorSpend(
           run.checkpoint.competitorAds ?? [],
           run.context.market,
