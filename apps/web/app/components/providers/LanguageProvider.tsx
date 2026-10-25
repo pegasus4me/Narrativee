@@ -747,8 +747,6 @@ const french: Record<string, string> = {
   "Try adjusting your search terms or clearing format filters.":
     "Modifiez votre recherche ou effacez les filtres de format.",
   "Reset filters": "Réinitialiser les filtres",
-  "Included image models": "Modèles d’image inclus",
-  "Access to all {count} models": "Accès aux {count} modèles",
   "Your brief is still here.": "Votre brief est toujours là.",
   "Attach a photo of this product before generating.":
     "Ajoutez une photo de ce produit avant de générer.",
