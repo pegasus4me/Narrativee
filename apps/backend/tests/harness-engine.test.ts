@@ -320,6 +320,25 @@ test("development harnesses refuse missing or remote local-database overrides", 
   );
 });
 
+test("hosted harnesses run on DATABASE_URL", () => {
+  assert.doesNotThrow(() =>
+    assertHarnessDatabase({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgres://db.example/prod",
+    }),
+  );
+  assert.doesNotThrow(() =>
+    assertHarnessDatabase({
+      RENDER: "true",
+      DATABASE_URL: "postgres://db.example/prod",
+    }),
+  );
+  assert.throws(
+    () => assertHarnessDatabase({ NODE_ENV: "production" }),
+    /requires DATABASE_URL/,
+  );
+});
+
 test("the autonomous loop researches, delegates, validates citations and checkpoints proposals", async () => {
   process.env.TREG_TOKEN = "test-token";
   const f = fixture();
