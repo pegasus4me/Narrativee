@@ -51,3 +51,6 @@ apps/backend/.env.billing.test
 
 # Local screenshots and lead exports, not part of the app
 outputs/
+# Added by Braintrust Wizard
+.env.braintrust
+.braintrust.json

@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { initLogger, wrapOpenAI } from "braintrust";
 import { AccessError } from "../billing/catalog";
 import { usageContext } from "./operations";
 import { rateFor, usageCost, type ProviderUsage } from "./model-rates";
@@ -6,11 +7,18 @@ import { recordCall, reserve } from "./ledger";
 import sharp from "sharp";
 import { imageOutputBound } from "./image-format";
 
+// Trace locally only: hosted environments must not send customer prompts to Braintrust.
+const isTraced = !(
+  process.env.NODE_ENV === "production" || process.env.RENDER === "true"
+);
+if (isTraced) initLogger({ projectName: "My Project" });
+
 // Meter at the SDK transport so structured parsers, nested agents and streams share accounting.
 export function meteredOpenAI(
   options: ConstructorParameters<typeof OpenAI>[0],
 ) {
-  return new OpenAI({ ...options, maxRetries: 0, fetch: meteredFetch });
+  const client = new OpenAI({ ...options, maxRetries: 0, fetch: meteredFetch });
+  return isTraced ? wrapOpenAI(client) : client;
 }
 export async function meteredFetch(
   input: string | Request | URL,
