@@ -25,11 +25,11 @@ import {
   reviewCreativeAngle,
   type CreativeRun,
 } from "@/lib/api/harness";
-import CreativeAngleReview from "./CreativeAngleReview";
 import { useAngleCreatives } from "./useAngleCreatives";
 import { topCompetitorHighlights } from "@/lib/angle-creative-brief";
 import CreativeAgentTeam from "./CreativeAgentTeam";
 import ResearchTimer from "./ResearchTimer";
+import { StudioResearchView } from "./research";
 
 const labels = {
   queued: "Research is queued",
@@ -39,34 +39,6 @@ const labels = {
   stopped: "Research paused",
   failed: "Research needs attention",
 };
-
-function formatResearchSummary(summary: string) {
-  const match =
-    /(?:\b(?:\d+|one|two|three|four|five)\s+)?distinct directions?:\s*(.*?)(?=\.\s|$)/i.exec(
-      summary,
-    );
-  if (!match || match.index === undefined) {
-    return { introduction: summary, directions: [], notes: [] };
-  }
-
-  const introduction = summary
-    .slice(0, match.index)
-    .trim()
-    .replace(/[.\s]+$/, "");
-  const directions = (match[1] ?? "")
-    .replace(/,\s+and\s+/i, ", ")
-    .split(/,\s+/)
-    .map((direction) => direction.trim())
-    .filter(Boolean);
-  const remaining = summary
-    .slice(match.index + match[0].length)
-    .trim()
-    .replace(/^[.!?\s]+/, "");
-  const notes =
-    remaining.match(/[^.!?]+[.!?]?/g)?.map((note) => note.trim()) ?? [];
-
-  return { introduction, directions, notes };
-}
 
 export default function CreativeHarness({
   projectId,
@@ -168,468 +140,40 @@ export default function CreativeHarness({
       setBusy(false);
     }
   }
-  const proposalSummary = run?.proposals
-    ? formatResearchSummary(run.proposals.summary)
-    : null;
-  const summaryEvidence = proposalSummary?.notes.find((note) =>
-    /evidence|ads?/i.test(note),
-  );
-  const summaryCaveats =
-    proposalSummary?.notes.filter((note) =>
-      /verified|invent|confirm|uncertain/i.test(note),
-    ) ?? [];
-  const summaryOtherNotes =
-    proposalSummary?.notes.filter(
-      (note) => note !== summaryEvidence && !summaryCaveats.includes(note),
-    ) ?? [];
-
   if (mode === "studio") {
     return (
-      <section
-        aria-label={t("Creative strategy")}
-        className="grid min-w-0 gap-6 xl:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.8fr)]"
+      <StudioResearchView
+        run={run}
+        isLoading={loading}
+        busy={busy}
+        canResume={available}
+        error={error}
+        timer={timer}
+        startedAt={startedAt}
+        angleCreatives={angleCreatives}
+        onStop={() =>
+          run &&
+          void perform(() => controlCreativeHarness(projectId, run.id, "stop"))
+        }
+        onResume={() =>
+          run &&
+          void perform(() =>
+            controlCreativeHarness(projectId, run.id, "resume"),
+          )
+        }
+        onGenerate={(angle) =>
+          run &&
+          void angleCreatives.generate(angle, topCompetitorHighlights(run))
+        }
+        onDecide={(angleId, decision, feedback) =>
+          run &&
+          void perform(() =>
+            reviewCreativeAngle(projectId, run.id, angleId, decision, feedback),
+          )
+        }
       >
-        <aside className="min-w-0 space-y-4 rounded-xl border border-border bg-background p-5">
-          <h2 className="text-sm font-semibold">{t("Research team")}</h2>
-          <CreativeAgentTeam
-            activeAgent={run?.status === "running" ? run.activeAgent : null}
-            startedAt={startedAt}
-          />
-          {loading ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t("Loading research…")}
-            </p>
-          ) : run ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5">
-                    {active && (
-                      <LoaderCircle
-                        size={15}
-                        className="animate-spin"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {timer}
-                  </span>
-                  <p
-                    role="status"
-                    className="flex items-center gap-2 text-sm font-medium"
-                  >
-                    {t(labels[run.status])}
-                  </p>
-                </div>
-                {active && (
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      void perform(() =>
-                        controlCreativeHarness(projectId, run.id, "stop"),
-                      )
-                    }
-                    className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm"
-                  >
-                    <Square size={13} /> {t("Stop")}
-                  </button>
-                )}
-                {["stopped", "failed"].includes(run.status) && (
-                  <button
-                    disabled={busy || !available}
-                    onClick={() =>
-                      void perform(() =>
-                        controlCreativeHarness(projectId, run.id, "resume"),
-                      )
-                    }
-                    className="rounded-lg border border-border px-3 py-1.5 text-sm disabled:opacity-40"
-                  >
-                    {t("Resume research")}
-                  </button>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {run.productName} · {run.objective}
-              </p>
-              {(run.error || error) && (
-                <p role="alert" className="text-sm text-destructive">
-                  {run.error ?? error}
-                </p>
-              )}
-              {!!run.events.length && (
-                <div>
-                  <h3 className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                    <span>{t("Research activity")}</span>
-                    <span className="rounded-full bg-muted px-2 py-0.5">
-                      {run.events.length}
-                    </span>
-                  </h3>
-                  <ol
-                    aria-label={t("Research activity")}
-                    className="mt-2 space-y-2"
-                  >
-                    {run.events.slice(-4).map((event, index) => (
-                      <li
-                        key={`${event.at}-${run.events.length - 4 + index}`}
-                        className="line-clamp-2 border-l border-border pl-3 text-xs leading-5 text-muted-foreground"
-                      >
-                        {event.message}
-                      </li>
-                    ))}
-                  </ol>
-                  {run.events.length > 4 && (
-                    <details className="mt-3">
-                      <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-                        {t("Show full activity log")}
-                      </summary>
-                      <ol className="mt-2 max-h-80 space-y-2 overflow-y-auto">
-                        {run.events.map((event, index) => (
-                          <li
-                            key={`${event.at}-${index}`}
-                            className="line-clamp-3 border-l border-border pl-3 text-xs leading-5 text-muted-foreground"
-                          >
-                            {event.message}
-                          </li>
-                        ))}
-                      </ol>
-                    </details>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {t(
-                "Launch research from the campaign workspace to see the agent activity here.",
-              )}
-            </p>
-          )}
-        </aside>
-        <div className="min-w-0 space-y-6">
-          {run?.competitiveAnalysis && (
-            <details className="rounded-lg border border-border bg-background p-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold">
-                <span>{t("Competitive analysis")}</span>
-                <span className="shrink-0 text-xs font-normal text-muted-foreground">
-                  {t("Evidence coverage")} {run.competitiveCoverage?.score ?? 0}
-                  %
-                </span>
-              </summary>
-              <div className="mt-4 space-y-4 text-sm">
-                <p className="text-muted-foreground">
-                  {run.competitiveAnalysis.summary}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t(
-                    "Coverage scores research completeness, not ad performance.",
-                  )}
-                </p>
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {t("Competitors reviewed")}
-                  </h3>
-                  <ul className="mt-2 space-y-2">
-                    {run.competitiveAnalysis.competitors.map((competitor) => (
-                      <li key={competitor.advertiser}>
-                        <span className="font-medium">
-                          {competitor.advertiser}
-                        </span>
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          {t(competitor.relationship)}
-                        </span>
-                        <p className="text-sm text-muted-foreground">
-                          {competitor.positioning}
-                        </p>
-                        <a
-                          href={competitor.sourceUrls[0]}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs underline underline-offset-2"
-                        >
-                          {t("Evidence source")}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                {!!run.competitiveAnalysis.creativePatterns.length && (
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("Creative patterns")}
-                    </h3>
-                    <ul className="mt-2 list-disc space-y-1 pl-5">
-                      {run.competitiveAnalysis.creativePatterns.map(
-                        (pattern) => (
-                          <li key={pattern.pattern}>
-                            <span className="font-medium">
-                              {pattern.pattern}:
-                            </span>{" "}
-                            <span className="text-muted-foreground">
-                              {pattern.observation}
-                            </span>
-                            <a
-                              href={pattern.sourceUrls[0]}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="ml-2 text-xs underline underline-offset-2"
-                            >
-                              {t("Source")}
-                            </a>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </div>
-                )}
-                {!!run.competitiveAnalysis.performanceSignals.length && (
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("Published performance signals")}
-                    </h3>
-                    <ul className="mt-2 space-y-2">
-                      {run.competitiveAnalysis.performanceSignals.map(
-                        (signal, index) => (
-                          <li
-                            key={`${signal.platform}-${signal.metric}-${index}`}
-                          >
-                            <span className="font-medium">
-                              {signal.platform} · {signal.metric}:{" "}
-                              {signal.value}
-                            </span>
-                            <p className="text-xs text-muted-foreground">
-                              {signal.qualification}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              “{signal.evidenceExcerpt}”
-                            </p>
-                            <a
-                              href={signal.sourceUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-xs underline underline-offset-2"
-                            >
-                              {t("Source")}
-                            </a>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </div>
-                )}
-                {!!run.competitiveAnalysis.opportunities.length && (
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("Creative opportunities")}
-                    </h3>
-                    <ul className="mt-2 list-disc space-y-1 pl-5">
-                      {run.competitiveAnalysis.opportunities.map((item) => (
-                        <li key={item.opportunity}>
-                          <span className="font-medium">
-                            {item.opportunity}
-                          </span>
-                          <p className="text-xs text-muted-foreground">
-                            {item.rationale}
-                          </p>
-                          <a
-                            href={item.sourceUrls[0]}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs underline underline-offset-2"
-                          >
-                            {t("Evidence source")}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {!!run.competitiveAnalysis.limitations.length && (
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {t("Evidence limits")}
-                    </h3>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-                      {run.competitiveAnalysis.limitations.map((limitation) => (
-                        <li key={limitation}>{limitation}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </details>
-          )}
-          {!!run?.competitorAds?.length && (
-            <section
-              aria-label={t("Competitor creatives")}
-              className="space-y-3"
-            >
-              <h2 className="text-sm font-semibold">
-                {t("Competitor creatives")}{" "}
-                <span className="text-muted-foreground">
-                  ({run.competitorAds.length})
-                </span>
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {run.competitorAds.slice(0, 6).map((ad) => (
-                  <article
-                    key={ad.id}
-                    className="min-w-0 overflow-hidden rounded-lg border border-border bg-background"
-                  >
-                    {ad.media[0] && (
-                      <a
-                        href={ad.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${t("View ad in Meta Ad Library")}: ${ad.advertiser}`}
-                      >
-                        <img
-                          src={ad.media[0]}
-                          alt=""
-                          loading="lazy"
-                          className="h-36 w-full object-cover"
-                        />
-                      </a>
-                    )}
-                    <div className="space-y-2 p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="truncate text-sm font-medium">
-                          {ad.advertiser}
-                        </h3>
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {ad.active === true
-                            ? t("Active")
-                            : ad.active === false
-                              ? t("Inactive")
-                              : t("Status unknown")}
-                        </span>
-                      </div>
-                      {ad.text && (
-                        <p className="line-clamp-3 whitespace-pre-line text-xs leading-5 text-muted-foreground">
-                          {ad.text}
-                        </p>
-                      )}
-                      {ad.startedAt && (
-                        <p className="text-xs text-muted-foreground">
-                          {t("Running since")} {ad.startedAt.slice(0, 10)}
-                        </p>
-                      )}
-                      <a
-                        href={ad.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block text-xs underline underline-offset-2"
-                      >
-                        {t("View in Meta Ad Library")}
-                      </a>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  "Active or long-running ads are visible examples; their presence does not prove performance.",
-                )}
-              </p>
-            </section>
-          )}
-          {active && !run?.competitorAds?.length && (
-            <p role="status" className="text-xs text-muted-foreground">
-              {t(
-                "Competitor creatives will appear here as the agents collect them.",
-              )}
-            </p>
-          )}
-          {run?.proposals ? (
-            <section aria-label={t("Proposed angles")} className="space-y-4">
-              <details className="group">
-                <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-                  {t("Research summary")}
-                </summary>
-                <div className="mt-3 max-w-3xl space-y-3 text-sm">
-                  {proposalSummary?.introduction && (
-                    <p className="text-muted-foreground">
-                      {proposalSummary.introduction}.
-                    </p>
-                  )}
-                  {!!proposalSummary?.directions.length && (
-                    <div>
-                      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {t("Proposed directions")}
-                      </h3>
-                      <ul className="mt-1 list-disc space-y-1 pl-5">
-                        {proposalSummary.directions.map((direction) => (
-                          <li key={direction}>{direction}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {summaryEvidence && (
-                    <p>
-                      <span className="font-medium">{t("Evidence")}: </span>
-                      {summaryEvidence}
-                    </p>
-                  )}
-                  {!!summaryCaveats.length && (
-                    <p>
-                      <span className="font-medium">
-                        {t("Needs confirmation")}:
-                      </span>
-                      {summaryCaveats.join(" ")}
-                    </p>
-                  )}
-                  {summaryOtherNotes.map((note) => (
-                    <p key={note} className="text-muted-foreground">
-                      {note}
-                    </p>
-                  ))}
-                </div>
-              </details>
-              <div>
-                <h2 className="text-sm font-semibold">
-                  {t("Proposed angles")}
-                </h2>
-              </div>
-              <div className="grid gap-4 lg:grid-cols-2">
-                {run.proposals.angles.map((angle) => (
-                  <CreativeAngleReview
-                    key={`${run.id}-${angle.id}`}
-                    angle={angle}
-                    saved={run.decisions[angle.id]}
-                    disabled={busy}
-                    creativeStatus={angleCreatives.statuses[angle.id]}
-                    generateDisabled={angleCreatives.isGenerating}
-                    onGenerate={() =>
-                      void angleCreatives.generate(
-                        angle,
-                        topCompetitorHighlights(run),
-                      )
-                    }
-                    onDecide={(decision, feedback) =>
-                      void perform(() =>
-                        reviewCreativeAngle(
-                          projectId,
-                          run.id,
-                          angle.id,
-                          decision,
-                          feedback,
-                        ),
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            </section>
-          ) : (
-            <p role="status" className="text-sm text-muted-foreground">
-              {run && active
-                ? t(
-                    "The agents are researching. Proposed angles will appear here.",
-                  )
-                : t("No proposed angles yet.")}
-            </p>
-          )}
-          {children}
-        </div>
-      </section>
+        {children}
+      </StudioResearchView>
     );
   }
 

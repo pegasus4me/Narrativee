@@ -92,30 +92,59 @@ export default function StudioVisualDisplay({
         creative.assetId === assetId ? { ...creative, isFavorite } : creative,
       ),
     );
-  const creativeGallery = visibleCreatives.length ? (
-    <div
-      aria-label={t("Creative variations")}
-      className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
+  const favoritesToggle = (
+    <button
+      type="button"
+      aria-pressed={showFavoritesOnly}
+      onClick={() => setShowFavoritesOnly((current) => !current)}
+      className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
+        showFavoritesOnly
+          ? "border-amber-500 bg-amber-50 text-amber-700"
+          : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+      }`}
     >
-      {visibleCreatives.map((creative) => (
-        <CreativeCard
-          key={creative.id}
-          creative={creative}
-          brandName={active?.name}
-          onFavoriteChange={(isFavorite) =>
-            markFavorite(creative.assetId, isFavorite)
-          }
-        />
-      ))}
-    </div>
-  ) : (
-    <div className="flex min-h-72 items-center justify-center text-muted-foreground">
-      {showFavoritesOnly ? t("No favorites yet") : t("No visuals yet")}
-    </div>
+      <Star size={15} fill={showFavoritesOnly ? "currentColor" : "none"} />
+      {t("Favorites only")}
+      <span className="text-xs">{favoriteCount}</span>
+    </button>
+  );
+  const creativeGallery = (
+    <section aria-labelledby="studio-creatives" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="studio-creatives" className="text-base font-semibold">
+          {t("Your creatives")}{" "}
+          <span className="font-normal text-muted-foreground">
+            ({creatives.length})
+          </span>
+        </h2>
+        {favoritesToggle}
+      </div>
+      {visibleCreatives.length ? (
+        <div
+          aria-label={t("Creative variations")}
+          className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {visibleCreatives.map((creative) => (
+            <CreativeCard
+              key={creative.id}
+              creative={creative}
+              brandName={active?.name}
+              onFavoriteChange={(isFavorite) =>
+                markFavorite(creative.assetId, isFavorite)
+              }
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
+          {showFavoritesOnly ? t("No favorites yet") : t("No visuals yet")}
+        </div>
+      )}
+    </section>
   );
 
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-9xl flex-col gap-6 p-6 md:p-10">
+    <main className="mx-auto flex min-h-full w-full max-w-9xl flex-col gap-8 p-6 md:p-10">
       <header className="flex items-center gap-3">
         {project?.campaignId && (
           <Link
@@ -127,25 +156,13 @@ export default function StudioVisualDisplay({
           </Link>
         )}
         <div>
-          <p className="text-xs text-muted-foreground">Studio</p>
-          <h1 className="text-xl font-semibold">
+          <p className="text-xs text-muted-foreground">
+            {t(project?.campaignId ? "Research and creatives" : "Studio")}
+          </p>
+          <h1 className="text-xl font-semibold tracking-tight">
             {project?.title ?? t("Creative library")}
           </h1>
         </div>
-        <button
-          type="button"
-          aria-pressed={showFavoritesOnly}
-          onClick={() => setShowFavoritesOnly((current) => !current)}
-          className={`ml-auto flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
-            showFavoritesOnly
-              ? "border-amber-500 bg-amber-50 text-amber-700"
-              : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
-        >
-          <Star size={16} fill={showFavoritesOnly ? "currentColor" : "none"} />
-          {t("Favorites only")}
-          <span className="text-xs">{favoriteCount}</span>
-        </button>
       </header>
       {project?.campaignId ? (
         <CreativeHarness
