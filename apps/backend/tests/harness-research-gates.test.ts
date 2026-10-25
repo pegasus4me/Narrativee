@@ -766,3 +766,21 @@ test("a category search lists which advertisers are active", async () => {
     { advertiser: "Panda Tea", ads: 1 },
   ]);
 });
+
+test("selecting ads saves competitor analytics, and resuming adds the analysis themes", async () => {
+  const state = stateWithObservedAd();
+  await runScript(state, scriptedLead([selectRivalAd]));
+  assert.equal(state.adAnalytics?.adCount, 1);
+  assert.deepEqual(
+    state.adAnalytics?.formats.map(({ label }) => label),
+    ["image"],
+  );
+  assert.match(state.results["call-1"]!, /"adAnalytics"/);
+
+  state.competitiveAnalysis = analysis;
+  await runScript(state, scriptedLead([]));
+  assert.deepEqual(
+    state.adAnalytics?.themes.map(({ label, adIds }) => [label, adIds]),
+    [["Daily routine", [competitorAd.id]]],
+  );
+});

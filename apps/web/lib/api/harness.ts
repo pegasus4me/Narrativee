@@ -14,6 +14,45 @@ export type CreativeAngle = {
   hypothesis: string;
   sourceUrls: string[];
 };
+/** A keyword, phrase, format, offer, CTA or theme shared by selected competitor ads. */
+export interface AdSignalStat {
+  kind: "keyword" | "phrase" | "format" | "offer" | "cta" | "theme";
+  label: string;
+  adIds: string[];
+  advertisers: string[];
+  /** Best investment rank among these ads; 1 is the creative competitors back most. */
+  bestRank: number;
+  averageRank: number;
+  euReach: number | null;
+  maxDaysRunning: number | null;
+  maxVariants: number;
+}
+/** Counts over the selected competitor ads tied to their investment rank; never conversions or money. */
+export interface AdAnalytics {
+  source: "competitors";
+  adCount: number;
+  keywords: AdSignalStat[];
+  phrases: AdSignalStat[];
+  hooks: Array<{
+    adId: string;
+    advertiser: string;
+    rank: number;
+    text: string;
+  }>;
+  formats: AdSignalStat[];
+  offers: AdSignalStat[];
+  ctas: AdSignalStat[];
+  themes: AdSignalStat[];
+  advertisers: Array<{
+    advertiser: string;
+    adCount: number;
+    bestRank: number;
+    formats: string[];
+    themes: string[];
+  }>;
+  topSignals: AdSignalStat[];
+  method: string[];
+}
 export type CreativeRun = {
   id: string;
   activeAgent: "sage" | "pixel" | null;
@@ -83,6 +122,7 @@ export type CreativeRun = {
       signal: { basis: "eu_reach"; euReach: number } | { basis: "delivery" };
     }>;
   } | null;
+  adAnalytics?: AdAnalytics | null;
   /** Spend range implied by Meta EU reach and a market CPM band; an estimate, not reported spend. */
   spendEstimate?: {
     cpmMarket: string;
