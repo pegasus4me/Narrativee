@@ -446,51 +446,128 @@ const french: Record<string, string> = {
     "Obtenez des publicités prêtes à lancer pour votre prochaine campagne, chacune construite sur un angle auquel votre marché réagit déjà. Sans agence, sans page blanche.",
   "Start my first campaign →": "Lancer ma première campagne →",
   "Social platforms": "Réseaux sociaux",
-  "Narrativee creative workspace": "Espace créatif Narrativee",
+  "From website to ads": "Du site aux publicités",
+  "Narrativee reads a website into a Brand Brain, studies the competitor ads with the most reach, proposes angles you select, turns them into Meta ads and tracks their results.":
+    "Narrativee lit un site pour construire un Brand Brain, étudie les publicités concurrentes qui touchent le plus de monde, propose des angles que vous sélectionnez, les transforme en publicités Meta et suit leurs résultats.",
+  "Product steps": "Étapes du produit",
+  Research: "Recherche",
+  Angles: "Angles",
+  Results: "Résultats",
+  "Reading glowskin.co": "Lecture de glowskin.co",
+  "Objective and product": "Objectif et produit",
+  "Ranking competitor ads from the Meta Ad Library":
+    "Classement des publicités concurrentes de la bibliothèque Meta",
+  "You keep the angles worth running":
+    "Vous gardez les angles qui valent le coup",
+  "Ads and Meta copy, in your brand":
+    "Publicités et textes Meta, à votre image",
+  "Meta results per creative": "Résultats Meta par création",
+  Colors: "Couleurs",
+  Fonts: "Typographies",
+  Tone: "Ton",
+  Warm: "Chaleureux",
+  Honest: "Sincère",
+  "No filter": "Sans filtre",
+  "Vitamin C serum": "Sérum vitamine C",
+  "Gentle cleanser": "Nettoyant doux",
+  "Starter kit": "Kit de départ",
+  "What is this campaign for?": "À quoi sert cette campagne ?",
+  "Product to advertise": "Produit à promouvoir",
+  Sales: "Ventes",
+  "Product launch": "Lancement de produit",
+  Leads: "Prospects",
+  Awareness: "Notoriété",
+  "United States": "États-Unis",
+  "−20% offer": "Offre −20 %",
+  Reach: "Portée",
+  Days: "Jours",
+  Variants: "Variantes",
+  "Ingredient science": "Science des ingrédients",
+  "Show 28 days of real skin, no filter.":
+    "Montrer 28 jours de vraie peau, sans filtre.",
+  "The whole routine in under 2 minutes.":
+    "Toute la routine en moins de 2 minutes.",
+  "15% vitamin C, explained by a chemist.":
+    "15 % de vitamine C, expliqués par un chimiste.",
+  "Based on": "Inspiré de",
+  Selected: "Sélectionné",
+  Rejected: "Rejeté",
+  "Your whole routine in under 2 minutes. 20% off this week.":
+    "Toute votre routine en moins de 2 minutes. −20 % cette semaine.",
+  "Best ROAS": "Meilleur ROAS",
+  "Angle: {angle}": "Angle : {angle}",
+  "Before / after": "Avant / après",
+  "Routine in 3 steps": "Routine en 3 étapes",
+  "28 days. Same mirror.": "28 jours. Même miroir.",
+  "Cleanse. Serum. Glow.": "Nettoyer. Sérum. Éclat.",
+  "Real skin, no filter. See what 4 weeks of Glowskin does.":
+    "Vraie peau, sans filtre. Voyez ce que 4 semaines de Glowskin changent.",
   "A creative designer alongside your team":
     "Un designer créatif aux côtés de votre équipe",
-  "Your next campaign, without the blank page":
-    "Votre prochaine campagne, sans page blanche",
-  "Never re-explain your brand": "Ne réexpliquez plus jamais votre marque",
-  "Brand Brain keeps your products, rules, audience and confirmed preferences, so every campaign starts from what makes your brand yours.":
-    "Brand Brain conserve vos produits, vos règles, votre audience et vos préférences confirmées : chaque campagne part de ce qui fait votre marque.",
-  "Brief once": "Un seul brief",
-  "Choose the objective, market, dates and offer. Each creative file inherits them for the product you want to advertise.":
-    "Choisissez l’objectif, le marché, les dates et l’offre. Chaque fichier créatif en hérite pour le produit à promouvoir.",
-  "Know what to say before you design": "Sachez quoi dire avant de créer",
-  "Your strategist studies competitor ads and your product, then proposes creative angles. You keep the ones worth pursuing.":
-    "Votre stratège étudie les publicités concurrentes et votre produit, puis propose des angles créatifs. Vous gardez ceux qui valent la peine.",
-  "Ads ready to launch": "Des publicités prêtes à lancer",
-  "Your creative agent turns each approved angle into ads built on your brand. Refine them in Studio and keep the ones you will run.":
-    "Votre agent créatif transforme chaque angle validé en publicités fidèles à votre marque. Affinez-les dans Studio et gardez celles que vous diffuserez.",
+  "Your website in. Ads ready to launch out.":
+    "Votre site en entrée. Des publicités prêtes à lancer en sortie.",
+  "Drop your website": "Déposez votre site",
+  "Narrativee reads your site and builds your Brand Brain: products, colors, fonts and tone.":
+    "Narrativee lit votre site et construit votre Brand Brain : produits, couleurs, typographies et ton.",
+  "Say what the campaign is for": "Dites à quoi sert la campagne",
+  "Pick an objective and a product. That is the whole brief.":
+    "Choisissez un objectif et un produit. C’est tout le brief.",
+  "Study what wins in your market": "On étudie ce qui marche sur votre marché",
+  "Competitor ads from the Meta Ad Library, ranked by reach, run time and variants, become 3 to 5 proposed angles.":
+    "Les publicités concurrentes de la bibliothèque Meta, classées par portée, durée et variantes, deviennent 3 à 5 angles proposés.",
+  "Keep the angles worth running": "Gardez les angles qui valent le coup",
+  "Select or reject each angle. Your choices shape the next run.":
+    "Sélectionnez ou rejetez chaque angle. Vos choix guident la prochaine recherche.",
+  "Get ads ready to launch": "Recevez des publicités prêtes à lancer",
+  "Ads in your brand, in every Meta format, with their ad copy.":
+    "Des publicités à votre image, dans chaque format Meta, avec leurs textes.",
+  "An ad that keeps running for months is an ad a competitor keeps paying for. Narrativee starts from those ads, not from a blank page.":
+    "Une publicité qui tourne depuis des mois est une publicité qu’un concurrent continue de payer. Narrativee part de ces publicités, pas d’une page blanche.",
+  "The usual way": "La méthode habituelle",
+  "With Narrativee": "Avec Narrativee",
+  "A blank prompt": "Un prompt vide",
+  "Competitor ads ranked by reach and run time":
+    "Les publicités concurrentes classées par portée et durée",
+  "An angle you guess": "Un angle deviné",
+  "3 to 5 angles, each with its source": "3 à 5 angles, chacun avec sa source",
+  "A brief to write": "Un brief à rédiger",
+  "An objective and a product": "Un objectif et un produit",
+  "Copy written after the visual": "Un texte écrit après le visuel",
+  "Meta ad copy with every ad": "Le texte d’annonce Meta avec chaque publicité",
+  "Connect your Meta ad account in read-only mode. Narrativee matches each ad to the creative it made.":
+    "Connectez votre compte publicitaire Meta en lecture seule. Narrativee relie chaque publicité à la création dont elle vient.",
+  "Launch.": "Lancez.",
+  "Measure.": "Mesurez.",
+  "Keep.": "Gardez.",
+  "Run your ads on Meta as usual.":
+    "Diffusez vos publicités sur Meta comme d’habitude.",
+  "Spend, purchases and ROAS come back for every creative, every day.":
+    "Dépenses, achats et ROAS remontent pour chaque création, chaque jour.",
+  "Your next campaign starts from the angles that sold.":
+    "Votre prochaine campagne part des angles qui ont vendu.",
+  "Your next campaign, ready to launch.":
+    "Votre prochaine campagne, prête à lancer.",
+  "Bring your website. Leave with ads built on what your market already responds to.":
+    "Apportez votre site. Repartez avec des publicités construites sur ce à quoi votre marché réagit déjà.",
+  Purchases: "Achats",
   "Ads with a reason to work":
     "Des publicités qui ont une raison de fonctionner",
-  "Any assistant can turn a product photo into an ad. Narrativee decides what the ad should say first, from what your market already responds to and what your brand stands for, so every creative carries a clear angle instead of a guess.":
-    "N’importe quel assistant peut transformer une photo produit en publicité. Narrativee décide d’abord de ce que la publicité doit dire, à partir de ce à quoi votre marché réagit déjà et de ce que défend votre marque : chaque création porte un angle clair, pas une supposition.",
-  "Better ads with every campaign":
-    "De meilleures publicités à chaque campagne",
-  "In development": "En développement",
-  "Connect your Meta ad account. Once your creatives are live, their results will come back to Narrativee, so the next angles start from what worked for your brand.":
-    "Connectez votre compte publicitaire Meta. Une fois vos créations en ligne, leurs résultats reviendront dans Narrativee : les prochains angles partiront de ce qui a fonctionné pour votre marque.",
-  "Agency-level creative, without the agency":
-    "Le niveau d’une agence, sans l’agence",
-  "Bring your website and your next campaign. Your strategist and creative agents work with you in one workspace, and you stay the creative director.":
-    "Apportez votre site et votre prochaine campagne. Vos agents stratège et créatif travaillent avec vous dans un même espace, et vous restez le directeur créatif.",
+  "See which ads actually work":
+    "Voyez quelles publicités fonctionnent vraiment",
   "Frequently asked": "Questions fréquentes",
   "What is Narrativee?": "Qu’est-ce que Narrativee ?",
-  "Narrativee is a creative strategist for small businesses that run ads. Two agents work with you: one studies your market and proposes angles, the other turns the angles you approve into ad creatives built on your brand.":
-    "Narrativee est un stratège créatif pour les petites entreprises qui font de la publicité. Deux agents travaillent avec vous : l’un étudie votre marché et propose des angles, l’autre transforme les angles validés en publicités fidèles à votre marque.",
+  "Narrativee turns your website into Meta ads built on what already works in your market. A research team studies your competitors' ads and proposes angles; a creative team turns the ones you pick into ads and their copy.":
+    "Narrativee transforme votre site en publicités Meta construites sur ce qui fonctionne déjà sur votre marché. Une équipe de recherche étudie les publicités de vos concurrents et propose des angles ; une équipe créative transforme ceux que vous choisissez en publicités, avec leurs textes.",
   "How is it different from an image generator?":
     "En quoi est-ce différent d’un générateur d’images ?",
-  "A generator turns a product photo into an image. Narrativee decides what the ad should say first, using your Brand Brain and the ads your competitors run, and you approve the angles before any creative is made.":
-    "Un générateur transforme une photo produit en image. Narrativee décide d’abord de ce que la publicité doit dire, à partir de votre Brand Brain et des publicités de vos concurrents, et vous validez les angles avant toute création.",
-  "Does it learn from my ad results?":
-    "Apprend-il des résultats de mes publicités ?",
-  "That is where Narrativee is heading. You can already connect your Meta ad account in read-only mode. Bringing each creative's results back into Narrativee, and learning from them for the next campaign, is still in development.":
-    "C’est la direction de Narrativee. Vous pouvez déjà connecter votre compte publicitaire Meta en lecture seule. Le retour des résultats de chaque création dans Narrativee, et l’apprentissage pour la campagne suivante, sont encore en développement.",
+  "A generator turns a prompt into an image. Narrativee first finds the competitor ads that reach the most people and run the longest in your market, proposes angles from them, and only builds ads on the angles you approve.":
+    "Un générateur transforme un prompt en image. Narrativee trouve d’abord les publicités concurrentes qui touchent le plus de monde et tournent le plus longtemps sur votre marché, en tire des angles, et ne crée des publicités que sur les angles que vous validez.",
+  "Does it track my ad results?": "Suit-il les résultats de mes publicités ?",
+  "Yes. Connect your Meta ad account in read-only mode and Narrativee shows the results of each creative it made, so you know which angles to keep.":
+    "Oui. Connectez votre compte publicitaire Meta en lecture seule et Narrativee affiche les résultats de chaque création qu’il a produite : vous savez quels angles garder.",
   "Can I try it today?": "Puis-je l’essayer dès aujourd’hui ?",
-  "Create an account to try the beta. Scan your website, review your Brand Brain, create a campaign, then review the angles your strategist proposes before your creatives are made. Meta ads come first; other platforms will follow.":
-    "Créez un compte pour essayer la bêta. Analysez votre site, vérifiez votre Brand Brain, créez une campagne, puis validez les angles proposés par votre stratège avant la création de vos visuels. Meta en premier, les autres plateformes suivront.",
+  "Create an account to try the beta: enter your website, create a campaign, pick the angles you like and get your first ads. Meta ads come first; other platforms will follow.":
+    "Créez un compte pour essayer la bêta : entrez votre site, créez une campagne, choisissez les angles qui vous plaisent et recevez vos premières publicités. Meta en premier, les autres plateformes suivront.",
   "Designed to keep creating.": "Conçu pour continuer à créer.",
   "Good creative. Simple pricing.": "De belles créations. Des tarifs simples.",
   "A little spark for your brand. A plan for wherever it goes.":
@@ -670,8 +747,6 @@ const french: Record<string, string> = {
   "Try adjusting your search terms or clearing format filters.":
     "Modifiez votre recherche ou effacez les filtres de format.",
   "Reset filters": "Réinitialiser les filtres",
-  "Included image models": "Modèles d’image inclus",
-  "Access to all {count} models": "Accès aux {count} modèles",
   "Your brief is still here.": "Votre brief est toujours là.",
   "Attach a photo of this product before generating.":
     "Ajoutez une photo de ce produit avant de générer.",

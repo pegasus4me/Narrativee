@@ -8,7 +8,6 @@ import PlanButton from "../components/billing/PlanButton";
 import { useQuery } from "@tanstack/react-query";
 import { billingRequest, type PlanCatalog } from "@/lib/api/billing";
 import { pricingPlans, PLAN_CREDITS } from "./pricingData";
-import PricingModels from "./PricingModels";
 import { useLanguage } from "../components/providers/language-context";
 
 export default function PricingPlans() {
@@ -168,7 +167,6 @@ export default function PricingPlans() {
                     </li>
                   ))}
                 </ul>
-                <PricingModels models={plan.imageModels} />
               </div>
             </article>
           );
