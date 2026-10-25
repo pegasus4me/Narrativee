@@ -280,6 +280,8 @@ test("completed accounts can restart at step one with saved answers and their ex
           ...context,
           expectations: "Save time creating content\n\nCreate launch ads",
         });
+      if (path.endsWith("/audience-suggestions"))
+        return Response.json({ segments: ["Busy parents planning meals"] });
       throw new Error(`Unexpected request: ${path}`);
     },
     "restart=true",
@@ -311,7 +313,11 @@ test("completed accounts can restart at step one with saved answers and their ex
     ui.find<HTMLTextAreaElement>("textarea").value,
     "Create launch ads",
   );
-  assert.deepEqual(writes, ["PUT /api/onboarding/profile"]);
+  ui.find('button[aria-label="Add segment: Busy parents planning meals"]');
+  assert.deepEqual(writes, [
+    "PUT /api/onboarding/profile",
+    "POST /api/brands/brand-one/brain/business-context/audience-suggestions",
+  ]);
 });
 
 test("reloading onboarding data preserves a finished scan and refreshes a replacement scan", async (t) => {

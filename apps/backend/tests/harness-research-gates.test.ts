@@ -11,6 +11,8 @@ import {
   validateProposals,
 } from "../src/studio/harness/harness.schema";
 import { euReachFromAdDetails } from "../src/studio/harness/ad-reach-lookup";
+import { brandPageIds } from "../src/studio/harness/advertiser-pages";
+import type { AdReference } from "../src/ad-references/ad-references.types";
 import { AccessError } from "../src/billing/catalog";
 import {
   TregClient,
@@ -121,7 +123,7 @@ async function runScript(
   state: HarnessState,
   respond: AgentRespond,
   treg = new TregClient(),
-  overrides: { market?: string; maxReachLookups?: number } = {},
+  overrides: { market?: string; maxAdDetailLookups?: number } = {},
 ) {
   await assert.rejects(
     runHarnessEngine({
@@ -130,7 +132,7 @@ async function runScript(
       objective: "Launch Daily Greens",
       budgetMicro: 250_000,
       context: { ...context, market: overrides.market ?? context.market },
-      maxReachLookups: overrides.maxReachLookups,
+      maxAdDetailLookups: overrides.maxAdDetailLookups,
       state,
       treg,
       save: async () => {},
@@ -325,7 +327,7 @@ test("selected ads in EU markets get Meta's published reach from their Ad Librar
   });
   const state = stateWithObservedAd();
   await runScript(state, scriptedLead([selectRivalAd]), treg, {
-    maxReachLookups: 12,
+    maxAdDetailLookups: 12,
   });
   assert.deepEqual(requested, [
     "/call/scrapecreators.x.v1-facebook-adlibrary-ad?id=111&cache_max_age=7d",
@@ -338,19 +340,58 @@ test("selected ads in EU markets get Meta's published reach from their Ad Librar
   assert.deepEqual(state.reachLookupAdIds, [competitorAd.id]);
 });
 
-test("no reach lookup is paid for outside the EU or when lookups are off", async () => {
+test("an ad that already has its visuals is not looked up outside the EU, and nothing is looked up when lookups are off", async () => {
   process.env.TREG_TOKEN = "test-token";
   let calls = 0;
   const treg = new TregClient(async () => {
     calls++;
     return Response.json({});
   });
-  await runScript(stateWithObservedAd(), scriptedLead([selectRivalAd]), treg, {
+  const withVisuals = () => {
+    const state = initialState();
+    state.sources = [{ url: competitorAd.sourceUrl, title: "Rival Greens" }];
+    state.results.ads = JSON.stringify({
+      ads: [{ ...competitorAd, media: ["https://scontent.example.com/a.jpg"] }],
+    });
+    return state;
+  };
+  await runScript(withVisuals(), scriptedLead([selectRivalAd]), treg, {
     market: "GB",
-    maxReachLookups: 12,
+    maxAdDetailLookups: 12,
   });
   await runScript(stateWithObservedAd(), scriptedLead([selectRivalAd]), treg);
   assert.equal(calls, 0);
+});
+
+test("an ad from Meta's API keeps its reach and gets its visuals from one detail read", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  let calls = 0;
+  const treg = new TregClient(async () => {
+    calls++;
+    return Response.json({
+      adArchiveID: competitorAd.id,
+      pageName: competitorAd.advertiser,
+      snapshot: {
+        cards: [
+          { video_preview_image_url: "https://scontent.example.com/v.jpg" },
+        ],
+      },
+      eu_transparency: { eu_total_reach: 1 },
+    });
+  });
+  const state = initialState();
+  state.sources = [{ url: competitorAd.sourceUrl, title: "Rival Greens" }];
+  state.results.ads = JSON.stringify({
+    ads: [{ ...competitorAd, euReach: 52_000 }],
+  });
+  await runScript(state, scriptedLead([selectRivalAd]), treg, {
+    maxAdDetailLookups: 12,
+  });
+  assert.equal(calls, 1);
+  assert.equal(state.competitorAds?.[0]?.euReach, 52_000);
+  assert.deepEqual(state.competitorAds?.[0]?.media, [
+    "https://scontent.example.com/v.jpg",
+  ]);
 });
 
 test("native Meta search is not offered without a configured token", async () => {
@@ -380,6 +421,59 @@ test("EU reach is read from the DSA transparency block", () => {
   );
   assert.equal(euReachFromAdDetails({ aaa_info: { eu_total_reach: 7 } }), 7);
   assert.equal(euReachFromAdDetails({ reachEstimate: null }), null);
+});
+
+test("rejecting newly found ads counts as progress, re-rejecting them does not", async () => {
+  const state = initialState();
+  const otherAd = { ...competitorAd, id: "222", advertiser: "Champagne House" };
+  state.results.ads = JSON.stringify({ ads: [competitorAd, otherAd] });
+  const reject = (id: string) =>
+    [
+      "select_competitor_ads",
+      {
+        ads: [
+          {
+            id,
+            relationship: "reject",
+            relevance: "Promotes another product type entirely.",
+            evidenceExcerpt: "not applicable",
+          },
+        ],
+      },
+    ] as const;
+  const stalls: number[] = [];
+  await runScript(
+    state,
+    scriptedLead(
+      [reject(competitorAd.id), reject(otherAd.id), reject(otherAd.id)],
+      () => stalls.push(state.stalledRounds ?? 0),
+    ),
+  );
+  // Read before each turn: after the first, second and third rejection.
+  assert.deepEqual(stalls.slice(1), [0, 0, 1]);
+});
+
+test("a stall with no competitor ads says the ad library had none", async () => {
+  const state = initialState();
+  state.round = 4;
+  state.stalledRounds = 5;
+  state.adResearchAttempted = true;
+  await assert.rejects(
+    runHarnessEngine({
+      runId: "gates",
+      userId: "owner",
+      objective: "Launch Daily Greens",
+      budgetMicro: 250_000,
+      context,
+      state,
+      treg: new TregClient(),
+      save: async () => {},
+      active: async () => {},
+      meterResearch: async (_, work) => work(),
+      respond: scriptedLead([["search_web", { query: "poudres greens" }]]),
+    }),
+    /found no Meta ads from competitors selling this product type/,
+  );
 });
 
 test("a reject verdict removes a selected ad without needing evidence", async () => {
@@ -520,7 +614,7 @@ test("a failed reach lookup is reported instead of looking like missing reach", 
   );
   const state = stateWithObservedAd();
   await runScript(state, scriptedLead([selectRivalAd]), treg, {
-    maxReachLookups: 12,
+    maxAdDetailLookups: 12,
   });
   assert.equal(state.competitorAds?.[0]?.euReach, undefined);
   assert.ok(
@@ -766,3 +860,68 @@ test("a category search lists which advertisers are active", async () => {
     { advertiser: "Panda Tea", ads: 1 },
   ]);
 });
+
+test("a brand search returns every ad of the pages named after the brand, without keyword noise", async () => {
+  const keywordHits: AdReference[] = [
+    { ...nativeAd("1", "Champagne Perrier-Jouët", "900"), text: "Perrier-Jouët Belle Epoque" },
+    nativeAd("2", "Rival Greens", "500"),
+    nativeAd("3", "Carrefour Vichy", "700"),
+  ];
+  const pageAds = [nativeAd("2", "Rival Greens", "500"), nativeAd("4", "Rival Greens", "500")];
+  const requests: Array<string[] | undefined> = [];
+  const state = initialState();
+  await assert.rejects(
+    runHarnessEngine({
+      runId: "gates",
+      userId: "owner",
+      objective: "Launch Daily Greens",
+      budgetMicro: 250_000,
+      context,
+      state,
+      treg: new TregClient(),
+      save: async () => {},
+      active: async () => {},
+      meterResearch: async (_, work) => work(),
+      searchAds: async (input) => {
+        requests.push(input.pageIds);
+        return { items: input.pageIds ? pageAds : keywordHits, cursor: null };
+      },
+      respond: scriptedLead([
+        ["search_competitor_ads", { query: "Rival Greens", country: "FR", mediaType: "ALL" }],
+      ]),
+    }),
+    new RegExp(STOP),
+  );
+  assert.deepEqual(requests, [undefined, ["500"]]);
+  const result = JSON.parse(state.results["call-1"]!);
+  assert.deepEqual(result.ads.map((ad: { id: string }) => ad.id), ["2", "4"]);
+  assert.deepEqual(result.data.advertiserPageIds, ["500"]);
+});
+
+test("a category keyword with no page of that name keeps the keyword results", () => {
+  assert.deepEqual(
+    brandPageIds([nativeAd("1", "DASH Water", "1"), nativeAd("2", "Revivr", "2")], "eau pétillante"),
+    [],
+  );
+  assert.deepEqual(
+    brandPageIds(
+      [nativeAd("1", "Eric Favre Sport", "7"), nativeAd("2", "Éric Favre", "8"), nativeAd("3", "Eric Favre Sport", "7")],
+      "Eric Favre",
+    ),
+    ["7", "8"],
+  );
+  assert.deepEqual(brandPageIds([nativeAd("1", "Champagne Perrier-Jouët", "9")], "Perrier"), []);
+});
+
+function nativeAd(id: string, advertiser: string, pageId: string): AdReference {
+  return {
+    id,
+    advertiser,
+    pageId,
+    text: `${advertiser} poudre de super greens au quotidien`,
+    imageUrl: null,
+    videoUrl: null,
+    sourceUrl: `https://www.facebook.com/ads/library/?id=${id}`,
+    active: true,
+  };
+}

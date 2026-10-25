@@ -84,6 +84,12 @@ export const saveBusinessContext = (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(context),
   });
+export const suggestAudienceSegments = (brandId: string) =>
+  request<{ segments: string[] }>(
+    brandId,
+    "/business-context/audience-suggestions",
+    { method: "POST" },
+  );
 export const syncWebsiteBrain = (brandId: string) =>
   request<{ imported: number; warnings: string[] }>(brandId, "/sync", {
     method: "POST",
@@ -130,11 +136,7 @@ export const extractBrandProducts = (brandId: string) =>
     refreshed: number;
     photos: number;
     warnings: string[];
-  }>(
-    brandId,
-    "/products/extract",
-    { method: "POST" },
-  );
+  }>(brandId, "/products/extract", { method: "POST" });
 export const updateBrandProduct = (
   brandId: string,
   id: string,

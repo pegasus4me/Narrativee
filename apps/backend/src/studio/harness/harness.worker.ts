@@ -15,8 +15,8 @@ import { TregClient } from "./treg.client";
 import { assertHarnessDatabase } from "./harness.database";
 import { asAccessError } from "../../billing/catalog";
 
-// About $0.002 per uncached ad page; bounds reach lookups well inside the research budget.
-const MAX_REACH_LOOKUPS_PER_RUN = 12;
+// About $0.002 per uncached ad page; bounds visual and reach lookups well inside the research budget.
+const MAX_AD_DETAIL_LOOKUPS_PER_RUN = 12;
 
 export async function executeHarness(runId: string, finalAttempt = true) {
   assertHarnessDatabase();
@@ -48,7 +48,7 @@ export async function executeHarness(runId: string, finalAttempt = true) {
       context: run.context,
       state: run.checkpoint,
       treg: new TregClient(),
-      maxReachLookups: MAX_REACH_LOOKUPS_PER_RUN,
+      maxAdDetailLookups: MAX_AD_DETAIL_LOOKUPS_PER_RUN,
       save: (state) => saveCheckpoint(runId, token, state),
       active: async () => {
         if (lostLease) throw new Error("The run was stopped.");

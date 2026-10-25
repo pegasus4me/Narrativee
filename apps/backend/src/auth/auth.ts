@@ -79,6 +79,9 @@ export const auth = betterAuth({
   ],
   advanced: {
     useSecureCookies: process.env.NODE_ENV === "production",
+    // Behind Cloudflare + Render, x-forwarded-for holds several hops, which Better Auth rejects.
+    // shortcut: cf-connecting-ip is spoofable by calls made straight to the onrender.com URL; list Cloudflare/Render CIDRs in trustedProxies if that matters.
+    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
   },
   databaseHooks: {
     user: {

@@ -16,6 +16,7 @@ export default function TargetSegmentsInput({
   onDraftChange,
   disabled,
   customerCategory,
+  suggestions = [],
 }: {
   value: string;
   draft: string;
@@ -23,6 +24,8 @@ export default function TargetSegmentsInput({
   onDraftChange: (value: string) => void;
   disabled: boolean;
   customerCategory?: string;
+  /** Audience groups inferred from the website scan, offered as one-tap adds. */
+  suggestions?: readonly string[];
 }) {
   const { t } = useLanguage();
   const id = useId();
@@ -32,11 +35,17 @@ export default function TargetSegmentsInput({
     0,
     4000 - value.length - (segments.length ? 1 : 0),
   );
-  function addSegment() {
-    const next = addTargetSegment(value, draft);
-    if (!draft.trim() || next.length > 4000) return;
+  const openSuggestions = suggestions.filter(
+    (suggestion) =>
+      !segments.some(
+        (segment) => segment.toLowerCase() === suggestion.toLowerCase(),
+      ),
+  );
+  function addSegment(text = draft) {
+    const next = addTargetSegment(value, text);
+    if (!text.trim() || next.length > 4000) return;
     onChange(next);
-    onDraftChange("");
+    if (text === draft) onDraftChange("");
   }
   return (
     <fieldset
@@ -54,6 +63,28 @@ export default function TargetSegmentsInput({
       <p id={`${id}-example`} className="text-sm text-muted-foreground">
         {t("For example:")} <span className="text-foreground">“{example}”</span>
       </p>
+      {openSuggestions.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            {t("Suggested from your website:")}
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {openSuggestions.map((suggestion) => (
+              <li key={suggestion}>
+                <button
+                  type="button"
+                  aria-label={`${t("Add segment")}: ${suggestion}`}
+                  onClick={() => addSegment(suggestion)}
+                  className="flex max-w-full items-center gap-2 rounded-lg border border-dashed border-border px-3 py-1.5 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <Plus size={14} aria-hidden="true" className="shrink-0" />
+                  <span className="min-w-0 break-words">{suggestion}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {segments.length > 0 && (
         <ul
           aria-label={t("Selected target segments")}
@@ -104,7 +135,7 @@ export default function TargetSegmentsInput({
           type="button"
           aria-label={t("Add segment")}
           disabled={!draft.trim()}
-          onClick={addSegment}
+          onClick={() => addSegment()}
           className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
         >
           <Plus size={16} aria-hidden="true" />

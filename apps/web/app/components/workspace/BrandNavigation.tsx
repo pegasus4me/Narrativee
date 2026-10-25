@@ -147,7 +147,8 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
           </button>
         ) : (
           <Link
-            href="/workspace/onboarding"
+            // restart lets users who already finished onboarding through AuthGuard
+            href="/workspace/onboarding?restart=true"
             tabIndex={collapsed ? -1 : 0}
             className="sidebar-copy relative z-10 flex h-7 flex-1 items-center rounded-md text-left hover:bg-hover-2"
           >

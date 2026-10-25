@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   getBusinessContext,
   saveBusinessContext,
+  suggestAudienceSegments,
   type BusinessContext,
 } from "@/lib/api/brand-brain";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export default function BrandBusinessContext({
   onSaved,
   onboardingStep,
   onContinue,
+  canSuggestAudience = false,
 }: {
   brandId: string;
   submitLabel?: string;
@@ -32,6 +34,8 @@ export default function BrandBusinessContext({
   onSaved?: () => Promise<void>;
   onboardingStep?: "goals" | "audience";
   onContinue?: () => void;
+  /** Onboarding only: the website scan is done, so customer groups can be suggested. */
+  canSuggestAudience?: boolean;
 }) {
   const { t } = useLanguage();
   const [context, setContext] = useState<BusinessContext>({
@@ -47,6 +51,7 @@ export default function BrandBusinessContext({
   const [revision, setRevision] = useState(0);
   const [segmentDraft, setSegmentDraft] = useState("");
   const [goals, setGoals] = useState<string[]>([]);
+  const [audienceSuggestions, setAudienceSuggestions] = useState<string[]>([]);
   const onboarding = onboardingStep !== undefined;
   const expectations = onboarding
     ? joinOnboardingExpectations(goals, context.expectations)
@@ -82,6 +87,20 @@ export default function BrandBusinessContext({
       cancelled = true;
     };
   }, [brandId, revision, onboarding]);
+
+  useEffect(() => {
+    if (!canSuggestAudience) return;
+    let cancelled = false;
+    // Suggestions are optional; the step works the same without them.
+    void suggestAudienceSegments(brandId)
+      .then(({ segments }) => {
+        if (!cancelled) setAudienceSuggestions(segments);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, canSuggestAudience]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -201,6 +220,7 @@ export default function BrandBusinessContext({
       </div>
       <TargetSegmentsInput
         customerCategory={context.customerCategory}
+        suggestions={audienceSuggestions}
         value={context.customerProfile}
         draft={segmentDraft}
         disabled={!loaded || busy}

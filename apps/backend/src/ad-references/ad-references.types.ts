@@ -1,6 +1,8 @@
 export interface AdReference {
   id: string;
   advertiser: string;
+  /** The advertiser's Facebook page, when the provider reports it. */
+  pageId?: string | null;
   text: string;
   imageUrl: string | null;
   videoUrl: string | null;

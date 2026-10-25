@@ -15,8 +15,13 @@ import {
   type ResearchEndpoint,
   type Source,
 } from "./harness.schema";
-import { AD_LIBRARY_CAPABILITIES, TregClient } from "./treg.client";
+import {
+  AD_LIBRARY_CAPABILITIES,
+  TregClient,
+  researchAds,
+} from "./treg.client";
 import { rankCompetitorAds } from "./competitor-ad-ranking";
+import { brandPageIds } from "./advertiser-pages";
 import { buildCreativeSpecialistPrompt } from "./creative-specialist.prompt";
 import {
   AD_DETAILS_ENDPOINT,
@@ -98,7 +103,7 @@ const descriptions = {
   search_advertiser_ads:
     "List the current Meta ads of one competitor by its Facebook page or brand name (for example 'Nutripure' or 'Athletic Greens'), in the campaign country. Prefer this over keyword search: it returns only that advertiser's ads. If nothing returns, retry once with the brand's other common name.",
   search_competitor_ads:
-    "Search current Meta ads through Narrativee's Meta Ad Library API, by one competitor BRAND NAME (or one short category keyword), in the campaign country and placements. Returns EU reach when Meta publishes it. If access is refused or nothing relevant returns, use a Treg ad-library provider. Never infer absence of ads from a provider failure.",
+    "Search current Meta ads with Meta's official Ad Library API (free), by one short category keyword or one competitor brand name, in the campaign country and placements. A keyword search matches ad text, so judge each ad. For a brand name, when an advertiser page carries that name, it returns all current ads of that page instead, so give the name the brand uses on Facebook. Returns EU reach when Meta publishes it, but no visuals: the harness fetches visuals for the ads you select. Never infer absence of ads from a provider failure.",
   discover_tools:
     "Discover research tools by task, such as web search, page extraction or competitor ad library search.",
   inspect_tool:
@@ -127,6 +132,8 @@ const tools: FunctionTool[] = Object.entries(schemas).map(([name, schema]) => ({
   }),
 }));
 const META_ADS_SEARCH_LIMIT = 5;
+// Meta's official API is free and returns EU reach, so it gets the most room.
+const NATIVE_SEARCH_LIMIT = 10;
 // One brand often needs a second name (AG1 → Athletic Greens), so the per-brand search gets more room.
 const ADVERTISER_SEARCH_LIMIT = 8;
 const NATIVE_META_PROVIDER = "narrativee-meta-ad-library";
@@ -203,6 +210,7 @@ type NativeAdSearchInput = z.infer<typeof schemas.search_competitor_ads> & {
   publisherPlatforms: Array<
     (typeof META_PUBLISHER_PLATFORMS)[keyof typeof META_PUBLISHER_PLATFORMS]
   >;
+  pageIds?: string[];
 };
 
 function normalizeAdEvidence(value: string) {
@@ -452,7 +460,7 @@ function toolsForSources(
             (!nativeMetaAvailable ||
               state.nativeAdsError ||
               metaAdsSearchCount(state, NATIVE_META_PROVIDER) >=
-                META_ADS_SEARCH_LIMIT)
+                NATIVE_SEARCH_LIMIT)
           ),
       );
   if (!urls.length) return availableTools;
@@ -493,8 +501,8 @@ export async function runHarnessEngine(options: {
   active: () => Promise<void>;
   respond: AgentRespond;
   treg: TregClient;
-  /** Selected ads whose EU reach may be read from their Ad Library page (0 disables). */
-  maxReachLookups?: number;
+  /** Selected ads whose visuals and EU reach may be read from their Ad Library page (0 disables). */
+  maxAdDetailLookups?: number;
   searchAds?: (
     input: NativeAdSearchInput,
   ) => Promise<{ items: AdReference[]; cursor: string | null }>;
@@ -517,7 +525,10 @@ export async function runHarnessEngine(options: {
       );
     if ((state.stalledRounds ?? 0) >= STALLED_ROUND_LIMIT)
       throw new HarnessLimitError(
-        "Research stopped making progress after repeated results or failed steps. Your evidence is saved; resume to try again.",
+        // The usual stall: the ad library has nothing from competitors selling this product type.
+        state.adResearchAttempted && !state.competitorAds?.length
+          ? "Research found no Meta ads from competitors selling this product type in this market. Your evidence is saved; resume to try other competitor names."
+          : "Research stopped making progress after repeated results or failed steps. Your evidence is saved; resume to try again.",
       );
   };
   const event = (message: string) => {
@@ -646,16 +657,23 @@ export async function runHarnessEngine(options: {
       process.env.META_ACCESS_TOKEN ||
       process.env.META_ACCEESS_TOKEN,
   );
-  // Reads Meta's published EU reach for selected ads that lack it; returns how many were found.
-  const lookUpEuReach = async (callId: string): Promise<number> => {
-    const lookupLimit = options.maxReachLookups ?? 0;
-    if (!isEuMarket(context.market) || !lookupLimit) return 0;
+  // Fills in each selected ad's visuals and, in EU markets, its published reach from one
+  // public Ad Library page read; returns how many ads gained something.
+  const enrichSelectedAds = async (callId: string): Promise<number> => {
+    const lookupLimit = options.maxAdDetailLookups ?? 0;
+    if (!lookupLimit) return 0;
+    const needsReach = isEuMarket(context.market);
+    // reachLookupAdIds also records visual lookups; the name predates them and is kept for saved runs.
     const attempted = new Set(state.reachLookupAdIds ?? []);
     const pending = (state.competitorAds ?? [])
-      .filter((ad) => ad.euReach == null && !attempted.has(ad.id))
+      .filter(
+        (ad) =>
+          !attempted.has(ad.id) &&
+          (!ad.media.length || (needsReach && ad.euReach == null)),
+      )
       .slice(0, Math.max(0, lookupLimit - attempted.size));
-    let found = 0;
-    // A failed lookup must not read as "Meta publishes no reach", or a broken provider goes unnoticed.
+    let enriched = 0;
+    // A failed lookup must not read as "no data published", or a broken provider goes unnoticed.
     let failed = 0;
     let firstFailure: string | null = null;
     for (const ad of pending) {
@@ -674,28 +692,31 @@ export async function runHarnessEngine(options: {
         } | null;
         if (data?.error)
           throw new Error(`${String(data.error)} ${String(data.detail ?? "")}`);
-        const euReach = euReachFromAdDetails(receipt.data);
-        if (euReach === null) continue;
-        found++;
+        const euReach = ad.euReach ?? euReachFromAdDetails(receipt.data);
+        const media = ad.media.length
+          ? ad.media
+          : (researchAds(receipt.data)[0]?.media ?? []);
+        if (euReach === ad.euReach && media === ad.media) continue;
+        enriched++;
         state.competitorAds = (state.competitorAds ?? []).map((selected) =>
-          selected.id === ad.id ? { ...selected, euReach } : selected,
+          selected.id === ad.id ? { ...selected, euReach, media } : selected,
         );
       } catch (error) {
         if (error instanceof HarnessLimitError) throw error;
-        // The ad stays ranked by longevity and variants.
+        // The ad keeps what it had and stays ranked by longevity and variants.
         failed++;
         firstFailure ??= telemetryError(error);
       }
     }
     if (pending.length)
       event(
-        `Read Meta EU reach for ${found} of ${pending.length} selected ads${
+        `Read Meta ad details for ${enriched} of ${pending.length} selected ads${
           failed
             ? ` (${failed} lookup(s) failed: ${firstFailure?.slice(0, 200)})`
             : ""
         }`,
       );
-    return found;
+    return enriched;
   };
   const savedCompetitorAds = state.competitorAds ?? [];
   const classifiedAds = savedCompetitorAds.filter(
@@ -750,7 +771,7 @@ export async function runHarnessEngine(options: {
   const system = [
     "You lead Narrativee's autonomous creative strategy harness. Complete the campaign objective for the supplied product using the approved Brand Brain. Work in this order:",
     `1. Competitors. First pin down the product type from the product name, description and Brand Brain: its format, main ingredient or function, and what the buyer uses it for. Product descriptions are sometimes only a tagline; when the type is unclear, settle it with one search_web query on the brand and product name before looking for competitors. Start from prior competitor research when present, then call search_web (short queries in the target market's language, at most ${MAX_WEB_SEARCHES}) to identify 3–5 named direct competitors selling the same product type in the target market. A brand that sells broadly in the same category is direct only when it sells this product type or a close substitute; other product types from the same broad category are adjacent, not direct.`,
-    `2. Their Meta ads. Start with one or two search_category_ads calls on the words a shopper in this market would use for the product (for example 'repas à boire', 'shake protéiné', 'poudre greens') to see which advertisers are actually running ads; add the relevant ones to your competitor list. Then search each named competitor's current ads with search_advertiser_ads (brand or Facebook page name). Use search_competitor_ads only when it is offered. One short category keyword search also helps spot competitors you missed. Make at least ${MIN_AD_SEARCH_QUERIES} distinct ad searches unless selected ads already cover ${MIN_ADVERTISERS_FOR_ANALYSIS} advertisers, and at most ${ADVERTISER_SEARCH_LIMIT} advertiser searches and ${META_ADS_SEARCH_LIMIT} searches per other provider. If a provider fails, is capped or is blocked, switch provider; never treat a failed attempt, count, generic snippet or empty response as observed creatives.`,
+    `2. Their Meta ads. When search_competitor_ads is offered (Meta's official API: free, with EU reach), use it first: one or two category keyword searches with the words a shopper in this market would use (for example 'repas à boire', 'poudre greens') to see which advertisers are running ads, then each named competitor's brand name. When it is not offered, or a brand returns nothing relevant (brands often run several pages), use search_category_ads and search_advertiser_ads instead. Visuals of the ads you select are fetched automatically. Make at least ${MIN_AD_SEARCH_QUERIES} distinct ad searches unless selected ads already cover ${MIN_ADVERTISERS_FOR_ANALYSIS} advertisers; at most ${NATIVE_SEARCH_LIMIT} official searches, ${ADVERTISER_SEARCH_LIMIT} searches with each fallback tool and ${META_ADS_SEARCH_LIMIT} per other provider. If a provider fails, is capped or is blocked, switch provider; never treat a failed attempt, count, generic snippet or empty response as observed creatives.`,
     "3. Select. When ads return, call select_competitor_ads with exact IDs and an evidence excerpt copied verbatim from the ad text or landing URL that shows what the ad promotes. When your web research established that the advertiser sells this product type, an excerpt naming or describing that product is enough (for example its product name, 'daily supplement blend' or 'one scoop each morning'); the ad need not repeat the category word. Reject ads where the same brand promotes a different product type, ads whose only link to the category is the advertiser's name, and ads whose only link is a shared ingredient or keyword inside a different product. Ad searches match words, so keyword results often include such ads. Selections accumulate: never re-send ads already selected. Own-brand ads and unrelated keyword matches do not count.",
     "4. Analyse. Submit the competitive analysis: compare competitors' hooks, formats, offers, proof, CTAs and recurring themes using selected ad IDs, citing only URLs allowed by the tool schema. adRanking orders the selected ads by observed investment: Meta's published EU reach first, then days running × live variants of the same creative. Name the signal behind each claim (reach, days running, variants) and never convert signals into money. When no ad has EU reach, say the ranking relies on longevity and variants only. Put only explicitly published metrics in performanceSignals, with their exact source.",
     "5. Create. Brief the creative specialist, then critique the draft as a demanding creative director: request a revision for generic or pack-shot-only angles, hooks that only announce the product, angles that ignore the top-ranked competitor ads, or copy diluted by caveats. Do not water down the specialist's copy yourself; only correct facts and citations. Submit 3–5 angles from different families, with exact source URLs and testable hypotheses, through submit_angles.",
@@ -882,9 +903,9 @@ export async function runHarnessEngine(options: {
                 "Native Meta search was already rejected. Use a Treg ad provider.",
               );
             const nativeCalls = metaAdsSearchCount(state, NATIVE_META_PROVIDER);
-            if (nativeCalls >= META_ADS_SEARCH_LIMIT)
+            if (nativeCalls >= NATIVE_SEARCH_LIMIT)
               throw new Error(
-                `Native Meta search reached its limit (${META_ADS_SEARCH_LIMIT} per run). Use a Treg ad-library provider or the ads already collected.`,
+                `Native Meta search reached its limit (${NATIVE_SEARCH_LIMIT} per run). Use a Treg ad-library provider or the ads already collected.`,
               );
             state.adResearchAttempted = true;
             state.metaAdsResearchCallsByProvider = {
@@ -917,13 +938,20 @@ export async function runHarnessEngine(options: {
                 span.setAttribute("media_type", args.mediaType);
                 span.setAttribute("query_hash", hashTelemetryValue(args.query));
                 try {
-                  const searchResponse = await search({
+                  const input = {
                     ...args,
                     country,
                     publisherPlatforms: (context.platforms ?? []).map(
                       (platform) => META_PUBLISHER_PLATFORMS[platform],
                     ),
-                  });
+                  };
+                  const keywordResponse = await search(input);
+                  // A brand search re-reads the pages named after the brand: only its own ads, all of them.
+                  const pageIds = brandPageIds(keywordResponse.items, args.query);
+                  span.setAttribute("brand_page_count", pageIds.length);
+                  const searchResponse = pageIds.length
+                    ? { ...(await search({ ...input, pageIds })), pageIds }
+                    : { ...keywordResponse, pageIds };
                   span.setAttribute("ads_count", searchResponse.items.length);
                   span.setAttribute("outcome", "success");
                   return searchResponse;
@@ -959,12 +987,18 @@ export async function runHarnessEngine(options: {
               data: {
                 provider: "narrativee-meta-ad-library",
                 count: ads.length,
+                ...(response.pageIds.length > 0 && {
+                  advertiserPageIds: response.pageIds,
+                }),
               },
               ads,
-              hint:
-                ads.length && ads.every((ad) => !ad.media.length)
-                  ? "These active Meta records contain ad copy but no image/video preview. Search the Treg Meta ad-library provider using the same target country and category to collect the visual creatives before completing research."
-                  : undefined,
+              hint: ads.length
+                ? `${
+                    response.pageIds.length
+                      ? `These are all current ads of the page(s) named "${args.query}", not keyword matches. `
+                      : ""
+                  }Meta's API returns ad copy and EU reach without visuals; judge relevance from the copy. Visuals of the ads you select are fetched automatically.`
+                : undefined,
               cursor: response.cursor,
               costMicro: 0,
               budgetCostMicro: 0,
@@ -1176,7 +1210,7 @@ export async function runHarnessEngine(options: {
               );
             }
             // Also completes lookups a crash interrupted for ads selected earlier.
-            const reachFound = await lookUpEuReach(item.call_id);
+            const reachFound = await enrichSelectedAds(item.call_id);
             // Re-sending a known selection must not wipe the analysis built on it.
             if (!added.length && !removed.length && !reachFound) {
               result = {
@@ -1184,6 +1218,8 @@ export async function runHarnessEngine(options: {
                 // Also returned for an empty or reject-only verdict, so it must not claim a re-selection.
                 note: `Selection unchanged: ${previous.size} ad(s) selected. ${skipped.length ? "Fix the skipped ads and re-send only those, or continue" : "Continue"} with the next missing step.`,
                 selectedAdIds: [...previous.keys()],
+                // Rejecting newly found ads is progress; without this every reject-only result reads the same.
+                rejectedAdIds: [...rejectedIds],
                 ...(skipped.length > 0 && { skipped }),
               };
               break;

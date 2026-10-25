@@ -7,6 +7,8 @@ import {
   businessContextKeys,
   businessContextSchema,
 } from "./business-context.schema";
+import { suggestAudienceSegments } from "./audience-suggestions";
+import { requireTrialAccess } from "../usage/usage.routes";
 
 export const businessContextRouter = Router({ mergeParams: true });
 
@@ -80,5 +82,17 @@ businessContextRouter.put(
       });
     response.setHeader("Cache-Control", "no-store");
     response.json(input);
+  }),
+);
+
+businessContextRouter.post(
+  "/audience-suggestions",
+  requireTrialAccess,
+  handle(async (request, response) => {
+    const brandId = await ownedBrand(request);
+    response.setHeader("Cache-Control", "no-store");
+    response.json({
+      segments: await suggestAudienceSegments(request.user!.id, brandId),
+    });
   }),
 );

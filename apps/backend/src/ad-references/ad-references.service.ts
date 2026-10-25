@@ -118,6 +118,7 @@ export const adSearchSchema = z
     dateMin: z.iso.date().optional(),
     dateMax: z.iso.date().optional(),
     exactPhrase: z.boolean().default(false),
+    pageIds: z.array(z.string().regex(/^\d+$/)).max(10).optional(),
   })
   .refine(
     ({ dateMin, dateMax }) => !dateMin || !dateMax || dateMin <= dateMax,

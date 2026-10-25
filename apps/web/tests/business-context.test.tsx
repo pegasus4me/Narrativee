@@ -185,3 +185,22 @@ test("category choices use demographic, interest and behaviour groups with broad
   assert.match(markup, /value="Broad audience"/);
   assert.match(markup, /value="Other \/ custom audience"/);
 });
+
+test("audience suggestions add as segments and hide ones already chosen", () => {
+  const markup = renderToStaticMarkup(
+    <LanguageContext.Provider
+      value={{ language: "en", setLanguage: () => {}, t: (text) => text }}
+    >
+      <TargetSegmentsInput
+        value="Runners"
+        draft=""
+        onChange={() => {}}
+        onDraftChange={() => {}}
+        disabled={false}
+        suggestions={["Busy parents", "runners"]}
+      />
+    </LanguageContext.Provider>,
+  );
+  assert.match(markup, /aria-label="Add segment: Busy parents"/);
+  assert.doesNotMatch(markup, /Add segment: runners/);
+});

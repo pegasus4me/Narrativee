@@ -1,82 +1,95 @@
-On est le **14 octobre**. Il te reste exactement **11 semaines (78 jours)** avant le 1er janvier pour atteindre **1 000 $ de MRR**.
+# Roadmap Narrativee : novembre 2026 → février 2027
 
-Si tu veux vraiment appliquer le *"Move fast and break things"*, on commence par regarder les mathématiques en face :
+Mise à jour du **25 octobre 2026**.
 
-* À **19 $/mois**, il te faut **53 clients payants** d'ici le 1er janvier (soit près de 5 nouveaux clients chaque semaine dès aujourd'hui, avec zéro churn). En outbound pur en partant de zéro, c'est un enfer.
-* Mais regarde ta petite ligne magique : **`/ per brand` (par marque)**.
+## La thèse
 
-C'est là que tu gagnes. Si tu vends à un e-commerçant solo, tu gagnes 19 $. Une entreprise qui gère cinq marques sur le plan Pro (49 $ par marque) représente **245 $/mois**. Il te faut alors **cinq comptes multi-marques**, ou un mix avec des marques en direct, pour dépasser les 1 000 $ de MRR avant le Nouvel An.
+Narrativee devient incontournable s'il est **le seul outil qui sait ce qui marche pour une marque précise, et pourquoi**, et si cette connaissance grandit à chaque campagne.
+
+Ni la taille d'une bibliothèque d'ads, ni le modèle d'image, ni le nombre de fonctionnalités ne créent ça. Les concurrents ont déjà les deux premiers et tout le monde aura le troisième. Trois piliers le créent :
+
+1. **Une qualité fiable à chaque run.** C'est le prérequis : la confiance vient avant la dépendance.
+2. **Une mémoire qui s'accumule.** Chaque run, chaque décision et chaque résultat enrichit le Brand Brain. Partir, c'est perdre cette mémoire.
+3. **Une boucle fermée sur les résultats.** « Tu as testé cet angle, il a fait tel CPA, voici le prochain à tester. »
+
+**Le test.** Demander à un client : *« si Narrativee disparaissait demain, qu'est-ce que tu perdrais ? »*. Le but est qu'il réponde : *« tout ce qu'on a appris sur ce qui fait vendre notre produit »*.
+
+## La règle de décision
+
+Avant de coder quoi que ce soit, se demander à quel pilier ça sert. **Si la réponse est « aucun », on ne le fait pas**, sauf un bug bloquant pour un client.
+
+L'objectif de **1 000 $ de MRR au 1er janvier** reste valable. Mais un client ne compte vraiment que s'il **lance de vraies campagnes à partir des angles de Narrativee**. Ce sont ces clients qui produisent les données dont la boucle a besoin.
 
 ---
 
-## Le Hack Pricing Immédiat (À faire ce soir en 10 minutes)
+## Pilier 1 : qualité fiable (novembre, priorité absolue)
 
-1. **Ajoute une offre multi-marques à 149 $/mois (jusqu'à 5 Brand Brains inclus)** sur ta page de pricing. Pour toi, **7 comptes = 1 043 $ de MRR**.
-2. **Attention à tes marges à 19 $ :** Tu donnes accès aux 6 meilleurs modèles (GPT Image 2, Nano Banana 2, Seedream 4.5, FLUX.2, Ideogram 3, Recraft V4) avec 2 000 crédits pour 19 $. Assure-toi qu'une génération coûte entre 20 et 50 crédits (soit 40 à 100 images max pour 19 $), sinon tes coûts d'API vont dévorer tes 19 $ dès qu'un utilisateur fera des tests intensifs.
+**Constat.** L'exécution du harness est solide (lease, checkpoints, budgets, reprise). La qualité des sorties, elle, n'est mesurée nulle part : les tests mockent le modèle et les providers. Chaque mauvais run a donné une règle de plus dans [docs/creative-harness.md](docs/creative-harness.md), sans aucune garantie que les règles précédentes tiennent encore.
 
----
-
-## Phase 1 : 0 à 10 Clients (Octobre – Mi-Novembre)
-
-**Objectif :** ~300 $– 500$ MRR | **Mentalité :** *Do things that don't scale, vends en DM, casse tout.*
-
-À ce stade, personne ne connaît Narrativee. Tu ne vends pas un abonnement self-serve, tu vends le fait que **toi et ton IA allez leur faire gagner 5 heures cette semaine**.
-
-| Semaine | Action prioritaire ("Move Fast") | Volume / KPI |
+| Chantier | Contenu | Fait quand |
 | --- | --- | --- |
-| **Semaines 1–2 (15–31 Oct)** | **Le "Trojan Horse" Outbound :** Ne demande pas aux gens de tester. Prends 20 sites de petites marques par jour, passe-les dans le scanner Narrativee toi-même, génère 3 visuels ultra propres avec FLUX.2 / Recraft V4 / Nano Banana 2, et envoie la capture d'écran + un Loom de 45s par mail/LinkedIn : *"J'ai créé votre Brand Brain, vous voulez l'accès ?"* | 200 prospects contactés → 20 réponses → 5 premiers clients. |
-| **Semaines 3–4 (Nov 1–15)** | **Concierge Onboarding :** Dès qu'un prospect mord, fais un appel de 15 min. Configure son Brand Brain en direct avec lui. Demande-lui sa carte bleue à la fin de l'appel ("Je te fais le setup complet maintenant sur le plan à 49 $, si dans 7 jours tu n'as pas sorti ta campagne, je te rembourse en un clic"). | 5 nouveaux clients (Total : **10 clients**). |
+| **Jeu d'évaluation** | 10 à 15 vrais produits de catégories variées, dont les cas qui ont déjà piégé le harness : marque homonyme, catégorie avec peu d'ads, description réduite à un slogan, produit hors catégorie. | Une commande lance tout le jeu et sort un rapport. |
+| **Scoring par run** | Coverage score déterministe (existant), concurrents pertinents, citations valides, plus un juge LLM sur les angles : spécifiques au produit ? ancrés dans une vraie ad ? distincts entre eux ? | Chaque run a une note comparable. |
+| **Non-régression** | Le jeu tourne avant chaque changement de prompt, de règle ou de modèle. Un changement qui fait baisser la moyenne ne part pas en prod. | Réflexe systématique. |
+| **Simplifier les règles** | Une fois le jeu en place, retirer les règles qui ne changent pas le score et regrouper les autres. | La doc du harness redevient lisible. |
 
-**Ce que tu as le droit de coder en Phase 1 :** Uniquement corriger les bugs bloquants que tes 10 premiers utilisateurs rencontrent devant toi pendant les appels. Rien d'autre.
+**KPI :** score moyen du jeu d'évaluation et part des runs sans concurrent hors sujet. Cible : plus de 90 % de runs « bons » sur le jeu.
 
----
+## Pilier 2 : mémoire qui s'accumule (novembre → décembre)
 
-## Phase 2 : 10 à 100 Clients (Mi-Novembre – 1er Janvier et +)
+**Ce qui existe déjà.** Les décisions de sélection/rejet et les retours survivent aux rafraîchissements et entrent dans le contexte du run suivant. Le Brand Brain stocke la marque, les produits et le contexte business.
 
-**Objectif :** Franchir les **1 000 $ de MRR avant le 1er janvier** (atteint dès ~20-25 marques actives), puis scaler à 3 500 $+ MRR.
-**Mentalité :** *Transformer l'outbound manuel en machine d'acquisition et activer le multi-marques.*
+| Chantier | Contenu |
+| --- | --- |
+| **Rendre la mémoire visible** | Une section « Ce que Narrativee a appris » dans le Brand Brain : angles gagnants et rejetés, raisons des rejets, concurrents suivis. Si le client ne la voit pas, elle ne crée pas de coût de sortie. |
+| **Bibliothèque d'ads qui grossit seule** | Chaque ad récupérée par un run va dans une table `ad_library` dédoublonnée, avec ses médias téléchargés (les URLs Meta expirent). On suit la durée de diffusion : une ad active depuis 60 jours est un signal de performance. |
+| **Veille des niches actives** | Un job Trigger hebdomadaire relance les recherches sur les concurrents et catégories de chaque client actif. Chaque client a ainsi une profondeur réelle dans *sa* niche, sans chercher le million d'ads. |
+| **Mémoire entre produits** | Ce qui a été appris sur un produit nourrit les runs des autres produits de la même marque. |
 
-Le mois de **Novembre (Black Friday / Cyber Monday)** et **Décembre (Noël / Q4)** sont les mois où les petites entreprises de commerce en ligne peuvent être sous l'eau avec leur production publicitaire. C'est une hypothèse à vérifier en entretien.
+**KPI :** nombre moyen de runs par marque et part des marques avec 3 runs ou plus.
 
-1. **L'Expansion "Multi-Brand" chez tes 10 premiers clients (Fin Novembre)**
-* Une entreprise qui a pris une marque à 19 $ou 49$ pour tester en octobre peut ajouter ses autres marques en novembre pour gérer le rush du Black Friday.
-* Envoie un message personnel à tes 10 premiers inscrits pour savoir si d'autres marques de leur entreprise ont le même besoin.
+## Pilier 3 : boucle fermée sur les résultats (décembre → février)
 
+**Ce qui existe déjà.** La connexion Meta en lecture seule (`apps/backend/src/meta/`), le sync des insights (`meta-insights-sync`) et la mise en correspondance créas/ads (`creative-match.ts`). Il reste à brancher tout ça dans le harness.
 
-2. **Build in Public & Comparatifs de Modèles sur LinkedIn / X (3x par semaine)**
-* Tu as les 6 modèles les plus chauds du marché sous le capot (GPT Image 2, Nano Banana 2, Seedream 4.5, FLUX.2, Ideogram 3, Recraft V4).
-* Fais des posts ultra-visuels où tu montres : *"Même brief produit, même Brand Brain : voici ce que sort FLUX.2 vs Ideogram 3 vs Recraft V4, et comment l'agent d'inspection corrige les défauts."* Les créatifs adorent ces comparatifs et ça prouve la supériorité de ton workflow sur un simple abonnement Midjourney.
+| Chantier | Contenu |
+| --- | --- |
+| **Accès avancé Meta (à lancer maintenant)** | Pour lire les comptes publicitaires de vrais clients, l'app Meta a besoin de l'Advanced Access sur `ads_read`, donc d'une app review. Cela prend du temps et ne dépend pas du code : **c'est le chemin critique du pilier**. |
+| **Relier chaque ad à son angle** | Chaque créa produite garde l'angle, le hook, l'audience et le run d'origine. Une fois diffusée et reliée à une ad Meta, ses résultats sont attachés à l'angle, pas seulement à l'image. |
+| **Le harness lit les résultats** | Sur les dates de campagne, l'agent lit impressions, CTR, coût par résultat et ROAS. Il identifie les angles gagnants et perdants, explique pourquoi et s'en sert pour les nouvelles propositions. |
+| **« Prochain test à lancer »** | La sortie finale de la boucle : chaque semaine, Narrativee recommande le prochain angle à tester, justifié par les chiffres de la marque. |
 
+**Déclencheur réaliste :** des marques avec une vraie dépense et 20 créas ou plus. Avant ça, la comparaison n'a pas de valeur statistique. Il faut donc viser ce type de client dès l'acquisition.
 
-3. **Cold Email Automatisé (Instantly / Lemlist)**
-* Ce que tu as fait à la main en Phase 1, tu l'automatises. Recherche de petites marques e-commerce (via Apollo ou Clay), et envoie des messages ciblés depuis des domaines dédiés.
-
-
-4. **Activation Product-Led (Onboarding sans appel)**
-* Remplace tes appels d'onboarding par une séquence automatique : dès qu'un utilisateur entre son URL sur `narrativee.com`, il doit voir ses 3 premières créas générées en **moins de 90 secondes** avant même de devoir configurer quoi que ce soit de complexe.
-
-
-
----
-
-## Phase 3 : 100 à 1 000 Clients (T1 – T2 2027)
-
-**Objectif :** 25 000 $ à 40 000 $ MRR | **Mentalité :** *Systèmes, SEO Programmatique, Intégrations & Rétention.*
-
-C'est **seulement ici** que tu ressors tes idées d'ingénieur (SEO, Docs, MCP/API, Intégrations) :
-
-* **Le "Free Tool" / SEO Programmatique :** Crée un outil gratuit en page d'accueil : *"Auditeur de cohérence de marque IA gratuit"* ou *"Générateur de Brand Guidelines depuis une URL"*. L'utilisateur entre son URL, Narrativee génère une magnifique planche de marque (couleurs, typographie, style photo, ton) partageable, et propose : *"Générez vos 5 premières pubs avec ce Brand Brain → 19 $/mois"*.
-* **Lien de validation invité :** Ajoute un lien en lecture seule pour qu'une petite entreprise puisse faire valider ses créas par une autre personne. Le lien affiche *"Propulsé par Narrativee"* et peut faire connaître l'outil à d'autres entreprises.
-* **Intégrations Directes (Meta Ads Library, Shopify, MCP/API) :** Permets d'importer directement le catalogue produit Shopify en un clic et de pousser les PNG validés directement dans Meta Ads Manager.
+**KPI :** part des clients avec Meta connecté et au moins une créa Narrativee diffusée, puis part des propositions qui citent un résultat réel de la marque.
 
 ---
 
-## Ton Plan de Bataille des 48 Prochaines Heures
+## Acquisition, au service des piliers
 
-Ne touche plus au code de ton produit, ne touche pas au SEO, ne touche pas à MCP :
+L'outbound reste le moteur jusqu'en janvier (voir [docs/research/distribution-playbook.md](docs/research/distribution-playbook.md)). Ce qui change, c'est **qui** on cible et **ce qu'on mesure** :
 
-1. **Ce soir :** Mets `safoan@narrativee.com` en route et ajoute une offre multi-marques (5 marques) à 149 $/mois à côté de tes plans 19 $et 49$.
-2. **Demain matin (9h–12h) :** Prends le site de Sara (ou d'un de ses clients), passe-le dans Narrativee, sors 3 visuels bluffants avec tes 6 modèles, et enregistre un Loom de 45 secondes.
-3. **Demain après-midi (14h–18h) :** Répète l'opération pour 15 autres petites marques et envoie tes 16 premiers messages courts.
+- **Cible prioritaire :** marques e-commerce qui dépensent déjà en Meta Ads, idéalement multi-marques (offre 149 $/mois pour 5 Brand Brains). Ce sont elles qui peuvent fermer la boucle.
+- **Onboarding concierge :** pendant l'appel, on fait le premier run *et* on connecte le compte Meta. Le client repart avec des angles à tester cette semaine.
+- **Suivi à 14 jours :** qu'est-ce qui a été lancé ? qu'est-ce qui a marché ? Ces retours manuels sont la première version de la boucle, avant même qu'elle soit automatisée.
 
-Tu veux qu'on regarde comment formuler l'offre multi-marques sur ta page de pricing ou tu préfères qu'on prépare le script exact de ton Loom de 45 secondes pour demain matin ?
+## Ce qu'on repousse
+
+- Une bibliothèque d'ads exhaustive à la TrendTrack : c'est une commodité.
+- Les comparatifs de modèles d'image en contenu : ça vend l'outil, pas la thèse.
+- Le SEO programmatique, le free tool, l'export Shopify, MCP/API : seulement après que la boucle tourne chez de vrais clients.
+
+## Calendrier
+
+| Période | Produit | Business |
+| --- | --- | --- |
+| **26 oct → 15 nov** | Jeu d'évaluation et scoring. Dossier d'app review Meta déposé. | 5 à 10 clients qui lancent de vraies campagnes. |
+| **16 nov → 15 déc** | Non-régression en place. Mémoire visible. Bibliothèque `ad_library`. | Black Friday / Noël : suivi à 14 jours de chaque campagne lancée. 1 000 $ de MRR. |
+| **16 déc → 31 jan** | Résultats Meta dans le harness. Veille hebdomadaire des niches. | Premiers clients avec Meta connecté et des créas diffusées. |
+| **Février** | « Prochain test à lancer » chaque semaine. | Mesurer la rétention des clients qui ont la boucle par rapport aux autres. |
+
+## Cette semaine
+
+1. Choisir les 10 à 15 produits du jeu d'évaluation, à partir des runs déjà faits.
+2. Préparer et déposer la demande d'Advanced Access Meta.
+3. Ajouter à chaque message outbound la question : *« vous dépensez combien par mois en Meta Ads ? »*.

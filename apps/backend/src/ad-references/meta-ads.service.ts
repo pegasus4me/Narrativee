@@ -12,6 +12,7 @@ const resultsSchema = z.object({
 });
 const adSchema = z.object({
   id: z.string().regex(/^\d+$/),
+  page_id: z.string().regex(/^\d+$/).nullish(),
   page_name: z.string().nullish(),
   ad_creative_bodies: z.array(z.string()).nullish(),
   ad_delivery_start_time: z.string().nullish(),
@@ -22,6 +23,7 @@ const adSchema = z.object({
 // Reach and delivery dates feed the harness's spend estimate; snapshots stay out because they embed the token.
 const META_AD_FIELDS = [
   "id",
+  "page_id",
   "page_name",
   "ad_creative_bodies",
   "ad_delivery_start_time",
@@ -40,6 +42,7 @@ export function normalizeMetaAdSearch(value: unknown) {
       {
         id: ad.id,
         advertiser: ad.page_name || "Advertiser",
+        pageId: ad.page_id ?? null,
         text: (ad.ad_creative_bodies ?? []).join("\n\n").slice(0, 4000),
         imageUrl: null,
         videoUrl: null,
@@ -72,12 +75,16 @@ export async function searchMetaAds(
     dateMin?: string;
     dateMax?: string;
     exactPhrase?: boolean;
+    /** Returns only these pages' ads; the query is then ignored. */
+    pageIds?: string[];
   },
   token: string,
 ) {
   const url = new URL("https://graph.facebook.com/v25.0/ads_archive");
   url.search = new URLSearchParams({
-    search_terms: input.query,
+    ...(input.pageIds?.length
+      ? { search_page_ids: JSON.stringify(input.pageIds) }
+      : { search_terms: input.query }),
     ad_reached_countries: JSON.stringify([input.country]),
     ad_type: "ALL",
     ad_active_status: "ACTIVE",

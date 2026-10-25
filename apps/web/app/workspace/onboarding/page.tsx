@@ -362,6 +362,7 @@ export default function OnboardingPage() {
               key={first.brand.id}
               brandId={first.brand.id}
               onboardingStep={step === 4 ? "goals" : "audience"}
+              canSuggestAudience={step >= 4 && !scansRunning}
               onContinue={() => {
                 setError(null);
                 setStep(5);
