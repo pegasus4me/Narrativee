@@ -93,8 +93,9 @@ export default function OnboardingPage() {
             );
             return;
           }
+          // Finished accounts reopen setup at the business step, not workspace type.
           setStep(
-            restartOnboarding ? 1 : brands.length > 0 && !websiteParam ? 4 : 3,
+            brands.length > 0 && !websiteParam && !restartOnboarding ? 4 : 3,
           );
         }
         setItems((current) =>
