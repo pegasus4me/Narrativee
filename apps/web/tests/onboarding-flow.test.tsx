@@ -263,7 +263,7 @@ test("agency setup requires a team size and saves the chosen workspace type", as
   });
 });
 
-test("completed accounts can restart at step one with saved answers and their existing brand", async (t) => {
+test("completed accounts reopen setup at the business step with saved answers and their existing brand", async (t) => {
   const writes: string[] = [];
   const ui = await setup(
     t,
@@ -284,20 +284,7 @@ test("completed accounts can restart at step one with saved answers and their ex
     },
     "restart=true",
   );
-  assert.match(ui.find("h1").textContent!, /What best describes your work/);
   assert.deepEqual(ui.redirects, []);
-  assert.deepEqual(writes, []);
-  assert.equal(
-    ui.find<HTMLInputElement>('input[value="agency"]').checked,
-    true,
-  );
-  await ui.click(ui.button("Continue"));
-  assert.equal(
-    ui.find<HTMLInputElement>('input[maxlength="120"]').value,
-    "North Studio",
-  );
-  assert.equal(ui.find<HTMLInputElement>('input[value="6-10"]').checked, true);
-  await ui.submit();
   assert.match(ui.find("h1").textContent!, /Let’s get to know your brand/);
   assert.equal(ui.container.querySelector("#onboarding-brand"), null);
   await ui.click(ui.button("Continue"));
@@ -311,7 +298,7 @@ test("completed accounts can restart at step one with saved answers and their ex
     ui.find<HTMLTextAreaElement>("textarea").value,
     "Create launch ads",
   );
-  assert.deepEqual(writes, ["PUT /api/onboarding/profile"]);
+  assert.deepEqual(writes, []);
 });
 
 test("reloading onboarding data preserves a finished scan and refreshes a replacement scan", async (t) => {
