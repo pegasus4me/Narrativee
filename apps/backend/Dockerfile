@@ -1,7 +1,7 @@
 # ---------------------------
 # Base Image
 # ---------------------------
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 RUN apk update && apk add --no-cache libc6-compat
 WORKDIR /app
 
