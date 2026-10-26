@@ -48,6 +48,10 @@ import {
   setStudioProjectWorkflow,
 } from "./campaign-folders.service";
 import {
+  disableCampaignShare,
+  enableCampaignShare,
+} from "./campaign-share.service";
+import {
   agentSettingsSchema,
   defaultAgentModel,
   defaultImageModel,
@@ -332,6 +336,51 @@ export function createStudioRouter(generate?: StudioReply) {
         return;
       }
       response.json(campaign);
+    },
+  );
+
+  router.put(
+    "/campaigns/:id/share",
+    async (request: AuthRequest, response: Response) => {
+      const id = projectIdSchema.safeParse(request.params.id);
+      if (!id.success) {
+        response.status(400).json({ error: "Invalid campaign ID" });
+        return;
+      }
+      try {
+        const shareToken = await enableCampaignShare(id.data, request.user!.id);
+        if (!shareToken) {
+          response.status(404).json({ error: "Campaign not found" });
+          return;
+        }
+        response.json({ shareToken });
+      } catch (error) {
+        console.error("Could not share campaign:", error);
+        response.status(500).json({ error: "Could not share the campaign" });
+      }
+    },
+  );
+
+  router.delete(
+    "/campaigns/:id/share",
+    async (request: AuthRequest, response: Response) => {
+      const id = projectIdSchema.safeParse(request.params.id);
+      if (!id.success) {
+        response.status(400).json({ error: "Invalid campaign ID" });
+        return;
+      }
+      try {
+        if (!(await disableCampaignShare(id.data, request.user!.id))) {
+          response.status(404).json({ error: "Campaign not found" });
+          return;
+        }
+        response.json({ shareToken: null });
+      } catch (error) {
+        console.error("Could not stop sharing campaign:", error);
+        response
+          .status(500)
+          .json({ error: "Could not stop sharing the campaign" });
+      }
     },
   );
 

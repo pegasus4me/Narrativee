@@ -352,7 +352,13 @@ export async function listStudioCreatives(
       and(eq(studioProject.brandId, brandId), eq(studioProject.userId, userId)),
     )
     .orderBy(desc(studioProject.updatedAt));
+  return collectProjectCreatives(projects);
+}
 
+/** Lists the generated creatives of already-authorized projects. */
+export async function collectProjectCreatives(
+  projects: ReadonlyArray<{ id: string; title: string | null }>,
+): Promise<StudioCreativeSummary[]> {
   if (!projects.length) return [];
 
   const projectIds = projects.map((project) => project.id);

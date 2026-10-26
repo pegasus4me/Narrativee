@@ -346,9 +346,11 @@ export const studioCampaign = pgTable(
     title: text("title").notNull(),
     goal: text("goal").$type<CampaignGoal>(),
     context: jsonb("context").$type<CampaignContext>().notNull().default({}),
+    shareToken: text("share_token"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
+    uniqueIndex("studio_campaign_share_token_idx").on(table.shareToken),
     check(
       "studio_campaign_goal_check",
       sql`${table.goal} IN ('sales', 'launch', 'leads', 'awareness')`,

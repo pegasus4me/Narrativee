@@ -183,6 +183,8 @@ export interface StudioCampaign {
   id: string;
   brandId: string;
   title: string;
+  /** Public read-only link token; null while the campaign is not shared. */
+  shareToken?: string | null;
   createdAt: string;
 }
 
@@ -217,6 +219,19 @@ export const setCampaignGoal = (
   }>(`/campaigns/${encodeURIComponent(id)}/goal`, {
     method: "PATCH",
     body: JSON.stringify({ goal, context, title }),
+  });
+
+/** Creates the campaign's public link, or returns the existing one. */
+export const shareStudioCampaign = (id: string) =>
+  request<{ shareToken: string }>(
+    `/campaigns/${encodeURIComponent(id)}/share`,
+    { method: "PUT" },
+  );
+
+/** Turns the campaign's public link off. */
+export const unshareStudioCampaign = (id: string) =>
+  request<{ shareToken: null }>(`/campaigns/${encodeURIComponent(id)}/share`, {
+    method: "DELETE",
   });
 
 export const deleteStudioCampaign = (id: string) =>
