@@ -875,6 +875,28 @@ const french: Record<string, string> = {
   "yourbrand.com": "votremarque.fr",
   "yourstore.com": "votreboutique.fr",
   "yourbusiness.com": "votreentreprise.fr",
+  "Share campaign": "Partager la campagne",
+  "Anyone with the link can view this campaign's creatives and research without logging in. They cannot edit anything.":
+    "Toute personne disposant du lien peut voir les créas et la recherche de cette campagne sans se connecter. Elle ne peut rien modifier.",
+  "Share link": "Lien de partage",
+  "Copy link": "Copier le lien",
+  "Turn off link": "Désactiver le lien",
+  "Create link": "Créer le lien",
+  "Link turned off": "Lien désactivé",
+  "Could not create the link": "Impossible de créer le lien",
+  "Could not turn off the link": "Impossible de désactiver le lien",
+  "Loading campaign…": "Chargement de la campagne…",
+  "This link is not available": "Ce lien n'est pas disponible",
+  "Could not open the campaign": "Impossible d'ouvrir la campagne",
+  "The owner may have turned off sharing for this campaign.":
+    "Le propriétaire a peut-être désactivé le partage de cette campagne.",
+  "Try again in a moment.": "Réessayez dans un instant.",
+  "Shared campaign": "Campagne partagée",
+  "Why it works": "Pourquoi ça marche",
+  "Made with": "Réalisé avec",
+  Close: "Fermer",
+  Untitled: "Sans titre",
+  Audience: "Audience",
 };
 
 const STORAGE_KEY = "narrativee-language";

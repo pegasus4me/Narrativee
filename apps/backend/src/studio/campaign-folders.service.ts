@@ -23,6 +23,7 @@ export async function listStudioCampaigns(brandId: string, userId: string) {
       title: studioCampaign.title,
       goal: studioCampaign.goal,
       context: studioCampaign.context,
+      shareToken: studioCampaign.shareToken,
       createdAt: studioCampaign.createdAt,
     })
     .from(studioCampaign)
