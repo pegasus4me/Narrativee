@@ -1021,7 +1021,7 @@ test(
                 ];
                 return {
                   active: true,
-                  currency: "usd",
+                  currency: "eur",
                   unit_amount: plans[plan][interval],
                   product: `prod_${plan}`,
                   recurring: {

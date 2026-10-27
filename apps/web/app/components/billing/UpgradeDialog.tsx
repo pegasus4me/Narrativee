@@ -133,11 +133,11 @@ export default function UpgradeDialog({
                     (annual ? item?.yearly : item?.monthly) ??
                     (plan === "starter"
                       ? annual
-                        ? 18240
-                        : 1900
+                        ? 23100
+                        : 2400
                       : annual
-                        ? 47040
-                        : 4900);
+                        ? 43800
+                        : 4600);
                   const dailyPrice = (
                     amount /
                     100 /
@@ -170,8 +170,8 @@ export default function UpgradeDialog({
                         </p>
                         <p className="mt-1 text-xs text-zinc-500">
                           {annual
-                            ? `$${(amount / 100 / 12).toFixed(2)}/mo · ~$${dailyPrice}/day`
-                            : `~$${dailyPrice} / day`}
+                            ? `€${(amount / 100 / 12).toFixed(2)}/mo · ~€${dailyPrice}/day`
+                            : `~€${dailyPrice} / day`}
                         </p>
                         <p className="mt-3 flex items-center gap-1.5 text-sm font-medium">
                           <span>{credits.toLocaleString()}</span>

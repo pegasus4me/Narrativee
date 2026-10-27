@@ -68,6 +68,11 @@ export default function PricingPlans() {
                 ? null
                 : item.monthly / 100
               : fallback.monthlyPrice,
+            yearlyPrice: item
+              ? item.yearly === null
+                ? null
+                : item.yearly / 100
+              : fallback.yearlyPrice,
           };
           const credits = PLAN_CREDITS[planKey] ?? item?.credits;
           return (
@@ -97,15 +102,15 @@ export default function PricingPlans() {
                     <span className="text-6xl font-bold leading-tight tracking-tight tabular-nums">
                       {plan.monthlyPrice === null
                         ? t("Let’s talk")
-                        : `$${yearly ? (plan.monthlyPrice * 0.8).toFixed(2) : plan.monthlyPrice}`}
+                        : `€${yearly && plan.yearlyPrice ? (plan.yearlyPrice / 12).toFixed(2) : plan.monthlyPrice}`}
                     </span>
                   </div>
                   <p className="mt-1.5 min-h-5 text-sm text-[#737373]">
                     {plan.monthlyPrice === null
                       ? t("Custom pricing, made for your team")
                       : yearly
-                        ? `$${(plan.monthlyPrice * 0.8 * 12).toFixed(2)} ${t("billed yearly · per month")}`
-                        : `${t("per month")} · ~$${(plan.monthlyPrice / 30).toFixed(2)}/${t("day")}`}
+                        ? `€${plan.yearlyPrice} ${t("billed yearly · per month")}`
+                        : `${t("per month")} · ~€${(plan.monthlyPrice / 30).toFixed(2)}/${t("day")}`}
                   </p>
                   <p className="mt-2 text-xl font-bold text-black">
                     / {t("per business")}
