@@ -1,6 +1,21 @@
 import { billingFetch } from "./billing";
 import { API_URL } from "../api-config";
 
+/** Image types the Brand Brain accepts; an SVG is turned into a PNG when it is saved. */
+export const BRAIN_IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+] as const;
+/** Largest image file the Brand Brain accepts, in bytes. */
+export const BRAIN_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** True when `file` is a type and size the Brand Brain accepts. */
+export const isBrainImage = (file: File): boolean =>
+  file.size <= BRAIN_IMAGE_MAX_BYTES &&
+  (BRAIN_IMAGE_TYPES as readonly string[]).includes(file.type);
+
 export type BrainKind = "rule" | "inspiration" | "feedback";
 export type BrainCategory =
   | "identity"
