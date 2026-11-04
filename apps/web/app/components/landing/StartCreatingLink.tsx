@@ -95,7 +95,7 @@ export default function StartCreatingLink({
       <div className="w-full max-w-xl">
         <form
           onSubmit={submit}
-          className="flex items-center gap-2 rounded-full bg-neutral-50 p-1.5 text-[#171717] transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-800/15"
+          className="flex items-center gap-2 rounded-full bg-neutral-50 p-1.5 text-[#171717] transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-neutral-800/15 dark:bg-[#1e1f23] dark:text-white dark:focus-within:bg-[#24252a] dark:focus-within:ring-white/15"
           aria-label={t("Start with your website")}
         >
           <label htmlFor={inputId} className="sr-only">
@@ -103,7 +103,7 @@ export default function StartCreatingLink({
           </label>
           <span
             aria-hidden="true"
-            className="shrink-0 pl-3 text-base font-bold text-black sm:pl-4"
+            className="shrink-0 pl-3 text-base font-bold text-black sm:pl-4 dark:text-white"
           >
             https://
           </span>

@@ -52,8 +52,7 @@ export default function PricingContent() {
           </div>
           <nav className={styles.footerLinks} aria-label={t("Product")}>
             <h2>{t("Product")}</h2>
-            <Link href="/#features">{t("Explore Narrativee")}</Link>
-            <Link href="/#solution">{t("Your brand designer")}</Link>
+            <Link href="/">{t("Explore Narrativee")}</Link>
             <Link href="/pricing" aria-current="page">
               {t("Pricing")}
             </Link>

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Globe } from "lucide-react";
 import StartCreatingLink from "../landing/StartCreatingLink";
 import BrandLogo from "./BrandLogo";
@@ -14,7 +13,6 @@ import { useLanguage } from "../providers/language-context";
 export default function Header() {
   const ph = usePostHog();
   const { language, setLanguage, t } = useLanguage();
-  const pathname = usePathname();
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
@@ -25,51 +23,20 @@ export default function Header() {
   }, []);
 
   return (
-    <header
-      data-stuck={stuck}
-      className="sticky top-0 z-50 w-full px-4 pb-3"
-    >
+    <header data-stuck={stuck} className="sticky top-0 z-50 w-full px-4 pb-3">
       {/* Masked so the blur fades out downward instead of ending on a hard edge. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/80 to-white/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${stuck ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/80 to-white/0 dark:from-[#0a0a0b]/80 dark:to-[#0a0a0b]/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${stuck ? "opacity-100" : "opacity-0"}`}
       />
       <div
-        className={`mx-auto grid w-full max-w-[1504px] grid-cols-[1fr_auto] items-center gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] transition-[width] duration-300 ease-out motion-reduce:transition-none lg:grid-cols-3 lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}
+        className={`mx-auto grid w-full max-w-[1504px] grid-cols-[1fr_auto] items-center gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] dark:text-zinc-200 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}
       >
-        <BrandLogo className="ml-2 lg:col-start-1 lg:row-start-1 lg:ml-0 lg:justify-self-start" />
+        <BrandLogo className="ml-2 lg:ml-0" />
 
-        <nav
-          className="hidden h-10 lg:flex flex-row items-center gap-1 rounded-full bg-[#f3f3f4] px-1.5 lg:col-start-2 lg:row-start-1 justify-self-center leading-[1.38]"
-          aria-label={t("Main navigation")}
-        >
-          <Link
-            className={`flex h-7 items-center rounded-full px-4 transition-colors duration-200 hover:bg-white hover:text-[#292929] ${pathname === "/" ? "bg-white text-[#292929] shadow-sm" : "text-[#737373]"}`}
-            href="/#features"
-            onClick={() => ph?.capture("nav_clicked", { target: "features" })}
-          >
-            {t("Explore")}
-          </Link>
-          <Link
-            className="flex h-7 items-center rounded-full px-4 text-[#737373] transition-colors duration-200 hover:bg-white hover:text-[#292929]"
-            href="/#solution"
-            onClick={() => ph?.capture("nav_clicked", { target: "solution" })}
-          >
-            {t("Solution")}
-          </Link>
-          <Link
-            className={`flex h-7 items-center rounded-full px-4 transition-colors duration-200 hover:bg-white hover:text-[#292929] ${pathname === "/pricing" ? "bg-white text-[#292929] shadow-sm" : "text-[#737373]"}`}
-            href="/pricing"
-            aria-current={pathname === "/pricing" ? "page" : undefined}
-            onClick={() => ph?.capture("nav_clicked", { target: "pricing" })}
-          >
-            {t("Pricing")}
-          </Link>
-        </nav>
-
-        <div className="flex h-10 items-center justify-self-end gap-3 lg:col-start-3 lg:row-start-1">
+        <div className="flex h-10 items-center justify-self-end gap-3">
           <label
-            className="relative flex size-8 items-center justify-center rounded-full transition-colors hover:bg-[#f3f3f4] focus-within:ring-2 focus-within:ring-[#292929]/20"
+            className="relative flex size-8 items-center justify-center rounded-full transition-colors hover:bg-[#f3f3f4] dark:hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#292929]/20"
             htmlFor="public-language"
           >
             <span className="sr-only">{t("Language")}</span>
@@ -91,7 +58,7 @@ export default function Header() {
           <Link
             href={authLink("signin", "/workspace")}
             onClick={() => ph?.capture("nav_clicked", { target: "signin" })}
-            className="rounded-full bg-transparent px-3 py-2 font-sf-rounded text-base font-bold text-[#292929] transition-colors duration-200 hover:brightness-95"
+            className="rounded-full bg-transparent px-3 py-2 font-sf-rounded text-base font-bold text-[#292929] dark:text-white transition-colors duration-200 hover:brightness-95"
           >
             {t("Login")}
           </Link>
