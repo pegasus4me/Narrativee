@@ -489,6 +489,25 @@ const french: Record<string, string> = {
   Footer: "Pied de page",
   Privacy: "Confidentialité",
   "Amplify my brand →": "Amplifier ma marque →",
+  "No products yet": "Aucun produit pour l’instant",
+  "Pull your products and photos from your website, or add one by hand. Your agents use them to make ads of your real products.":
+    "Récupérez vos produits et photos depuis votre site, ou ajoutez-en un à la main. Vos agents s’en servent pour créer des publicités de vos vrais produits.",
+  "Add a name, description, and photos so your agents can create with your actual product.":
+    "Ajoutez un nom, une description et des photos pour que vos agents créent avec votre vrai produit.",
+  "Show more": "Voir plus",
+  "Needs a photo": "Photo manquante",
+  "1 photo": "1 photo",
+  "{count} photos": "{count} photos",
+  "Remove {file} from {product}": "Retirer {file} de {product}",
+  "Edit or add photos": "Modifier ou ajouter des photos",
+  "Add photos": "Ajouter des photos",
+  "Confirm removal": "Confirmer la suppression",
+  "Remove product": "Supprimer le produit",
+  "Your products, photos, and the details your agents should use.":
+    "Vos produits, photos et les détails que vos agents doivent utiliser.",
+  "Add product": "Ajouter un produit",
+  "Add your first product": "Ajouter votre premier produit",
+  Audience: "Audience",
   "Reading {site}… colors, fonts and tone appear here as we find them.":
     "Lecture de {site}… les couleurs, polices et le ton apparaissent ici au fur et à mesure.",
   "Reading your website… colors, fonts and tone appear here as we find them.":

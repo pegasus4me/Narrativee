@@ -89,8 +89,9 @@ test("the library shows saved products while kit images exclude product photos",
   );
   assert.match(library, /Orange chocolate/);
   assert.match(library, /Dark chocolate with orange/);
-  assert.match(library, /Edit \/ add photos/);
+  assert.match(library, /Edit or add photos/);
   assert.match(library, /Remove packaging.png from Orange chocolate/);
+  assert.match(library, /1 photo/);
   const kit = renderToStaticMarkup(
     <LanguageProvider>
       <BrandBrainImages brain={brain} brandId="brand" purpose="brand" />
@@ -105,11 +106,53 @@ test("onboarding can open directly into the first product form", () => {
     busy: false,
   } as unknown as BrandBrainController;
   const markup = renderToStaticMarkup(
-    <BrandProducts brain={brain} brandId="brand" startAdd />,
+    <LanguageProvider>
+      <BrandProducts brain={brain} brandId="brand" startAdd />
+    </LanguageProvider>,
   );
   assert.match(markup, /Product name/);
   assert.match(markup, /Description/);
   assert.match(markup, /multiple=""/);
   assert.match(markup, /Drop or paste product photos/);
   assert.match(markup, /Save product/);
+});
+
+test("an empty library explains why products matter, and a product with no photo says so", () => {
+  const empty = renderToStaticMarkup(
+    <LanguageProvider>
+      <BrandProducts
+        brain={
+          {
+            data: { products: [], assets: [], items: [] },
+            busy: false,
+          } as unknown as BrandBrainController
+        }
+        brandId="brand"
+        website="https://example.com"
+      />
+    </LanguageProvider>,
+  );
+  assert.match(empty, /No products yet/);
+  assert.match(empty, /Add your first product/);
+  const photoless = renderToStaticMarkup(
+    <LanguageProvider>
+      <BrandProducts
+        brain={
+          {
+            data: {
+              products: [
+                { id: "p", name: "Salmon treats", description: "Soft treats" },
+              ],
+              assets: [],
+              items: [],
+            },
+            busy: false,
+          } as unknown as BrandBrainController
+        }
+        brandId="brand"
+      />
+    </LanguageProvider>,
+  );
+  assert.match(photoless, /Needs a photo/);
+  assert.match(photoless, /Add photos/);
 });
