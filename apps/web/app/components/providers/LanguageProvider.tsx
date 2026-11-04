@@ -489,6 +489,49 @@ const french: Record<string, string> = {
   Footer: "Pied de page",
   Privacy: "Confidentialité",
   "Amplify my brand →": "Amplifier ma marque →",
+  "Reading {site}… colors, fonts and tone appear here as we find them.":
+    "Lecture de {site}… les couleurs, polices et le ton apparaissent ici au fur et à mesure.",
+  "Reading your website… colors, fonts and tone appear here as we find them.":
+    "Lecture de votre site… les couleurs, polices et le ton apparaissent ici au fur et à mesure.",
+  "1 finding from your website to review": "1 élément de votre site à vérifier",
+  "{count} findings from your website to review":
+    "{count} éléments de votre site à vérifier",
+  "{done} of {total} confirmed. Your choices always win.":
+    "{done} sur {total} confirmés. Vos choix passent toujours en premier.",
+  "Review one by one": "Vérifier un par un",
+  "Confirm all": "Tout confirmer",
+  "Confirm all {count} findings? They become brand rules your agents follow. Website findings can be wrong.":
+    "Confirmer les {count} éléments ? Ils deviennent des règles de marque que vos agents suivent. Ce qui vient du site peut être faux.",
+  "Confirming…": "Confirmation…",
+  "Yes, confirm all": "Oui, tout confirmer",
+  "Your brand at a glance": "Votre marque en un coup d’œil",
+  "{done} of 4 set up": "{done} sur 4 renseignés",
+  Logo: "Logo",
+  Palette: "Palette",
+  Voice: "Ton",
+  "Add a logo": "Ajouter un logo",
+  "Add your colors": "Ajouter vos couleurs",
+  "Pick your fonts": "Choisir vos polices",
+  "Add your tone": "Décrire votre ton",
+  Missing: "Manquant",
+  "{count} to review": "{count} à vérifier",
+  "Website findings are a starting point, not approved identity. Confirm useful rules, or archive and replace anything incorrect. Your choices take priority.":
+    "Ce qui vient de votre site est un point de départ, pas une identité validée. Confirmez les règles utiles, ou archivez et remplacez ce qui est faux. Vos choix passent en priorité.",
+  "Logos & images": "Logos et images",
+  "Your brand assets, website references, and photography.":
+    "Vos éléments de marque, références du site et photos.",
+  "Color palette": "Palette de couleurs",
+  "Your primary, accent, and background colors.":
+    "Vos couleurs principale, d’accent et de fond.",
+  Typography: "Typographie",
+  "Google Fonts for headings, body text, and accents.":
+    "Google Fonts pour les titres, le texte et les accents.",
+  "Brand context & directives": "Contexte et règles de marque",
+  "Website understanding, voice, and the rules you want to keep consistent.":
+    "Compréhension du site, ton et règles à garder constantes.",
+  "e.g. Keep compositions spacious and the tone warm.":
+    "ex. Des compositions aérées et un ton chaleureux.",
+  "Save directive": "Enregistrer la règle",
   "Enter your email address": "Entrez votre adresse e-mail",
   "Enter your name": "Entrez votre nom",
   "Privacy Policy": "Politique de confidentialité",

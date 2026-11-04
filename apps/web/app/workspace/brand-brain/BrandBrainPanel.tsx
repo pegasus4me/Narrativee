@@ -6,6 +6,7 @@ import { BrandBrainImages } from "./BrandBrainImages";
 import { BrandBrainNotes } from "./BrandBrainNotes";
 import { useBrandBrain } from "./useBrandBrain";
 import { BrandProducts } from "./BrandProducts";
+import { BrandSyncStatus } from "./BrandSyncStatus";
 import BrandBusinessContext from "@/app/components/workspace/BrandBusinessContext";
 import { useLanguage } from "@/app/components/providers/language-context";
 
@@ -55,6 +56,7 @@ export default function BrandBrainPanel({
             ))}
           </nav>
           <div className="min-w-0">
+            <BrandSyncStatus syncing={brain.syncing} website={website} />
             {brain.warning && (
               <p
                 role="status"
