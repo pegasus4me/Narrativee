@@ -29,6 +29,7 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `/auth/signin` | [apps/web/app/auth/signin/page.tsx](../apps/web/app/auth/signin/page.tsx) |
 | `/auth/signup` | [apps/web/app/auth/signup/page.tsx](../apps/web/app/auth/signup/page.tsx) |
 | `/auth` | [apps/web/app/auth/page.tsx](../apps/web/app/auth/page.tsx) |
+| `/pets` | [apps/web/app/pets/page.tsx](../apps/web/app/pets/page.tsx) |
 | `/pricing` | [apps/web/app/pricing/page.tsx](../apps/web/app/pricing/page.tsx) |
 | `/privacy` | [apps/web/app/privacy/page.tsx](../apps/web/app/privacy/page.tsx) |
 | `/workspace/ads` | [apps/web/app/workspace/ads/page.tsx](../apps/web/app/workspace/ads/page.tsx) |

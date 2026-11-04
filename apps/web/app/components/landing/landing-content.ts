@@ -1,0 +1,114 @@
+import type { Icon } from "./stickers/fun";
+import {
+  analyze,
+  brandBrain,
+  create,
+  ideation,
+  research,
+} from "./stickers/icons";
+
+/** A real Narrativee output to show in a media slot. */
+export interface LandingMedia {
+  readonly type: "image" | "video";
+  /** Path under `public/`, for example `/landing/ad-1.jpg`. */
+  readonly src: string;
+  readonly alt: string;
+  /** `contain` shows the whole image (a tall panel); `cover`, the default, fills the frame. */
+  readonly fit?: "cover" | "contain";
+}
+
+/** A spot on the landing that shows a placeholder until `media` is set. */
+export interface MediaSlotContent {
+  /** What belongs here, shown on the placeholder. */
+  readonly label: string;
+  readonly media?: LandingMedia;
+}
+
+/** An ad in the hero wall; `aspect` matches the Meta format it was made for. */
+export interface WallAd extends MediaSlotContent {
+  readonly aspect: "1:1" | "4:5" | "9:16";
+}
+
+/** One stage of the workflow in "How it works". */
+export interface WorkflowStep {
+  /** Animated sticker shown next to the title. */
+  readonly sticker: Icon;
+  readonly title: string;
+  readonly copy: string;
+  readonly screenshot: MediaSlotContent;
+}
+
+// Set `media` on each slot to a real pet ad made with Narrativee; empty slots show a placeholder.
+const WALL_SOURCE: readonly WallAd[] = [
+  { aspect: "4:5", label: "Ad made with Narrativee" },
+  { aspect: "9:16", label: "Story ad" },
+  { aspect: "1:1", label: "Square ad" },
+  { aspect: "4:5", label: "Ad made with Narrativee" },
+  { aspect: "9:16", label: "Story ad" },
+  { aspect: "1:1", label: "Square ad" },
+  { aspect: "4:5", label: "Ad made with Narrativee" },
+  { aspect: "1:1", label: "Square ad" },
+];
+
+// The marquee needs each copy to be wider than the screen, so the few real ads repeat until there are more.
+export const WALL_ADS: readonly WallAd[] = [
+  ...WALL_SOURCE,
+  ...WALL_SOURCE,
+  ...WALL_SOURCE,
+];
+
+export const WORKFLOW_STEPS = [
+  {
+    sticker: brandBrain,
+    title: "Your brand, learned in seconds",
+    copy: "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.",
+    screenshot: { label: "Screenshot: Brand Brain" },
+  },
+  {
+    sticker: research,
+    title: "Know which pet ads already sell",
+    copy: "Your agents study the pet brands in your category in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.",
+    screenshot: {
+      label: "Screenshot: competitor research",
+      media: {
+        type: "image",
+        src: "/landing/step-research.jpg",
+        alt: "The research team's activity log, searching Meta ads and verifying competitor ads",
+        fit: "contain",
+      },
+    },
+  },
+  {
+    sticker: ideation,
+    title: "Get angles with a reason to work",
+    copy: "Your agents turn that research into 3 to 5 angles for your products, each linked to the pet ads it came from. Approve the ones you like in one tap.",
+    screenshot: { label: "Screenshot: proposed angles" },
+  },
+  {
+    sticker: create,
+    title: "Pet ads in your brand, ready to launch",
+    copy: "Every approved angle becomes static ads in your colors, fonts and tone, in every Meta format, with the ad copy written.",
+    screenshot: { label: "Screenshot: generated ads" },
+  },
+  {
+    sticker: analyze,
+    title: "See which ads actually sell",
+    copy: "Connect your Meta ad account in read-only mode. Spend, purchases and ROAS come back for every ad, and your next campaign starts from the winners.",
+    screenshot: { label: "Screenshot: performance dashboard" },
+  },
+] as const satisfies readonly WorkflowStep[];
+
+// Placeholders in brackets: replace them with the numbers from a real research run.
+export const SOURCE_PROOF = {
+  competitorAd: { label: "Competitor pet ad from the research" },
+  competitorStats: "Running [N] days · [N] variants",
+  angle: "[The angle your agents proposed]",
+  angleSource: "Source: [N] competitor ads",
+  yourAd: { label: "The ad Narrativee made from it" },
+} as const satisfies {
+  readonly competitorAd: MediaSlotContent;
+  readonly competitorStats: string;
+  readonly angle: string;
+  readonly angleSource: string;
+  readonly yourAd: MediaSlotContent;
+};
