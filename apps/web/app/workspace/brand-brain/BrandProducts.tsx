@@ -86,7 +86,7 @@ export function BrandProducts({
         </div>
       )}
       {showIntro && !products.length && (
-        <p className="rounded-xl border border-dashed border-neutral-200 p-6 text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-neutral-200 dark:border-white/10 p-6 text-sm text-neutral-500">
           Add a name, description, and photos so your agents can create with
           your actual product.
         </p>
@@ -100,7 +100,7 @@ export function BrandProducts({
           return (
             <article
               key={product.id}
-              className="rounded-xl border border-dashed border-neutral-200 p-4"
+              className="rounded-xl border border-dashed border-neutral-200 dark:border-white/10 p-4"
             >
               <div className="mb-3 flex items-start gap-3">
                 <Package
@@ -119,7 +119,7 @@ export function BrandProducts({
                   {photos.map((photo) => (
                     <div
                       key={photo.id}
-                      className="group relative overflow-hidden rounded-lg bg-neutral-50"
+                      className="group relative overflow-hidden rounded-lg bg-neutral-50 dark:bg-white/5"
                     >
                       <AssetPreview
                         brandId={brandId}
@@ -132,7 +132,7 @@ export function BrandProducts({
                         aria-label={`Remove ${photo.filename} from ${product.name}`}
                         disabled={brain.busy}
                         onClick={() => void brain.archiveImage(photo.id)}
-                        className="absolute right-1 top-1 rounded-full bg-white p-1 text-neutral-500 opacity-0 hover:text-neutral-900 group-hover:opacity-100 focus:opacity-100"
+                        className="absolute right-1 top-1 rounded-full bg-white p-1 text-neutral-500 opacity-0 hover:text-neutral-900 dark:bg-zinc-800 dark:hover:text-white group-hover:opacity-100 focus:opacity-100"
                       >
                         <X size={13} />
                       </button>
@@ -140,7 +140,7 @@ export function BrandProducts({
                   ))}
                 </div>
               ) : (
-                <p className="rounded-lg bg-neutral-50 p-4 text-xs text-neutral-500">
+                <p className="rounded-lg bg-neutral-50 p-4 dark:bg-white/5 text-xs text-neutral-500">
                   No photos yet. Edit this product to add some.
                 </p>
               )}

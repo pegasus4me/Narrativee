@@ -2,7 +2,19 @@
 
 import { useLanguage } from "../providers/language-context";
 
+// Pet owners come first: the main page speaks to pet brands for now.
 const categoryGroups = [
+  {
+    label: "Pet owners",
+    options: [
+      "Dog owners",
+      "Cat owners",
+      "Dog and cat owners",
+      "New puppy or kitten owners",
+      "Owners of senior pets",
+      "Health-focused pet parents",
+    ],
+  },
   {
     label: "Demographics",
     options: [
@@ -51,7 +63,7 @@ export default function CustomerCategorySelect({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="mt-2 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm font-normal outline-none focus:border-foreground disabled:opacity-50"
+        className="mt-2 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-normal outline-none focus:border-foreground disabled:opacity-50 dark:border-transparent dark:bg-[#1e1f23] dark:text-white dark:focus:border-zinc-600"
       >
         <option value="" disabled>
           {t("Select a customer category")}

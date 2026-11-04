@@ -139,7 +139,7 @@ export function UsageProvider({ children }: { children: ReactNode }) {
       {query.isError && (
         <div
           role="status"
-          className="fixed bottom-3 right-3 z-40 rounded-lg bg-white p-3 text-xs shadow"
+          className="fixed bottom-3 right-3 z-40 rounded-lg bg-white p-3 text-xs text-zinc-900 shadow"
         >
           Credit status is unavailable.
           <button
