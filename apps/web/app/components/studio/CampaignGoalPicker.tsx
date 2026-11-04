@@ -21,7 +21,7 @@ export default function CampaignGoalPicker({
       {campaignGoals.map((goal) => (
         <label
           key={goal.id}
-          className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${value === goal.id ? "border-foreground bg-muted" : "border-border"}`}
+          className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 dark:border-transparent ${value === goal.id ? "border-foreground bg-muted dark:bg-white/10" : "border-border dark:bg-white/[0.04]"}`}
         >
           <input
             type="radio"

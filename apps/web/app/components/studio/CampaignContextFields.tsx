@@ -9,7 +9,7 @@ const countryCodes =
     " ",
   );
 const fieldClass =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground";
+  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground dark:border-transparent dark:bg-[#1e1f23] dark:text-white";
 
 export default function CampaignContextFields({
   value,
@@ -28,7 +28,7 @@ export default function CampaignContextFields({
   return (
     <fieldset
       disabled={disabled}
-      className="space-y-4 border-t border-border pt-4"
+      className="space-y-4 border-t border-border pt-4 dark:border-transparent"
     >
       <label className="block space-y-1.5 text-sm">
         <span>{t("Target market")}</span>
