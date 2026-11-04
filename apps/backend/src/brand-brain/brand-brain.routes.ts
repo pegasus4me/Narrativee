@@ -14,6 +14,7 @@ import { readAsset, removeAsset, uploadAsset } from "./storage";
 import { syncWebsiteBrain } from "./website-sync";
 import { BrainError, handle, ownedBrand } from "./brain-http";
 import { productsRouter } from "./products.routes";
+import { rasterizeSvg } from "./svg-rasterize";
 import { businessContextRouter } from "./business-context.routes";
 
 const uuid = z.string().uuid();
@@ -219,13 +220,16 @@ brandBrainRouter.delete(
 brandBrainRouter.post(
   "/:brandId/brain/assets",
   express.raw({
-    type: ["image/png", "image/jpeg", "image/webp"],
+    type: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"],
     limit: "8mb",
   }),
   handle(async (request, response) => {
     const brandId = await ownedBrand(request);
     if (!Buffer.isBuffer(request.body) || !request.body.length)
-      throw new BrainError(400, "Upload a PNG, JPEG, or WebP image up to 8 MB");
+      throw new BrainError(
+        400,
+        "Upload a PNG, JPEG, WebP, or SVG image up to 8 MB",
+      );
     const input = assetInput.parse({
       kind: request.query.kind,
       category: request.query.category,
@@ -248,7 +252,12 @@ brandBrainRouter.post(
         .limit(1);
       if (!product) throw new BrainError(404, "Product not found");
     }
-    const metadata = await sharp(request.body, { limitInputPixels: 40_000_000 })
+    // An SVG is stored as the PNG it renders to, so it is never served as a script-capable file.
+    const isSvg = request.is("image/svg+xml") === "image/svg+xml";
+    const upload = isSvg
+      ? await rasterizeSvg(request.body)
+      : { bytes: request.body, mimeType: request.get("content-type") };
+    const metadata = await sharp(upload.bytes, { limitInputPixels: 40_000_000 })
       .metadata()
       .catch(() => null);
     const mimeByFormat = {
@@ -262,7 +271,7 @@ brandBrainRouter.post(
         : null;
     if (
       !mimeType ||
-      mimeType !== request.get("content-type") ||
+      mimeType !== upload.mimeType ||
       !metadata?.width ||
       !metadata.height ||
       metadata.width > 12000 ||
@@ -280,7 +289,8 @@ brandBrainRouter.post(
     filename =
       filename.replace(/[\\/\x00-\x1f]/g, "").slice(0, 160) ||
       `asset.${extension}`;
-    await uploadAsset(objectKey, request.body, mimeType);
+    if (isSvg) filename = filename.replace(/\.svg$/i, "") + ".png";
+    await uploadAsset(objectKey, upload.bytes, mimeType);
     try {
       const asset = await db.transaction(async (tx) => {
         if (input.productId) {
@@ -305,7 +315,7 @@ brandBrainRouter.post(
             objectKey,
             filename,
             mimeType,
-            bytes: request.body.length,
+            bytes: upload.bytes.length,
             width: metadata.width,
             height: metadata.height,
             createdBy: request.user!.id,

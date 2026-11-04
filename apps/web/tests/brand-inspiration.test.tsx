@@ -153,8 +153,11 @@ test("the add flow saves descriptions and images together, validates files, and 
     assert.equal(calls.length, 0);
     assert.match(
       container.querySelector('[role="alert"]')!.textContent!,
-      /PNG, JPEG, or WebP/,
+      /PNG, JPEG, WebP, or SVG/,
     );
+    // An SVG is accepted: the server turns it into a PNG when it is saved.
+    await choose(new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" }));
+    assert.equal(container.querySelector('[role="alert"]'), null);
     const image = new File(["photo"], "reference.png", { type: "image/png" });
     await choose(image);
     succeeds = false;

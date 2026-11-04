@@ -6,6 +6,7 @@ import { AssetPreview } from "./AssetPreview";
 import { ImageFilePreview } from "./ImageFilePreview";
 import type { BrandBrainController } from "./useBrandBrain";
 import { WebsiteSource } from "./WebsiteSource";
+import { BRAIN_IMAGE_TYPES, isBrainImage } from "@/lib/api/brand-brain";
 
 export function BrandBrainImages({
   brain,
@@ -38,12 +39,7 @@ export function BrandBrainImages({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (brain.busy || !file || !caption.trim()) return;
-    if (
-      file &&
-      (file.size > 8 * 1024 * 1024 ||
-        !["image/png", "image/jpeg", "image/webp"].includes(file.type))
-    )
-      return;
+    if (file && !isBrainImage(file)) return;
     const saved = await brain.addImage(
       file,
       kind,
@@ -131,14 +127,14 @@ export function BrandBrainImages({
                 ref={inputRef}
                 disabled={brain.busy}
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
+                accept={BRAIN_IMAGE_TYPES.join(",")}
                 aria-label="Choose image"
                 onChange={(event) => setFile(event.target.files?.[0] ?? null)}
                 className="sr-only"
               />
             </label>
             <span className="mt-2 text-xs text-zinc-500">
-              PNG, JPEG, WebP · up to 8 MB
+              PNG, JPEG, WebP, SVG · up to 8 MB
             </span>
           </div>
           {(file || isInspiration) && (
@@ -177,13 +173,7 @@ export function BrandBrainImages({
                     brain.busy ||
                     !file ||
                     !caption.trim() ||
-                    Boolean(
-                      file &&
-                        (file.size > 8 * 1024 * 1024 ||
-                          !["image/png", "image/jpeg", "image/webp"].includes(
-                            file.type,
-                          )),
-                    )
+                    Boolean(file && !isBrainImage(file))
                   }
                   className="h-9 rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
                 >
@@ -207,15 +197,11 @@ export function BrandBrainImages({
                   Cancel
                 </button>
               </div>
-              {file &&
-                (file.size > 8 * 1024 * 1024 ||
-                  !["image/png", "image/jpeg", "image/webp"].includes(
-                    file.type,
-                  )) && (
-                  <p role="alert" className="text-xs text-red-500">
-                    Choose a PNG, JPEG, or WebP image smaller than 8 MB.
-                  </p>
-                )}
+              {file && !isBrainImage(file) && (
+                <p role="alert" className="text-xs text-red-500">
+                  Choose a PNG, JPEG, WebP, or SVG image smaller than 8 MB.
+                </p>
+              )}
               <p className="text-xs text-zinc-500">
                 {isInspiration
                   ? "Add an image and describe what you like about it."
