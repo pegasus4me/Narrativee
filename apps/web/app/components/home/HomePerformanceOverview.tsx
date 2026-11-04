@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useLanguage } from "@/app/components/providers/language-context";
 import {
   costPerPurchase,
-  EmptyPerformanceChart,
   formatMoney,
   formatRoas,
   PerformanceTrendChart,
   roas,
   useCreativePerformance,
 } from "@/app/components/studio/performance";
+import HomePerformanceEmptyState from "./HomePerformanceEmptyState";
+import { useMetaConnectionState } from "./use-meta-connection-state";
 
 const REPORT_DAYS = 30;
 const BRAND_SCOPE = { kind: "brand" } as const;
@@ -24,6 +24,7 @@ export default function HomePerformanceOverview({
 }) {
   const { t } = useLanguage();
   const { report } = useCreativePerformance(brandId, BRAND_SCOPE, REPORT_DAYS);
+  const metaState = useMetaConnectionState(brandId);
   const totals = report?.totals;
   const hasData = Boolean(totals && totals.spend > 0);
   const currency = report?.currency ?? null;
@@ -76,21 +77,7 @@ export default function HomePerformanceOverview({
       {hasData && report ? (
         <PerformanceTrendChart daily={report.daily} currency={currency} />
       ) : (
-        <EmptyPerformanceChart
-          days={REPORT_DAYS}
-          title={t("Your Meta results will show here")}
-          description={t(
-            "Connect Meta Ads and run a campaign to see spend and revenue across all your campaigns.",
-          )}
-          action={
-            <Link
-              href="/workspace/integrations"
-              className="mt-3 inline-flex items-center rounded-lg bg-foreground px-3.5 py-2 text-sm font-medium text-background hover:opacity-90"
-            >
-              {t("Connect Meta")}
-            </Link>
-          }
-        />
+        <HomePerformanceEmptyState state={metaState} days={REPORT_DAYS} />
       )}
     </section>
   );
