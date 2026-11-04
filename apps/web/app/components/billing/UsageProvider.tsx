@@ -170,10 +170,10 @@ export function CreditStatus() {
     <button
       type="button"
       onClick={openUpgrade}
-      className="rounded-lg px-2 py-1 flex items-center gap-3 text-left text-xs text-zinc-600 hover:bg-pink-50"
+      className="rounded-lg px-2 py-1 flex items-center gap-3 text-left text-xs text-zinc-600 hover:bg-pink-50 dark:text-zinc-300 dark:hover:bg-white/10"
       aria-label={t("View credits and plans")}
     >
-      <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900">
+      <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-white">
         <Image
           src="/credit-pink.png"
           alt=""
