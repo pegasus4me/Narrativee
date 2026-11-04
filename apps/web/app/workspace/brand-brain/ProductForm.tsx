@@ -88,7 +88,7 @@ export function ProductForm({
   return (
     <form
       onSubmit={(event) => void submit(event)}
-      className="space-y-5 rounded-xl border border-dashed border-neutral-200 p-4 sm:p-5"
+      className="space-y-5 rounded-xl border border-dashed border-neutral-200 dark:border-white/10 p-4 sm:p-5"
     >
       <h3 className="text-base font-medium">
         {product ? "Edit product" : "Add your product"}
@@ -103,7 +103,7 @@ export function ProductForm({
             onChange={(event) => setName(event.target.value)}
             autoFocus
             placeholder="e.g. Dark chocolate — orange"
-            className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm font-normal outline-none focus:border-neutral-400"
+            className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-white dark:border-transparent dark:bg-[#1e1f23] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 px-3 text-sm font-normal outline-none focus:border-neutral-400"
           />
         </label>
         <label className="block text-sm font-medium">
@@ -115,7 +115,7 @@ export function ProductForm({
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="What is it? What makes it useful or different? Add the details your agents should know."
-            className="mt-2 w-full resize-y rounded-lg border border-neutral-200 bg-white p-3 text-sm font-normal outline-none focus:border-neutral-400"
+            className="mt-2 w-full resize-y rounded-lg border border-neutral-200 bg-white dark:border-transparent dark:bg-[#1e1f23] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-600 p-3 text-sm font-normal outline-none focus:border-neutral-400"
           />
         </label>
       </fieldset>

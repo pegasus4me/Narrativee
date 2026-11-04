@@ -257,7 +257,7 @@ export default function SidebarNav({
     <aside
       data-sidebar-collapsed={collapsed ? "true" : "false"}
       aria-label="Workspace navigation"
-      className={`relative flex shrink-0 overflow-hidden bg-white transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
+      className={`relative flex shrink-0 overflow-hidden bg-white dark:bg-background transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
       style={
         {
           width: collapsed

@@ -64,7 +64,7 @@ export default function OnboardingBrandStep({
         onChange={(event) => onValueChange(event.target.value)}
         placeholder={t(hasWebsite ? "brand.com" : "Brand name")}
         disabled={saving}
-        className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-foreground disabled:opacity-50"
+        className="mt-2 h-12 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-foreground disabled:opacity-50 dark:border-transparent dark:bg-[#1e1f23] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-600"
       />
       <Button
         type="submit"
