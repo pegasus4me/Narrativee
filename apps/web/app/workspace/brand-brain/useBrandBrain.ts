@@ -94,6 +94,12 @@ export function useBrandBrain(brandId?: string) {
       run(() => archiveBrandProduct(brandId!, id)),
     approveItem: (id: string) => run(() => approveBrainItem(brandId!, id)),
     approveImage: (id: string) => run(() => approveBrainAsset(brandId!, id)),
+    // One run so the kit refreshes once after the last confirmation, not after each.
+    approveAll: (itemIds: readonly string[], assetIds: readonly string[]) =>
+      run(async () => {
+        for (const id of itemIds) await approveBrainItem(brandId!, id);
+        for (const id of assetIds) await approveBrainAsset(brandId!, id);
+      }),
     addItem: (kind: BrainKind, category: BrainCategory, content: string) =>
       run(() => addBrainItem(brandId!, { kind, category, content })),
     updateItem: (id: string, content: string) =>
