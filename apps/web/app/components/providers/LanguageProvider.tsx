@@ -489,6 +489,8 @@ const french: Record<string, string> = {
   Footer: "Pied de page",
   Privacy: "Confidentialité",
   "Amplify my brand →": "Amplifier ma marque →",
+  "Example output for Sundays for Dogs. Narrativee is not affiliated with Sundays for Dogs.":
+    "Exemple de résultat pour Sundays for Dogs. Narrativee n’est pas affilié à Sundays for Dogs.",
   "No products yet": "Aucun produit pour l’instant",
   "Pull your products and photos from your website, or add one by hand. Your agents use them to make ads of your real products.":
     "Récupérez vos produits et photos depuis votre site, ou ajoutez-en un à la main. Vos agents s’en servent pour créer des publicités de vos vrais produits.",
