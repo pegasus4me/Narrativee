@@ -56,6 +56,7 @@ test(
       "0020_studio_project_title.sql",
       "0021_billing.sql",
       "0023_brand_products.sql",
+      "0038_brand_competitors.sql",
       "0024_trial_allowance.sql",
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",
@@ -155,13 +156,6 @@ test(
       ];
       const synthesizer = new OpenAIBrandSynthesizer("test");
       synthesizer.synthesize = async () => diagnosis;
-      synthesizer.planCompetitorResearch = async () => ({
-        searches: [
-          { angle: "direct", query: "direct widget alternatives" },
-          { angle: "workflow", query: "widget workflow tools" },
-          { angle: "substitute", query: "widget substitute tools" },
-        ],
-      });
       synthesizer.discoverCompetitors = async () => [];
       const service = new AnalysisService(firecrawl, synthesizer);
       const analysisId = await service.create(

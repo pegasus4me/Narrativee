@@ -1,6 +1,21 @@
 import { billingFetch } from "./billing";
 import { API_URL } from "../api-config";
 
+/** Image types the Brand Brain accepts; an SVG is turned into a PNG when it is saved. */
+export const BRAIN_IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+] as const;
+/** Largest image file the Brand Brain accepts, in bytes. */
+export const BRAIN_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** True when `file` is a type and size the Brand Brain accepts. */
+export const isBrainImage = (file: File): boolean =>
+  file.size <= BRAIN_IMAGE_MAX_BYTES &&
+  (BRAIN_IMAGE_TYPES as readonly string[]).includes(file.type);
+
 export type BrainKind = "rule" | "inspiration" | "feedback";
 export type BrainCategory =
   | "identity"
@@ -41,10 +56,28 @@ export type BrandProduct = {
   createdAt: string;
   updatedAt: string;
 };
+export type CompetitorType = "direct" | "substitute";
+export type BrandCompetitor = {
+  id: string;
+  name: string;
+  /** Pulls exactly this advertiser's ads from the Meta Ad Library. */
+  metaPageId: string | null;
+  domain: string | null;
+  tiktokHandle: string | null;
+  type: CompetitorType;
+  source: "agent" | "user";
+  createdAt: string;
+  updatedAt: string;
+};
+export type CompetitorFields = Pick<
+  BrandCompetitor,
+  "name" | "metaPageId" | "domain" | "tiktokHandle" | "type"
+>;
 export type BrandBrain = {
   items: BrainItem[];
   assets: BrainAsset[];
   products?: BrandProduct[];
+  competitors?: BrandCompetitor[];
 };
 
 async function request<T>(
@@ -149,6 +182,29 @@ export const updateBrandProduct = (
   });
 export const archiveBrandProduct = (brandId: string, id: string) =>
   request<void>(brandId, `/products/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+export const createBrandCompetitor = (
+  brandId: string,
+  competitor: CompetitorFields,
+) =>
+  request<BrandCompetitor>(brandId, "/competitors", {
+    method: "POST",
+    body: JSON.stringify(competitor),
+    headers: { "Content-Type": "application/json" },
+  });
+export const updateBrandCompetitor = (
+  brandId: string,
+  id: string,
+  competitor: CompetitorFields,
+) =>
+  request<BrandCompetitor>(brandId, `/competitors/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(competitor),
+    headers: { "Content-Type": "application/json" },
+  });
+export const archiveBrandCompetitor = (brandId: string, id: string) =>
+  request<void>(brandId, `/competitors/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 export const uploadBrainAsset = (

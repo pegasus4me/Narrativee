@@ -44,15 +44,6 @@ export const brandDiagnosisSchema = z.object({
 
 export type BrandDiagnosis = z.infer<typeof brandDiagnosisSchema>;
 
-export const competitorResearchPlanSchema = z.object({
-  searches: z.array(z.object({
-    angle: z.enum(["direct", "workflow", "substitute", "category"]),
-    query: z.string(),
-  })),
-});
-
-export type CompetitorResearchPlan = z.infer<typeof competitorResearchPlanSchema>;
-
 export const competitorCandidateSchema = z.object({
   name: z.string(),
   url: z.string(),

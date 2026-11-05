@@ -38,6 +38,7 @@ test(
       "0019_trial_credits.sql",
       "0021_billing.sql",
       "0023_brand_products.sql",
+      "0038_brand_competitors.sql",
       "0024_trial_allowance.sql",
       // The readiness probe also reads the studio project and campaign tables.
       "0008_studio_projects.sql",

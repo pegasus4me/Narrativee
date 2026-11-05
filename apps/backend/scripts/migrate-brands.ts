@@ -68,6 +68,8 @@ async function main() {
       "0034_creative_image_insights.sql",
       "0035_creative_ad_copy.sql",
       "0036_creative_favorites.sql",
+      "0037_campaign_markets.sql",
+      "0038_brand_competitors.sql",
     ]) {
       await connection.query(await readFile(`drizzle/${name}`, "utf8"));
     }

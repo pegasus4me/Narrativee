@@ -73,6 +73,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | `brand_agent_settings` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_brain_asset` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_brain_item` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `brand_competitor` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_product` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `creative_ad_link` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |

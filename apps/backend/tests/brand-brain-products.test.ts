@@ -47,6 +47,7 @@ test(
       "0020_studio_project_title.sql",
       "0021_billing.sql",
       "0023_brand_products.sql",
+      "0038_brand_competitors.sql",
       "0024_trial_allowance.sql",
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",

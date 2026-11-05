@@ -228,6 +228,35 @@ export const brandProduct = pgTable(
   ],
 );
 
+/** A brand's competitor, found by the onboarding scan agent or added by the user. */
+export const brandCompetitor = pgTable(
+  "brand_competitor",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // Pulls exactly this advertiser's ads from the Meta Ad Library, without keyword noise.
+    metaPageId: text("meta_page_id"),
+    domain: text("domain"),
+    tiktokHandle: text("tiktok_handle"),
+    type: text("type", { enum: ["direct", "substitute"] }).notNull(),
+    source: text("source", { enum: ["agent", "user"] }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    // Archived rather than deleted, so a later scan does not bring back a removed competitor.
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("brand_competitor_brand_idx").on(table.brandId, table.createdAt),
+  ],
+);
+
 export const brandBrainAsset = pgTable(
   "brand_brain_asset",
   {

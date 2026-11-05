@@ -11,8 +11,6 @@ const french: Record<string, string> = {
   "Creative format": "Format créatif",
   Platforms: "Plateformes",
   "Coming soon": "Bientôt disponible",
-  Announcement: "Annonce",
-  "TikTok is coming soon": "TikTok sera bientôt disponible",
   Image: "Image",
   "Video (not available yet)": "Vidéo (pas encore disponible)",
   "Campaign details (optional)": "Détails de la campagne (facultatif)",
@@ -21,6 +19,8 @@ const french: Record<string, string> = {
   "Save campaign settings": "Enregistrer les paramètres",
   "Target market": "Marché cible",
   "Use brand context": "Utiliser le contexte de marque",
+  "Add a country": "Ajouter un pays",
+  Remove: "Retirer",
   "Start date": "Date de début",
   "End date": "Date de fin",
   Offer: "Offre",
@@ -72,6 +72,17 @@ const french: Record<string, string> = {
   Home: "Accueil",
   "Welcome back": "Bon retour",
   "Your Meta results will show here": "Vos résultats Meta s’afficheront ici",
+  "Your Meta connection expired": "Votre connexion Meta a expiré",
+  "Reconnect Meta to keep your results up to date.":
+    "Reconnectez Meta pour garder vos résultats à jour.",
+  "Reconnect Meta": "Reconnecter Meta",
+  "Meta is connected": "Meta est connecté",
+  "Choose the ad account to read your results from.":
+    "Choisissez le compte publicitaire dont lire les résultats.",
+  "Choose ad account": "Choisir un compte publicitaire",
+  "Connected to {account}": "Connecté à {account}",
+  "Results appear here once your ads have spent and the daily sync has run.":
+    "Les résultats s’afficheront ici dès que vos publicités auront dépensé et que la synchronisation quotidienne aura tourné.",
   "Connect Meta Ads and run a campaign to see spend and revenue across all your campaigns.":
     "Connectez Meta Ads et lancez une campagne pour voir les dépenses et le chiffre d’affaires de toutes vos campagnes.",
   Spend: "Dépenses",
@@ -307,6 +318,15 @@ const french: Record<string, string> = {
   Behaviours: "Comportements",
   "Broad audience": "Audience large",
   "Parents & families": "Parents et familles",
+  "Pet owners": "Propriétaires d’animaux",
+  "Dog owners": "Propriétaires de chiens",
+  "Cat owners": "Propriétaires de chats",
+  "Dog and cat owners": "Propriétaires de chiens et de chats",
+  "New puppy or kitten owners":
+    "Nouveaux propriétaires de chiots ou de chatons",
+  "Owners of senior pets": "Propriétaires d’animaux âgés",
+  "Health-focused pet parents":
+    "Propriétaires attentifs à la santé de leur animal",
   Students: "Étudiants",
   "Working professionals": "Actifs et professionnels",
   "Business owners & entrepreneurs": "Dirigeants et entrepreneurs",
@@ -443,13 +463,144 @@ const french: Record<string, string> = {
   Pricing: "Tarifs",
   Login: "Connexion",
   "Get started": "Commencer",
-  "Stop guessing what your ads should say.":
-    "Arrêtez de deviner ce que vos publicités doivent dire.",
-  "Get ready-to-launch ads for your next campaign, each built on an angle your market already responds to. No agency, no blank page.":
-    "Obtenez des publicités prêtes à lancer pour votre prochaine campagne, chacune construite sur un angle auquel votre marché réagit déjà. Sans agence, sans page blanche.",
-  "Start my first campaign →": "Lancer ma première campagne →",
+  "Ads made with Narrativee": "Publicités créées avec Narrativee",
+  "Ad made with Narrativee": "Publicité créée avec Narrativee",
+  "Story ad": "Publicité en story",
+  "Story video": "Vidéo en story",
+  "Square ad": "Publicité carrée",
+  "How it works": "Comment ça marche",
+  "From the first competitor ad to the last ROAS number, in one place.":
+    "De la première publicité concurrente au dernier chiffre de ROAS, au même endroit.",
+  "Your brand, learned in seconds":
+    "Votre marque, apprise en quelques secondes",
+  "Screenshot: Brand Brain": "Capture : Brand Brain",
+  "Screenshot: competitor research": "Capture : recherche concurrentielle",
+  "Get angles with a reason to work":
+    "Des angles qui ont une raison de marcher",
+  "See which ads actually sell": "Voyez quelles publicités vendent vraiment",
+  "Connect your Meta ad account in read-only mode. Spend, purchases and ROAS come back for every ad, and your next campaign starts from the winners.":
+    "Connectez votre compte publicitaire Meta en lecture seule. Dépenses, achats et ROAS remontent pour chaque publicité, et votre prochaine campagne part des gagnantes.",
+  "Screenshot: proposed angles": "Capture : angles proposés",
+  "Screenshot: generated ads": "Capture : publicités générées",
+  "Screenshot: performance dashboard": "Capture : tableau de performance",
+  "Every ad has a source": "Chaque publicité a une source",
+  "The ad Narrativee made from it": "La publicité que Narrativee en a tirée",
+  Angle: "Angle",
+  "Your brand, with the ad copy": "Votre marque, avec le texte de la publicité",
+  Footer: "Pied de page",
+  Privacy: "Confidentialité",
+  "Amplify my brand →": "Amplifier ma marque →",
+  "No products yet": "Aucun produit pour l’instant",
+  "Pull your products and photos from your website, or add one by hand. Your agents use them to make ads of your real products.": "Récupérez vos produits et photos depuis votre site, ou ajoutez-en un à la main. Vos agents s’en servent pour créer des publicités de vos vrais produits.",
+  "Add a name, description, and photos so your agents can create with your actual product.": "Ajoutez un nom, une description et des photos pour que vos agents créent avec votre vrai produit.",
+  "Show more": "Voir plus",
+  "Needs a photo": "Photo manquante",
+  "1 photo": "1 photo",
+  "{count} photos": "{count} photos",
+  "Remove {file} from {product}": "Retirer {file} de {product}",
+  "Edit or add photos": "Modifier ou ajouter des photos",
+  "Add photos": "Ajouter des photos",
+  "Confirm removal": "Confirmer la suppression",
+  "Remove product": "Supprimer le produit",
+  "Your products, photos, and the details your agents should use.": "Vos produits, photos et les détails que vos agents doivent utiliser.",
+  "Add product": "Ajouter un produit",
+  "Your competitors": "Vos concurrents",
+  "Add competitor": "Ajouter un concurrent",
+  "Add a competitor": "Ajouter un concurrent",
+  "Edit competitor": "Modifier le concurrent",
+  "Save competitor": "Enregistrer le concurrent",
+  Type: "Type",
+  "Direct: sells the same product": "Direct : vend le même produit",
+  "Substitute: meets the same need differently":
+    "Substitut : répond au même besoin autrement",
+  "Website domain": "Domaine du site web",
+  "Meta page ID": "ID de page Meta",
+  "TikTok handle": "Compte TikTok",
+  Direct: "Direct",
+  Substitute: "Substitut",
+  "Meta ads": "Publicités Meta",
+  "not found": "introuvable",
+  Keep: "Garder",
+  "Edit {name}": "Modifier {name}",
+  "Remove {name}": "Retirer {name}",
+  "Check the domain, the page ID (digits only) and the TikTok handle.":
+    "Vérifiez le domaine, l'ID de page (chiffres uniquement) et le compte TikTok.",
+  "The brands your agents study. Their Meta page pulls exactly their ads.":
+    "Les marques que vos agents étudient. Leur page Meta récupère exactement leurs publicités.",
+  "No competitors yet. They are found when your website is scanned, or add them yourself.":
+    "Aucun concurrent pour l'instant. Ils sont trouvés lors de l'analyse de votre site, ou ajoutez-les vous-même.",
+  "Finding the brands you compete with and their Meta pages…":
+    "Recherche des marques concurrentes et de leurs pages Meta…",
+  "Remove any that are not real competitors. You can add more in Brand Brain.":
+    "Retirez ceux qui ne sont pas de vrais concurrents. Vous pourrez en ajouter dans Brand Brain.",
+  "Add your first product": "Ajouter votre premier produit",
+  "Audience": "Audience",
+  "Reading {site}… colors, fonts and tone appear here as we find them.": "Lecture de {site}… les couleurs, polices et le ton apparaissent ici au fur et à mesure.",
+  "Reading your website… colors, fonts and tone appear here as we find them.": "Lecture de votre site… les couleurs, polices et le ton apparaissent ici au fur et à mesure.",
+  "1 finding from your website to review": "1 élément de votre site à vérifier",
+  "{count} findings from your website to review": "{count} éléments de votre site à vérifier",
+  "{done} of {total} confirmed. Your choices always win.": "{done} sur {total} confirmés. Vos choix passent toujours en premier.",
+  "Review one by one": "Vérifier un par un",
+  "Confirm all": "Tout confirmer",
+  "Confirm all {count} findings? They become brand rules your agents follow. Website findings can be wrong.": "Confirmer les {count} éléments ? Ils deviennent des règles de marque que vos agents suivent. Ce qui vient du site peut être faux.",
+  "Confirming…": "Confirmation…",
+  "Yes, confirm all": "Oui, tout confirmer",
+  "Your brand at a glance": "Votre marque en un coup d’œil",
+  "{done} of 4 set up": "{done} sur 4 renseignés",
+  "Logo": "Logo",
+  "Palette": "Palette",
+  "Voice": "Ton",
+  "Add a logo": "Ajouter un logo",
+  "Add your colors": "Ajouter vos couleurs",
+  "Pick your fonts": "Choisir vos polices",
+  "Add your tone": "Décrire votre ton",
+  "Missing": "Manquant",
+  "{count} to review": "{count} à vérifier",
+  "Website findings are a starting point, not approved identity. Confirm useful rules, or archive and replace anything incorrect. Your choices take priority.": "Ce qui vient de votre site est un point de départ, pas une identité validée. Confirmez les règles utiles, ou archivez et remplacez ce qui est faux. Vos choix passent en priorité.",
+  "Logos & images": "Logos et images",
+  "Your brand assets, website references, and photography.": "Vos éléments de marque, références du site et photos.",
+  "Color palette": "Palette de couleurs",
+  "Your primary, accent, and background colors.": "Vos couleurs principale, d’accent et de fond.",
+  "Typography": "Typographie",
+  "Google Fonts for headings, body text, and accents.": "Google Fonts pour les titres, le texte et les accents.",
+  "Brand context & directives": "Contexte et règles de marque",
+  "Website understanding, voice, and the rules you want to keep consistent.": "Compréhension du site, ton et règles à garder constantes.",
+  "e.g. Keep compositions spacious and the tone warm.": "ex. Des compositions aérées et un ton chaleureux.",
+  "Save directive": "Enregistrer la règle",
+  "Enter your email address": "Entrez votre adresse e-mail",
+  "Enter your name": "Entrez votre nom",
+  "Privacy Policy": "Politique de confidentialité",
+  "Hide password": "Masquer le mot de passe",
+  "Show password": "Afficher le mot de passe",
+  "By signing in to Narrativee, you agree to our":
+    "En vous connectant à Narrativee, vous acceptez notre",
+  "By creating an account, you agree to our":
+    "En créant un compte, vous acceptez notre",
+  "Create memorable ads for your pet brand":
+    "Créez des publicités mémorables pour votre marque pour animaux",
+  "On-brand ads built from the pet ads already winning in your category. No briefs, no chasing, no rounds of changes.":
+    "Des publicités à votre image, construites à partir des pubs pour animaux qui gagnent déjà dans votre catégorie. Sans brief, sans relances, sans allers-retours.",
+  "Your pet brand's ad workflow, run by AI agents":
+    "Tout le workflow publicitaire de votre marque pour animaux, géré par des agents IA",
+  "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.":
+    "Entrez votre site. Vos agents apprennent vos produits, des friandises aux jouets, ainsi que vos packshots, couleurs, polices et ton, dans un Brand Brain que chaque publicité respecte.",
+  "Know which pet ads already sell":
+    "Sachez quelles pubs pour animaux vendent déjà",
+  "Your agents study the pet brands in your category in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.":
+    "Vos agents étudient les marques pour animaux de votre catégorie dans la Meta Ad Library : les pubs qui touchent le plus de monde et tournent le plus longtemps, pour partir de ce qui marche déjà.",
+  "Your agents turn that research into 3 to 5 angles for your products, each linked to the pet ads it came from. Approve the ones you like in one tap.":
+    "Vos agents transforment cette recherche en 3 à 5 angles pour vos produits, chacun relié aux pubs pour animaux dont il vient. Validez ceux qui vous plaisent en un clic.",
+  "Pet ads in your brand, ready to launch":
+    "Des pubs pour animaux à votre image, prêtes à lancer",
+  "Every approved angle becomes static ads in your colors, fonts and tone, in every Meta format, with the ad copy written.":
+    "Chaque angle validé devient des publicités statiques à vos couleurs, avec vos polices et votre ton, dans tous les formats Meta, avec le texte rédigé.",
+  "Built on the pet ads already winning":
+    "Construites sur les pubs pour animaux qui gagnent déjà",
+  "Each angle traces back to real pet ads in your category, so you know why an ad should work before you spend on it.":
+    "Chaque angle remonte à de vraies pubs pour animaux de votre catégorie : vous savez pourquoi une publicité devrait marcher avant d’y mettre un euro.",
+  "Competitor pet ad from the research":
+    "Pub concurrente pour animaux issue de la recherche",
   "Social platforms": "Réseaux sociaux",
-  "From website to ads": "Du site aux publicités",
   "Narrativee reads a website into a Brand Brain, studies the competitor ads with the most reach, proposes angles you select, turns them into Meta ads and tracks their results.":
     "Narrativee lit un site pour construire un Brand Brain, étudie les publicités concurrentes qui touchent le plus de monde, propose des angles que vous sélectionnez, les transforme en publicités Meta et suit leurs résultats.",
   "Product steps": "Étapes du produit",
@@ -505,8 +656,6 @@ const french: Record<string, string> = {
   "Cleanse. Serum. Glow.": "Nettoyer. Sérum. Éclat.",
   "Real skin, no filter. See what 4 weeks of Glowskin does.":
     "Vraie peau, sans filtre. Voyez ce que 4 semaines de Glowskin changent.",
-  "A creative designer alongside your team":
-    "Un designer créatif aux côtés de votre équipe",
   "Your website in. Ads ready to launch out.":
     "Votre site en entrée. Des publicités prêtes à lancer en sortie.",
   "Drop your website": "Déposez votre site",
@@ -580,6 +729,15 @@ const french: Record<string, string> = {
   "Also checked, no current Meta ads found":
     "Également étudiées, sans publicité Meta en cours",
   "Ranked by reach and run time": "Classées par portée et durée de diffusion",
+  "Use as reference": "Utiliser comme référence",
+  "Reference selected": "Référence choisie",
+  "Creative references": "Références créatives",
+  "Creatives will follow your references": "Les créas suivront vos références",
+  "No reference picked: creatives follow the top-ranked competitor ad.":
+    "Aucune référence choisie : les créas suivent la pub concurrente la mieux classée.",
+  "Remove reference": "Retirer la référence",
+  "A reference ad's image is no longer available. Pick another ad or re-run the research.":
+    "L'image d'une pub de référence n'est plus disponible. Choisissez une autre pub ou relancez la recherche.",
   reach: "de portée",
   days: "jours",
   "est.": "est.",

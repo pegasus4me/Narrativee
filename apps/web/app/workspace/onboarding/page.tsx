@@ -23,6 +23,7 @@ import OnboardingHeader from "./OnboardingHeader";
 import WorkspaceTypeStep from "./WorkspaceTypeStep";
 import WorkspaceDetailsStep from "./WorkspaceDetailsStep";
 import OnboardingBrandStep from "./OnboardingBrandStep";
+import OnboardingCompetitors from "./OnboardingCompetitors";
 import OnboardingProducts from "./OnboardingProducts";
 import OnboardingBrandStatus, {
   activeStatuses,
@@ -93,8 +94,9 @@ export default function OnboardingPage() {
             );
             return;
           }
+          // Finished accounts reopen setup at the business step, not workspace type.
           setStep(
-            restartOnboarding ? 1 : brands.length > 0 && !websiteParam ? 4 : 3,
+            brands.length > 0 && !websiteParam && !restartOnboarding ? 4 : 3,
           );
         }
         setItems((current) =>
@@ -327,6 +329,12 @@ export default function OnboardingPage() {
                 brandId={first.brand.id}
                 website={first.brand.url}
                 onBusyChange={setProductsBusy}
+              />
+            )}
+            {first?.analysis && (
+              <OnboardingCompetitors
+                brandId={first.brand.id}
+                scanning={activeStatuses.has(first.analysis.status)}
               />
             )}
             <OnboardingBrandStep

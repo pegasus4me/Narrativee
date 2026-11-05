@@ -44,6 +44,7 @@ test(
       "0020_studio_project_title.sql",
       "0021_billing.sql",
       "0023_brand_products.sql",
+      "0038_brand_competitors.sql",
       "0024_trial_allowance.sql",
       "0026_studio_campaigns.sql",
       "0027_campaign_workflow_state.sql",
@@ -889,7 +890,7 @@ test(
             404,
           );
           const campaignContext = {
-            market: "FR",
+            markets: ["FR"],
             startDate: "2026-10-01",
             endDate: "2026-12-31",
             offer: "promotion",
@@ -954,13 +955,13 @@ test(
             goalPath,
             {
               goal: "awareness",
-              context: { market: "GB", offer: "regular_price" },
+              context: { markets: ["GB"], offer: "regular_price" },
             },
             ownerCookie,
             "PATCH",
           );
           assert.deepEqual((await updatedContext.json()).context, {
-            market: "GB",
+            markets: ["GB"],
             offer: "regular_price",
           });
           const invalidContext = await call(

@@ -5,6 +5,7 @@ covers:
   - apps/backend/src/brand-brain
   - apps/backend/src/onboarding
   - apps/backend/src/brand-board
+  - apps/backend/src/competitors
 ---
 
 # Brands, site analysis and Brand Brain
@@ -13,10 +14,11 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 
 ## Flow
 
-1. **Site analysis** (`analysis/`). A public URL is normalized and checked against the URL policy. Firecrawl scrapes it and an OpenAI synthesizer produces the brand diagnosis and the competitor research. Scans run in the background; `recoverInterruptedScans` restarts them after a crash or deploy. The homepage scrape and the discovery searches of the first onboarding scan are not charged to the customer.
+1. **Site analysis** (`analysis/`). A public URL is normalized and checked against the URL policy. Firecrawl scrapes it and an OpenAI synthesizer produces the brand diagnosis. The scan then runs the competitor discovery agent (`competitors/`). Scans run in the background; `recoverInterruptedScans` restarts them after a crash or deploy. The homepage scrape and the discovery searches of the first onboarding scan are not charged to the customer.
 2. **Brand Brain import** (`brand-brain/website-sync.ts`). The completed analysis is turned into brain items (text, colors, fonts) and assets (images uploaded to storage). Concurrent syncs for the same brand share one promise. A failing image never drops the usable text. Archived findings are included in the import, so a finding the user removed stays removed.
-3. **Products and business context.** These are extracted from the website and edited by the user. Extraction only runs when the user asks for it, so a removed product found again on the website is restored, with the photos removed alongside it; photos removed on their own stay removed, and existing products keep the user's edits. Each product's description comes from its own product page, because homepage cards often show only a badge or tagline; a saved description that still equals the card text counts as unedited and is replaced by the page description on the next extraction. Studio and the harness read them through `loadCampaignContext` / `BrandBrainContext`. On the onboarding audience step, once the scan has finished, `suggestAudienceSegments` turns the latest diagnosis into up to three short customer groups (one metered call). The user taps a group to add it, and nothing is saved until they do.
-4. **Brand board** (`brand-board/`) is a CLI-only experiment. See its [README](../apps/backend/src/brand-board/README.md).
+3. **Competitors** (`competitors/`, table `brand_competitor`). At the end of the scan, an agent names up to 10 competitors from its knowledge of the category (`search_web` only to settle doubts) and picks each one's Facebook page with `search_meta_pages`, a free Meta Ad Library search in every country grouped by page. It saves name, domain, Meta `page_id` and type (direct or substitute); a page ID must come from a search result, and an uncertain page stays empty rather than wrong. The TikTok handle is left for the user. Competitors the brand already has (same name, domain or page, archived ones included) are skipped, so a removed competitor is not brought back. Onboarding shows the list for removal; Brand Brain (Competitors) adds, edits and removes them. The scan used to store competitor *websites* in `site_analysis.competitor_candidates`; that field is now always empty.
+4. **Products and business context.** These are extracted from the website and edited by the user. Extraction only runs when the user asks for it, so a removed product found again on the website is restored, with the photos removed alongside it; photos removed on their own stay removed, and existing products keep the user's edits. Each product's description comes from its own product page, because homepage cards often show only a badge or tagline; a saved description that still equals the card text counts as unedited and is replaced by the page description on the next extraction. Studio and the harness read them through `loadCampaignContext` / `BrandBrainContext`. On the onboarding audience step, once the scan has finished, `suggestAudienceSegments` turns the latest diagnosis into up to three short customer groups (one metered call). The user taps a group to add it, and nothing is saved until they do.
+5. **Brand board** (`brand-board/`) is a CLI-only experiment. See its [README](../apps/backend/src/brand-board/README.md).
 
 ## Reference
 
@@ -28,6 +30,7 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 | Prefix | Router | Source |
 | --- | --- | --- |
 | /:brandId/brain/business-context | `businessContextRouter` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
+| /:brandId/brain/competitors | `competitorsRouter` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
 | /:brandId/brain/products | `productsRouter` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
 
 ### HTTP routes
@@ -36,6 +39,7 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 | --- | --- | --- |
 | DELETE | `/:brandId/brain/assets/:id` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
 | DELETE | `/:brandId/brain/items/:id` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
+| DELETE | `/:id` | [apps/backend/src/brand-brain/competitors.routes.ts](../apps/backend/src/brand-brain/competitors.routes.ts) |
 | DELETE | `/:id` | [apps/backend/src/brand-brain/products.routes.ts](../apps/backend/src/brand-brain/products.routes.ts) |
 | DELETE | `/:id` | [apps/backend/src/brands/brand.routes.ts](../apps/backend/src/brands/brand.routes.ts) |
 | GET | `/:brandId/brain/assets/:id` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
@@ -47,6 +51,7 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 | GET | `/` | [apps/backend/src/brands/brand.routes.ts](../apps/backend/src/brands/brand.routes.ts) |
 | GET | `/profile` | [apps/backend/src/onboarding/onboarding.routes.ts](../apps/backend/src/onboarding/onboarding.routes.ts) |
 | PATCH | `/:brandId/brain/items/:id` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
+| PATCH | `/:id` | [apps/backend/src/brand-brain/competitors.routes.ts](../apps/backend/src/brand-brain/competitors.routes.ts) |
 | PATCH | `/:id` | [apps/backend/src/brand-brain/products.routes.ts](../apps/backend/src/brand-brain/products.routes.ts) |
 | POST | `/:brandId/brain/assets/:id/approve` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
 | POST | `/:brandId/brain/assets` | [apps/backend/src/brand-brain/brand-brain.routes.ts](../apps/backend/src/brand-brain/brand-brain.routes.ts) |
@@ -58,6 +63,7 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 | POST | `/:id/messages` | [apps/backend/src/analysis/analysis.routes.ts](../apps/backend/src/analysis/analysis.routes.ts) |
 | POST | `/:id/retry` | [apps/backend/src/analysis/analysis.routes.ts](../apps/backend/src/analysis/analysis.routes.ts) |
 | POST | `/` | [apps/backend/src/analysis/analysis.routes.ts](../apps/backend/src/analysis/analysis.routes.ts) |
+| POST | `/` | [apps/backend/src/brand-brain/competitors.routes.ts](../apps/backend/src/brand-brain/competitors.routes.ts) |
 | POST | `/` | [apps/backend/src/brand-brain/products.routes.ts](../apps/backend/src/brand-brain/products.routes.ts) |
 | POST | `/` | [apps/backend/src/brands/brand.routes.ts](../apps/backend/src/brands/brand.routes.ts) |
 | POST | `/audience-suggestions` | [apps/backend/src/brand-brain/business-context.routes.ts](../apps/backend/src/brand-brain/business-context.routes.ts) |
@@ -75,6 +81,8 @@ A **brand** belongs to a user, or to a guest identified by a hashed cookie token
 | `BRAND_BOARD_TEXT_MODEL` | [apps/backend/src/brand-board/generate.ts](../apps/backend/src/brand-board/generate.ts) |
 | `BRAND_BRAIN_LOCAL_DIR` | [apps/backend/src/brand-brain/storage.ts](../apps/backend/src/brand-brain/storage.ts) |
 | `FIRECRAWL_API_KEY` | [apps/backend/src/analysis/create-service.ts](../apps/backend/src/analysis/create-service.ts)<br>[apps/backend/src/brand-brain/product-extraction.ts](../apps/backend/src/brand-brain/product-extraction.ts) |
+| `META_ACCEESS_TOKEN` | [apps/backend/src/analysis/analysis.service.ts](../apps/backend/src/analysis/analysis.service.ts) |
+| `META_ACCESS_TOKEN` | [apps/backend/src/analysis/analysis.service.ts](../apps/backend/src/analysis/analysis.service.ts) |
 | `NODE_ENV` | [apps/backend/src/brand-brain/storage.ts](../apps/backend/src/brand-brain/storage.ts)<br>[apps/backend/src/brands/brand-access.ts](../apps/backend/src/brands/brand-access.ts)<br>[apps/backend/src/brands/brand.routes.ts](../apps/backend/src/brands/brand.routes.ts) |
 | `OPENAI_API_KEY` | [apps/backend/src/analysis/analysis.service.ts](../apps/backend/src/analysis/analysis.service.ts)<br>[apps/backend/src/analysis/create-service.ts](../apps/backend/src/analysis/create-service.ts)<br>[apps/backend/src/brand-board/run.ts](../apps/backend/src/brand-board/run.ts)<br>[apps/backend/src/brand-brain/audience-suggestions.ts](../apps/backend/src/brand-brain/audience-suggestions.ts) |
 | `OPENAI_MODEL` | [apps/backend/src/analysis/analysis.service.ts](../apps/backend/src/analysis/analysis.service.ts)<br>[apps/backend/src/analysis/create-service.ts](../apps/backend/src/analysis/create-service.ts)<br>[apps/backend/src/brand-board/generate.ts](../apps/backend/src/brand-board/generate.ts)<br>[apps/backend/src/brand-brain/audience-suggestions.ts](../apps/backend/src/brand-brain/audience-suggestions.ts) |

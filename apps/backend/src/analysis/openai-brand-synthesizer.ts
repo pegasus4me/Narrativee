@@ -4,23 +4,17 @@ import { zodTextFormat } from "openai/helpers/zod";
 import {
   brandDiagnosisSchema,
   competitorAnalysisSchema,
-  competitorDiscoverySchema,
-  competitorResearchPlanSchema,
   type BrandDiagnosis,
   type CompetitorAnalysis,
-  type CompetitorCandidate,
-  type CompetitorResearchPlan,
 } from "./analysis.schema";
-import type {
-  FirecrawlDocument,
-  FirecrawlSearchResult,
-} from "./firecrawl.client";
-import BRAND_DIAGNOSIS_SYSTEM_PROMPT from "./prompts/brand-diagnosis.prompt";
+import type { FirecrawlDocument } from "./firecrawl.client";
 import {
-  COMPETITOR_COMPARISON_PROMPT,
-  COMPETITOR_DISCOVERY_PROMPT,
-  COMPETITOR_RESEARCH_PLAN_PROMPT,
-} from "./prompts/competitor-research.prompt";
+  runCompetitorDiscovery,
+  type CompetitorDiscoveryTools,
+  type DiscoveredCompetitor,
+} from "../competitors";
+import BRAND_DIAGNOSIS_SYSTEM_PROMPT from "./prompts/brand-diagnosis.prompt";
+import { COMPETITOR_COMPARISON_PROMPT } from "./prompts/competitor-research.prompt";
 
 export class OpenAIBrandSynthesizer {
   private readonly client: OpenAI;
@@ -30,31 +24,6 @@ export class OpenAIBrandSynthesizer {
     private readonly model = "gpt-6-luna",
   ) {
     this.client = meteredOpenAI({ apiKey });
-  }
-
-  async planCompetitorResearch(
-    companyUrl: string,
-    diagnosis: BrandDiagnosis,
-  ): Promise<CompetitorResearchPlan> {
-    const response = await this.client.responses.parse({
-      model: this.model,
-      reasoning: { effort: "high" },
-      input: [
-        { role: "system", content: COMPETITOR_RESEARCH_PLAN_PROMPT },
-        { role: "user", content: JSON.stringify({ companyUrl, diagnosis }) },
-      ],
-      text: {
-        format: zodTextFormat(
-          competitorResearchPlanSchema,
-          "competitor_research_plan",
-        ),
-      },
-    });
-
-    if (!response.output_parsed) {
-      throw new Error("OpenAI returned no competitor research plan");
-    }
-    return response.output_parsed;
   }
 
   async synthesize(
@@ -92,36 +61,19 @@ export class OpenAIBrandSynthesizer {
     return response.output_parsed;
   }
 
+  /** Names up to ten competitors and picks each one's Meta page; see runCompetitorDiscovery. */
   async discoverCompetitors(
     companyUrl: string,
     diagnosis: BrandDiagnosis,
-    searchResults: FirecrawlSearchResult[],
-  ): Promise<CompetitorCandidate[]> {
-    const response = await this.client.responses.parse({
+    tools: CompetitorDiscoveryTools,
+  ): Promise<DiscoveredCompetitor[]> {
+    return runCompetitorDiscovery({
+      client: this.client,
       model: this.model,
-      reasoning: { effort: "high" },
-      input: [
-        {
-          role: "system",
-          content: COMPETITOR_DISCOVERY_PROMPT,
-        },
-        {
-          role: "user",
-          content: JSON.stringify({ companyUrl, diagnosis, searchResults }),
-        },
-      ],
-      text: {
-        format: zodTextFormat(
-          competitorDiscoverySchema,
-          "competitor_discovery",
-        ),
-      },
+      companyUrl,
+      diagnosis,
+      tools,
     });
-
-    if (!response.output_parsed) {
-      throw new Error("OpenAI returned no competitor candidates");
-    }
-    return response.output_parsed.candidates;
   }
 
   async compareCompetitors(

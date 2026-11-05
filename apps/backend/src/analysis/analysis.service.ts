@@ -5,18 +5,13 @@ import { db } from "../auth/auth";
 import { brand, discoveryMessage, siteAnalysis } from "../auth/schema/schema";
 import { canAccessBrand } from "../brands/brand-access";
 import type { AuthRequest } from "../middleware/auth";
-import {
-  brandDiagnosisSchema,
-  type CompetitorCandidate,
-} from "./analysis.schema";
-import {
-  FirecrawlClient,
-  type FirecrawlSearchResult,
-} from "./firecrawl.client";
+import { brandDiagnosisSchema } from "./analysis.schema";
+import { FirecrawlClient } from "./firecrawl.client";
 import { OpenAIBrandSynthesizer } from "./openai-brand-synthesizer";
 import { syncWebsiteBrain } from "../brand-brain/website-sync";
 import { asAccessError } from "../billing/catalog";
 import { analysisFailureMessage } from "./analysis.errors";
+import { metaPageSearch, saveDiscoveredCompetitors } from "../competitors";
 
 export class AnalysisService {
   private readonly chatClient = meteredOpenAI({
@@ -103,52 +98,18 @@ export class AnalysisService {
       }
 
       try {
-        const plan = await this.synthesizer.planCompetitorResearch(
-          url,
-          diagnosis,
-        );
-        const searches = [
-          ...new Map(
-            plan.searches
-              .filter(
-                ({ angle, query }) =>
-                  ["direct", "workflow", "substitute", "category"].includes(
-                    angle,
-                  ) && query.trim().length >= 8,
-              )
-              .map(({ angle, query }) => [angle, query.trim().slice(0, 220)]),
-          ).values(),
-        ].slice(0, 4);
-        if (searches.length < 3) {
-          throw new Error(
-            "Competitor research plan lacked distinct search angles",
+        if (analysis?.brandId)
+          await saveDiscoveredCompetitors(
+            analysis.brandId,
+            await this.synthesizer.discoverCompetitors(url, diagnosis, {
+              searchWeb: (query) => this.firecrawl.searchInitialWeb(query, 6),
+              searchMetaPages: metaPageSearch(),
+            }),
           );
-        }
-        const searchBatches = await Promise.allSettled(
-          searches.map((query) => this.firecrawl.searchInitialWeb(query, 8)),
-        );
-        const searchResults = dedupeSearchResults(
-          searchBatches.flatMap((result) =>
-            result.status === "fulfilled" ? result.value : [],
-          ),
-        );
-        if (searchResults.length === 0) {
-          throw new Error("No competitor search returned usable results");
-        }
-        const discoveredCandidates = await this.synthesizer.discoverCompetitors(
-          url,
-          diagnosis,
-          searchResults,
-        );
-
         await this.update(id, {
           status: "awaiting_competitor_confirmation",
           progress: 100,
-          competitorCandidates: selectSupportedCandidates(
-            url,
-            discoveredCandidates,
-            searchResults,
-          ),
+          competitorCandidates: [],
         });
       } catch (error) {
         console.error("Competitor discovery failed", error);
@@ -398,54 +359,4 @@ async function findInternalAnalysis(id: string) {
     .limit(1);
 
   return analysis;
-}
-
-function hostnameOf(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:")
-      return null;
-    return parsed.hostname.toLowerCase().replace(/^www\./, "");
-  } catch {
-    return null;
-  }
-}
-
-export function dedupeSearchResults(
-  results: FirecrawlSearchResult[],
-): FirecrawlSearchResult[] {
-  const seen = new Set<string>();
-  return results
-    .filter((result) => {
-      const hostname = hostnameOf(result.url);
-      if (!hostname || seen.has(hostname)) return false;
-      seen.add(hostname);
-      return true;
-    })
-    .slice(0, 30);
-}
-
-export function selectSupportedCandidates(
-  companyUrl: string,
-  candidates: CompetitorCandidate[],
-  results: FirecrawlSearchResult[],
-): CompetitorCandidate[] {
-  const companyHostname = hostnameOf(companyUrl);
-  const supported = new Set(results.map((result) => hostnameOf(result.url)));
-  const seen = new Set<string>();
-  return candidates
-    .filter((candidate) => {
-      const hostname = hostnameOf(candidate.url);
-      if (
-        !hostname ||
-        hostname === companyHostname ||
-        !supported.has(hostname) ||
-        seen.has(hostname)
-      ) {
-        return false;
-      }
-      seen.add(hostname);
-      return true;
-    })
-    .slice(0, 8);
 }
