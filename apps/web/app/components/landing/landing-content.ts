@@ -49,12 +49,12 @@ const sundaysAd = (
 });
 
 // Add real pet ads made with Narrativee here, in a mix of formats; the wall stays hidden while this is empty.
-// shortcut: the 1:1 and 9:16 files are crops and blurred-background re-frames of the 4:5 ads; swap in native exports.
+// shortcut: the two 9:16 files are the 4:5 ads on a blurred background, not native story exports; swap them in when you have them.
 const WALL_SOURCE: readonly WallAd[] = [
   sundaysAd(
     "4:5",
-    "/landing/ad-sundays-small-bites.webp",
-    "Sundays for Dogs ad: small bites for small dogs, 40% off, a bag, a bowl and a small dog eating",
+    "/landing/ad-sundays-beef-inspector.webp",
+    "Sundays for Dogs ad: a small dog in safety goggles inspects a bag of food through a magnifying glass, 40% off",
   ),
   sundaysAd(
     "9:16",
@@ -63,13 +63,13 @@ const WALL_SOURCE: readonly WallAd[] = [
   ),
   sundaysAd(
     "1:1",
-    "/landing/ad-sundays-small-bites-1x1.webp",
-    "Sundays for Dogs square ad: small bites made for small dogs, 40% off",
+    "/landing/ad-sundays-nibble-dinner.webp",
+    "Sundays for Dogs square ad: not a nibble, dinner, a bowl of small bites, Black Friday 40% off",
   ),
   sundaysAd(
     "4:5",
-    "/landing/ad-sundays-91-beef.webp",
-    "Sundays for Dogs ad: 91% beef, small rounded pieces for dogs under 20 lb",
+    "/landing/ad-sundays-kitchen-reset.webp",
+    "Sundays for Dogs ad: dinner shouldn't need a kitchen reset, a hand pours air-dried food for a waiting dog",
   ),
   sundaysAd(
     "9:16",
@@ -77,9 +77,19 @@ const WALL_SOURCE: readonly WallAd[] = [
     "Sundays for Dogs story ad: small bites made for small dogs, 40% off",
   ),
   sundaysAd(
-    "1:1",
-    "/landing/ad-sundays-91-beef-1x1.webp",
-    "Sundays for Dogs square ad: 91% beef and one very small-bite detail",
+    "4:5",
+    "/landing/ad-sundays-black-friday.webp",
+    "Sundays for Dogs ad: a Black Friday deal for the bowls that come around every day",
+  ),
+  sundaysAd(
+    "4:5",
+    "/landing/ad-sundays-small-bites.webp",
+    "Sundays for Dogs ad: small bites for small dogs, 40% off, a bag, a bowl and a small dog eating",
+  ),
+  sundaysAd(
+    "4:5",
+    "/landing/ad-sundays-91-beef.webp",
+    "Sundays for Dogs ad: 91% beef, small rounded pieces for dogs under 20 lb",
   ),
 ];
 
