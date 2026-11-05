@@ -38,26 +38,49 @@ export interface WorkflowStep {
   readonly screenshot: MediaSlotContent;
 }
 
-// Add real pet ads made with Narrativee here; the wall stays hidden while this is empty.
+const sundaysAd = (
+  aspect: WallAd["aspect"],
+  src: string,
+  alt: string,
+): WallAd => ({
+  aspect,
+  label: "Ad made with Narrativee",
+  media: { type: "image", src, alt },
+});
+
+// Add real pet ads made with Narrativee here, in a mix of formats; the wall stays hidden while this is empty.
+// shortcut: the 1:1 and 9:16 files are crops and blurred-background re-frames of the 4:5 ads; swap in native exports.
 const WALL_SOURCE: readonly WallAd[] = [
-  {
-    aspect: "4:5",
-    label: "Ad made with Narrativee",
-    media: {
-      type: "image",
-      src: "/landing/ad-sundays-small-bites.webp",
-      alt: "Sundays for Dogs ad: small bites for small dogs, 40% off, a bag, a bowl and a small dog eating",
-    },
-  },
-  {
-    aspect: "4:5",
-    label: "Ad made with Narrativee",
-    media: {
-      type: "image",
-      src: "/landing/ad-sundays-91-beef.webp",
-      alt: "Sundays for Dogs ad: 91% beef, small rounded pieces for dogs under 20 lb",
-    },
-  },
+  sundaysAd(
+    "4:5",
+    "/landing/ad-sundays-small-bites.webp",
+    "Sundays for Dogs ad: small bites for small dogs, 40% off, a bag, a bowl and a small dog eating",
+  ),
+  sundaysAd(
+    "9:16",
+    "/landing/ad-sundays-91-beef-9x16.webp",
+    "Sundays for Dogs story ad: 91% beef, small rounded pieces for dogs under 20 lb",
+  ),
+  sundaysAd(
+    "1:1",
+    "/landing/ad-sundays-small-bites-1x1.webp",
+    "Sundays for Dogs square ad: small bites made for small dogs, 40% off",
+  ),
+  sundaysAd(
+    "4:5",
+    "/landing/ad-sundays-91-beef.webp",
+    "Sundays for Dogs ad: 91% beef, small rounded pieces for dogs under 20 lb",
+  ),
+  sundaysAd(
+    "9:16",
+    "/landing/ad-sundays-small-bites-9x16.webp",
+    "Sundays for Dogs story ad: small bites made for small dogs, 40% off",
+  ),
+  sundaysAd(
+    "1:1",
+    "/landing/ad-sundays-91-beef-1x1.webp",
+    "Sundays for Dogs square ad: 91% beef and one very small-bite detail",
+  ),
 ];
 
 // The marquee needs each copy wider than the screen, so a short list repeats until it has this many slots.
