@@ -34,6 +34,11 @@ export default function AdWall(): React.ReactNode {
           )}
         </div>
       </div>
+      <p className="m-0 mt-4 text-center text-xs text-[#8a8a8a]">
+        {t(
+          "Example output for Sundays for Dogs. Narrativee is not affiliated with Sundays for Dogs.",
+        )}
+      </p>
     </section>
   );
 }

@@ -38,24 +38,37 @@ export interface WorkflowStep {
   readonly screenshot: MediaSlotContent;
 }
 
-// Set `media` on each slot to a real pet ad made with Narrativee; empty slots show a placeholder.
+// Add real pet ads made with Narrativee here; the wall stays hidden while this is empty.
 const WALL_SOURCE: readonly WallAd[] = [
-  { aspect: "4:5", label: "Ad made with Narrativee" },
-  { aspect: "9:16", label: "Story ad" },
-  { aspect: "1:1", label: "Square ad" },
-  { aspect: "4:5", label: "Ad made with Narrativee" },
-  { aspect: "9:16", label: "Story ad" },
-  { aspect: "1:1", label: "Square ad" },
-  { aspect: "4:5", label: "Ad made with Narrativee" },
-  { aspect: "1:1", label: "Square ad" },
+  {
+    aspect: "4:5",
+    label: "Ad made with Narrativee",
+    media: {
+      type: "image",
+      src: "/landing/ad-sundays-small-bites.webp",
+      alt: "Sundays for Dogs ad: small bites for small dogs, 40% off, a bag, a bowl and a small dog eating",
+    },
+  },
+  {
+    aspect: "4:5",
+    label: "Ad made with Narrativee",
+    media: {
+      type: "image",
+      src: "/landing/ad-sundays-91-beef.webp",
+      alt: "Sundays for Dogs ad: 91% beef, small rounded pieces for dogs under 20 lb",
+    },
+  },
 ];
 
-// The marquee needs each copy to be wider than the screen, so the few real ads repeat until there are more.
-export const WALL_ADS: readonly WallAd[] = [
-  ...WALL_SOURCE,
-  ...WALL_SOURCE,
-  ...WALL_SOURCE,
-];
+// The marquee needs each copy wider than the screen, so a short list repeats until it has this many slots.
+const MIN_WALL_SLOTS = 14;
+
+export const WALL_ADS: readonly WallAd[] = WALL_SOURCE.length
+  ? Array.from(
+      { length: Math.ceil(MIN_WALL_SLOTS / WALL_SOURCE.length) },
+      () => WALL_SOURCE,
+    ).flat()
+  : [];
 
 export const WORKFLOW_STEPS = [
   {
