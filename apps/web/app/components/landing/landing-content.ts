@@ -41,20 +41,11 @@ export interface WorkflowStep {
 /** What a step shows beside its text: a Narrativee screenshot, or a looping feed of the agents researching. */
 export type StepVisual =
   | { readonly kind: "screenshot"; readonly slot: MediaSlotContent }
-  | { readonly kind: "brand-learning" }
+  | { readonly kind: "brand-activity" }
   | { readonly kind: "research-activity" }
   | { readonly kind: "angle-proposals" }
   | { readonly kind: "ad-formats" }
   | { readonly kind: "ad-performance" };
-
-/** One thing the Brand Brain learns from a website, shown as a card in step 1. */
-export type BrandFinding =
-  | {
-      readonly kind: "palette";
-      readonly label: string;
-      readonly colors: readonly string[];
-    }
-  | { readonly kind: "text"; readonly label: string; readonly value: string };
 
 /** An angle the agents propose, tied to the competitor ads it came from. */
 export interface AngleProposal {
@@ -159,7 +150,7 @@ export const WORKFLOW_STEPS = [
     sticker: brandBrain,
     title: "Your brand, learned in seconds",
     copy: "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.",
-    visual: { kind: "brand-learning" },
+    visual: { kind: "brand-activity" },
   },
   {
     sticker: research,
@@ -210,17 +201,18 @@ export const RESEARCH_ACTIVITY: readonly ActivityLine[] = [
   { agent: "atlas", text: "Creative angles are ready for your review" },
 ];
 
-/** The site and findings shown in step 1. Illustrative, not a real brand. */
-export const BRAND_LEARNING_URL = "yourpetbrand.com";
-export const BRAND_FINDINGS: readonly BrandFinding[] = [
+/** The feed shown in step 1: what the agents learn from a website. Illustrative, not a real brand. */
+export const BRAND_ACTIVITY: readonly ActivityLine[] = [
+  { agent: "atlas", text: "Reading yourpetbrand.com" },
+  { agent: "atlas", text: "Found 12 products, from treats to toys" },
+  { agent: "milo", text: "Learned your logo, colors and fonts" },
+  { agent: "milo", text: "Learned your tone: warm, playful, vet-approved" },
+  { agent: "atlas", text: "Found 4 competing pet brands" },
+  { agent: "atlas", text: "Read 38 customer reviews" },
   {
-    kind: "palette",
-    label: "Colors",
-    colors: ["#f2a33a", "#2b2b2b", "#fff4e0", "#7aa874"],
+    agent: "atlas",
+    text: "Your Brand Brain is ready, every ad will follow it",
   },
-  { kind: "text", label: "Fonts", value: "Serif headlines, clean sans body" },
-  { kind: "text", label: "Voice", value: "Warm, playful, vet-approved" },
-  { kind: "text", label: "Products", value: "12 products found" },
 ];
 
 /** The angles shown in step 3, one card at a time. */
