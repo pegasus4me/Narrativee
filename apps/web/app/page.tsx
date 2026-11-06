@@ -8,6 +8,7 @@ import {
   LandingFooter,
   SourceProof,
   StartCreatingLink,
+  WalkthroughVideo,
 } from "./components/landing";
 import { useLanguage } from "./components/providers/language-context";
 
@@ -61,6 +62,7 @@ export default function Home(): React.ReactNode {
       </div>
       <AdWall />
       <main className="mx-auto w-[calc(100%-48px)] max-w-[1040px]">
+        <WalkthroughVideo />
         <HowItWorks />
         <SourceProof />
       </main>
