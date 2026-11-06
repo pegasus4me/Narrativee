@@ -40,25 +40,22 @@ export default function BrandLearningDemo(): React.ReactNode {
           {t(isReady ? "Brand Brain ready" : "Reading your website…")}
         </span>
       </div>
-      <ul
-        aria-hidden="true"
-        className="m-0 grid list-none grid-cols-2 gap-3 p-0"
-      >
+      <ul aria-hidden="true" className="m-0 flex list-none flex-col gap-2 p-0">
         <AnimatePresence initial={false}>
           {BRAND_FINDINGS.slice(0, shown).map((finding) => (
             <motion.li
               key={finding.label}
-              initial={{ opacity: 0, y: 14, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={FADE}
-              className="rounded-xl bg-white p-3 dark:bg-white/[0.06] md:p-4"
+              className="flex items-center justify-between gap-4 rounded-xl bg-white px-4 py-3 dark:bg-white/[0.06]"
             >
-              <p className="m-0 text-xs text-[#525252] dark:text-zinc-400 md:text-sm">
+              <p className="m-0 shrink-0 text-xs text-[#525252] dark:text-zinc-400 md:text-sm">
                 {t(finding.label)}
               </p>
               {finding.kind === "palette" ? (
-                <div className="mt-2 flex gap-1.5">
+                <div className="flex gap-1.5">
                   {finding.colors.map((color) => (
                     <span
                       key={color}
@@ -68,7 +65,7 @@ export default function BrandLearningDemo(): React.ReactNode {
                   ))}
                 </div>
               ) : (
-                <p className="m-0 mt-2 text-sm font-medium leading-snug text-[#171717] dark:text-white md:text-base">
+                <p className="m-0 text-right text-sm font-medium leading-snug text-[#171717] dark:text-white md:text-base">
                   {t(finding.value)}
                 </p>
               )}
