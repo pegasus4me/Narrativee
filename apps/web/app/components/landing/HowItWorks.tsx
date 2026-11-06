@@ -1,6 +1,7 @@
 import { useLanguage } from "../providers/language-context";
 import StepVisualView from "./StepVisualView";
 import SectionHeading from "./SectionHeading";
+import { WIDE_BLOCK_CLASS } from "./layout";
 import { WORKFLOW_STEPS } from "./landing-content";
 import { Sticker } from "./stickers/Sticker";
 import { brand } from "./stickers/fun";
@@ -31,8 +32,9 @@ export default function HowItWorks(): React.ReactNode {
         title="Your pet brand's ad workflow, run by AI agents"
         subtitle="From the first competitor ad to the last ROAS number, in one place."
       />
-      {/* Breaks out of the page column to the header's max width (1504px). */}
-      <ol className="relative left-1/2 m-0 mt-14 grid w-[calc(100vw-48px)] max-w-[1504px] -translate-x-1/2 list-none grid-cols-1 gap-4 p-0 md:mt-20 md:grid-cols-6 md:gap-5">
+      <ol
+        className={`m-0 mt-14 grid list-none grid-cols-1 gap-4 p-0 md:mt-20 md:grid-cols-6 md:gap-5 ${WIDE_BLOCK_CLASS}`}
+      >
         {WORKFLOW_STEPS.map((step, index) => (
           <li
             key={step.title}
