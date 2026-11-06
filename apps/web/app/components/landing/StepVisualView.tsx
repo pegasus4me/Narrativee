@@ -1,10 +1,13 @@
+import ActivityFeedDemo from "./ActivityFeedDemo";
 import AdFormatsDemo from "./AdFormatsDemo";
 import AdPerformanceDemo from "./AdPerformanceDemo";
-import BrandLearningDemo from "./BrandLearningDemo";
 import AngleProposalsDemo from "./AngleProposalsDemo";
 import MediaSlot from "./MediaSlot";
-import ResearchActivityDemo from "./ResearchActivityDemo";
-import type { StepVisual } from "./landing-content";
+import {
+  BRAND_ACTIVITY,
+  RESEARCH_ACTIVITY,
+  type StepVisual,
+} from "./landing-content";
 
 const SCREENSHOT_SIZES = "(min-width: 768px) 50vw, 100vw";
 
@@ -15,10 +18,10 @@ export default function StepVisualView({
   readonly visual: StepVisual;
 }): React.ReactNode {
   switch (visual.kind) {
-    case "brand-learning":
-      return <BrandLearningDemo />;
+    case "brand-activity":
+      return <ActivityFeedDemo lines={BRAND_ACTIVITY} />;
     case "research-activity":
-      return <ResearchActivityDemo />;
+      return <ActivityFeedDemo lines={RESEARCH_ACTIVITY} />;
     case "angle-proposals":
       return <AngleProposalsDemo />;
     case "ad-formats":
