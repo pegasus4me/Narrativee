@@ -1087,7 +1087,6 @@ const french: Record<string, string> = {
   "Made with": "Réalisé avec",
   Close: "Fermer",
   Untitled: "Sans titre",
-  Audience: "Audience",
 };
 
 const STORAGE_KEY = "narrativee-language";
