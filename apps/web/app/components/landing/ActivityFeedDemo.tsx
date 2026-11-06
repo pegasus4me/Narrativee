@@ -12,8 +12,11 @@ const MUTED_OPACITY = 0.5;
 /** A looping, live-looking feed of the agents at work, one line after another, in place of a screenshot. */
 export default function ActivityFeedDemo({
   lines,
+  hasAvatars = true,
 }: {
   readonly lines: readonly ActivityLine[];
+  /** Hide the agent avatars for feeds that are not the agents talking. */
+  readonly hasAvatars?: boolean;
 }): React.ReactNode {
   const { t } = useLanguage();
   const shown = useActivityFeed(lines.length);
@@ -43,13 +46,15 @@ export default function ActivityFeedDemo({
               transition={{ duration: 0.35, ease: "easeOut" }}
               className="flex items-center gap-3 text-sm text-[#171717] dark:text-white md:text-base"
             >
-              <img
-                src={AGENT_AVATARS[line.agent]}
-                alt=""
-                width={28}
-                height={28}
-                className="size-7 shrink-0"
-              />
+              {hasAvatars && (
+                <img
+                  src={AGENT_AVATARS[line.agent]}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="size-7 shrink-0"
+                />
+              )}
               <span className="min-w-0">{t(line.text)}</span>
             </motion.li>
           ))}

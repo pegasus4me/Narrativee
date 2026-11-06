@@ -19,7 +19,7 @@ export default function StepVisualView({
 }): React.ReactNode {
   switch (visual.kind) {
     case "brand-activity":
-      return <ActivityFeedDemo lines={BRAND_ACTIVITY} />;
+      return <ActivityFeedDemo lines={BRAND_ACTIVITY} hasAvatars={false} />;
     case "research-activity":
       return <ActivityFeedDemo lines={RESEARCH_ACTIVITY} />;
     case "angle-proposals":
