@@ -31,7 +31,8 @@ export default function HowItWorks(): React.ReactNode {
         title="Your pet brand's ad workflow, run by AI agents"
         subtitle="From the first competitor ad to the last ROAS number, in one place."
       />
-      <ol className="m-0 mt-14 grid list-none grid-cols-1 gap-4 p-0 md:mt-20 md:grid-cols-6 md:gap-5">
+      {/* Breaks out of the page column to the header's max width (1504px). */}
+      <ol className="relative left-1/2 m-0 mt-14 grid w-[calc(100vw-48px)] max-w-[1504px] -translate-x-1/2 list-none grid-cols-1 gap-4 p-0 md:mt-20 md:grid-cols-6 md:gap-5">
         {WORKFLOW_STEPS.map((step, index) => (
           <li
             key={step.title}
