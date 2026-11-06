@@ -250,6 +250,14 @@ export const AD_PERFORMANCE: readonly PerformanceRow[] = [
   },
 ];
 
+/** What the agents do with step 5's results: they learn from the winners and propose the next round. */
+export const PERFORMANCE_FOLLOW_UP: readonly ActivityLine[] = [
+  { agent: "atlas", text: "Beef inspector is your winner at 3.4x ROAS" },
+  { agent: "atlas", text: "Suggesting to pause Kitchen reset at 1.2x ROAS" },
+  { agent: "milo", text: "Drafting 3 new variants of your winner" },
+  { agent: "atlas", text: "Your next angles will build on what worked" },
+];
+
 // Placeholders in brackets: replace them with the numbers from a real research run.
 export const SOURCE_PROOF = {
   competitorAd: { label: "Competitor pet ad from the research" },

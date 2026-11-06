@@ -502,6 +502,14 @@ const french: Record<string, string> = {
   "Small bites": "Petites bouchées",
   "Kitchen reset": "Ménage de cuisine",
   Winner: "Gagnante",
+  "Beef inspector is your winner at 3.4x ROAS":
+    "Inspecteur de bœuf est votre gagnante à 3,4x de ROAS",
+  "Suggesting to pause Kitchen reset at 1.2x ROAS":
+    "Suggestion de mettre Ménage de cuisine en pause à 1,2x de ROAS",
+  "Drafting 3 new variants of your winner":
+    "Rédaction de 3 nouvelles variantes de votre gagnante",
+  "Your next angles will build on what worked":
+    "Vos prochains angles s’appuieront sur ce qui a marché",
   "Atlas is working on your direction": "Atlas travaille sur votre direction",
   "Searching Meta ads for pet brands in your category":
     "Recherche de pubs Meta de marques pour animaux dans votre catégorie",

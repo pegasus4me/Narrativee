@@ -2,13 +2,10 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "../providers/language-context";
-import { RESEARCH_ACTIVITY, type ActivityLine } from "./landing-content";
+import { AGENT_AVATARS } from "./agent-avatars";
+import { RESEARCH_ACTIVITY } from "./landing-content";
 import { useActivityFeed } from "./use-activity-feed";
 
-const AVATARS: Record<ActivityLine["agent"], string> = {
-  atlas: "/agents/sage-strategist.svg",
-  milo: "/agents/pixel-creative.svg",
-};
 const VISIBLE_LINES = 6;
 const MUTED_OPACITY = 0.5;
 
@@ -43,7 +40,7 @@ export default function ResearchActivityDemo(): React.ReactNode {
               className="flex items-center gap-3 text-sm text-[#171717] dark:text-white md:text-base"
             >
               <img
-                src={AVATARS[line.agent]}
+                src={AGENT_AVATARS[line.agent]}
                 alt=""
                 width={28}
                 height={28}
