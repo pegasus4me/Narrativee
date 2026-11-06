@@ -1,6 +1,6 @@
 import { useLanguage } from "../providers/language-context";
 
-/** Centered eyebrow, title and subtitle that open a landing section. */
+/** Centered optional eyebrow, title and subtitle that open a landing section. */
 export default function SectionHeading({
   id,
   eyebrow,
@@ -8,17 +8,19 @@ export default function SectionHeading({
   subtitle,
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle: string;
 }): React.ReactNode {
   const { t } = useLanguage();
   return (
     <div className="mx-auto max-w-[900px] text-center">
-      <p className="m-0 text-sm font-semibold text-[#8a8a8a]">{t(eyebrow)}</p>
+      {eyebrow && (
+        <p className="m-0 text-sm font-semibold text-[#8a8a8a]">{t(eyebrow)}</p>
+      )}
       <h2
         id={id}
-        className="m-0 mt-3 text-[40px] font-medium leading-[1.05] tracking-[-0.04em] md:text-[64px]"
+        className={`m-0 text-[40px] font-medium leading-[1.05] tracking-[-0.04em] md:text-[64px] ${eyebrow ? "mt-3" : ""}`}
       >
         {t(title)}
       </h2>
