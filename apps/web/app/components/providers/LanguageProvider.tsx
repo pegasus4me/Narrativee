@@ -497,6 +497,13 @@ const french: Record<string, string> = {
   "From 5 competitor ads": "Issu de 5 pubs concurrentes",
   "From 2 competitor ads": "Issu de 2 pubs concurrentes",
   Approve: "Approuver",
+  "See it in action": "Voyez-le en action",
+  "Set the goal. Your agents do the rest.":
+    "Fixez l’objectif. Vos agents font le reste.",
+  "Create a campaign, then launch your agents to research, plan and make the ads.":
+    "Créez une campagne, puis lancez vos agents pour rechercher, planifier et créer les pubs.",
+  "Walkthrough: creating a campaign and launching your agents":
+    "Démonstration : créer une campagne et lancer vos agents",
   "Reading yourpetbrand.com": "Lecture de yourpetbrand.com",
   "Found 12 products, from treats to toys":
     "12 produits trouvés, des friandises aux jouets",
