@@ -1,13 +1,10 @@
 import { useLanguage } from "../providers/language-context";
-import AngleProposalsDemo from "./AngleProposalsDemo";
-import MediaSlot from "./MediaSlot";
-import ResearchActivityDemo from "./ResearchActivityDemo";
+import StepVisualView from "./StepVisualView";
 import SectionHeading from "./SectionHeading";
 import { WORKFLOW_STEPS } from "./landing-content";
 import { Sticker } from "./stickers/Sticker";
 import { brand } from "./stickers/fun";
 
-const SCREENSHOT_SIZES = "(min-width: 768px) 50vw, 100vw";
 const STICKER_PALETTE = brand("#ff78e4", "#cc48b5");
 
 /** The five stages of the ad workflow, one container each: the text on one side, its screenshot or live demo on the other. */
@@ -48,17 +45,7 @@ export default function HowItWorks(): React.ReactNode {
                 {t(step.copy)}
               </p>
             </div>
-            {step.visual.kind === "research-activity" ? (
-              <ResearchActivityDemo />
-            ) : step.visual.kind === "angle-proposals" ? (
-              <AngleProposalsDemo />
-            ) : (
-              <MediaSlot
-                slot={step.visual.slot}
-                sizes={SCREENSHOT_SIZES}
-                className="aspect-[16/10] w-full"
-              />
-            )}
+            <StepVisualView visual={step.visual} />
           </li>
         ))}
       </ol>
