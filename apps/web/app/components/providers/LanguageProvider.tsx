@@ -489,6 +489,14 @@ const french: Record<string, string> = {
   Footer: "Pied de page",
   Privacy: "Confidentialité",
   "Amplify my brand →": "Amplifier ma marque →",
+  "Dinner shouldn't need a kitchen reset":
+    "Le dîner ne devrait pas exiger un grand ménage de cuisine",
+  "Small bites for small dogs": "De petites bouchées pour les petits chiens",
+  "The 91% beef proof": "La preuve des 91 % de bœuf",
+  "From 3 competitor ads": "Issu de 3 pubs concurrentes",
+  "From 5 competitor ads": "Issu de 5 pubs concurrentes",
+  "From 2 competitor ads": "Issu de 2 pubs concurrentes",
+  Approve: "Approuver",
   "Atlas is working on your direction": "Atlas travaille sur votre direction",
   "Searching Meta ads for pet brands in your category":
     "Recherche de pubs Meta de marques pour animaux dans votre catégorie",

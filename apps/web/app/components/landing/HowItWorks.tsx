@@ -1,4 +1,5 @@
 import { useLanguage } from "../providers/language-context";
+import AngleProposalsDemo from "./AngleProposalsDemo";
 import MediaSlot from "./MediaSlot";
 import ResearchActivityDemo from "./ResearchActivityDemo";
 import SectionHeading from "./SectionHeading";
@@ -49,6 +50,8 @@ export default function HowItWorks(): React.ReactNode {
             </div>
             {step.visual.kind === "research-activity" ? (
               <ResearchActivityDemo />
+            ) : step.visual.kind === "angle-proposals" ? (
+              <AngleProposalsDemo />
             ) : (
               <MediaSlot
                 slot={step.visual.slot}
