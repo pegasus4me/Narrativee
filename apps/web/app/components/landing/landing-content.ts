@@ -262,18 +262,3 @@ export const PERFORMANCE_FOLLOW_UP: readonly ActivityLine[] = [
   { agent: "milo", text: "Drafting 3 new variants of your winner" },
   { agent: "atlas", text: "Your next angles will build on what worked" },
 ];
-
-// Placeholders in brackets: replace them with the numbers from a real research run.
-export const SOURCE_PROOF = {
-  competitorAd: { label: "Competitor pet ad from the research" },
-  competitorStats: "Running [N] days · [N] variants",
-  angle: "[The angle your agents proposed]",
-  angleSource: "Source: [N] competitor ads",
-  yourAd: { label: "The ad Narrativee made from it" },
-} as const satisfies {
-  readonly competitorAd: MediaSlotContent;
-  readonly competitorStats: string;
-  readonly angle: string;
-  readonly angleSource: string;
-  readonly yourAd: MediaSlotContent;
-};

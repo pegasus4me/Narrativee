@@ -6,7 +6,6 @@ import {
   AdWall,
   HowItWorks,
   LandingFooter,
-  SourceProof,
   StartCreatingLink,
   WalkthroughVideo,
 } from "./components/landing";
@@ -64,7 +63,6 @@ export default function Home(): React.ReactNode {
       <main className="mx-auto w-[calc(100%-48px)] max-w-[1040px]">
         <WalkthroughVideo />
         <HowItWorks />
-        <SourceProof />
       </main>
       <LandingFooter />
     </div>
