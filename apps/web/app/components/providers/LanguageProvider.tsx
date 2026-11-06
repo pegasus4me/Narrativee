@@ -490,6 +490,13 @@ const french: Record<string, string> = {
   Footer: "Pied de page",
   Privacy: "Confidentialité",
   "Amplify my brand →": "Amplifier ma marque →",
+  "Atlas is working on your direction": "Atlas travaille sur votre direction",
+  "Searching Meta ads for pet brands in your category":
+    "Recherche de pubs Meta de marques pour animaux dans votre catégorie",
+  "Verified 8 relevant competitor ads from 3 advertisers":
+    "8 pubs concurrentes pertinentes vérifiées chez 3 annonceurs",
+  "Condensing research to fit the model's context":
+    "Synthèse de la recherche pour tenir dans le contexte du modèle",
   "Example output for Sundays for Dogs. Narrativee is not affiliated with Sundays for Dogs.":
     "Exemple de résultat pour Sundays for Dogs. Narrativee n’est pas affilié à Sundays for Dogs.",
   "No products yet": "Aucun produit pour l’instant",

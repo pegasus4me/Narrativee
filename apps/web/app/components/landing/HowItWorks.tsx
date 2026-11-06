@@ -1,5 +1,6 @@
 import { useLanguage } from "../providers/language-context";
 import MediaSlot from "./MediaSlot";
+import ResearchActivityDemo from "./ResearchActivityDemo";
 import SectionHeading from "./SectionHeading";
 import { WORKFLOW_STEPS } from "./landing-content";
 import { Sticker } from "./stickers/Sticker";
@@ -8,7 +9,7 @@ import { brand } from "./stickers/fun";
 const SCREENSHOT_SIZES = "(min-width: 768px) 50vw, 100vw";
 const STICKER_PALETTE = brand("#ff78e4", "#cc48b5");
 
-/** The five stages of the ad workflow, one container each: the text on one side, its screenshot on the other. */
+/** The five stages of the ad workflow, one container each: the text on one side, its screenshot or live demo on the other. */
 export default function HowItWorks(): React.ReactNode {
   const { t } = useLanguage();
 
@@ -46,11 +47,15 @@ export default function HowItWorks(): React.ReactNode {
                 {t(step.copy)}
               </p>
             </div>
-            <MediaSlot
-              slot={step.screenshot}
-              sizes={SCREENSHOT_SIZES}
-              className="aspect-[16/10] w-full"
-            />
+            {step.visual.kind === "research-activity" ? (
+              <ResearchActivityDemo />
+            ) : (
+              <MediaSlot
+                slot={step.visual.slot}
+                sizes={SCREENSHOT_SIZES}
+                className="aspect-[16/10] w-full"
+              />
+            )}
           </li>
         ))}
       </ol>

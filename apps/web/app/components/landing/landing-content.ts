@@ -35,7 +35,20 @@ export interface WorkflowStep {
   readonly sticker: Icon;
   readonly title: string;
   readonly copy: string;
-  readonly screenshot: MediaSlotContent;
+  readonly visual: StepVisual;
+}
+
+/** What a step shows beside its text: a Narrativee screenshot, or a looping feed of the agents researching. */
+export type StepVisual =
+  | { readonly kind: "screenshot"; readonly slot: MediaSlotContent }
+  | { readonly kind: "research-activity" };
+
+/** One line of the research feed, said by Atlas (the strategist) or Milo (the creative specialist). */
+export interface ActivityLine {
+  readonly agent: "atlas" | "milo";
+  readonly text: string;
+  /** Shown dimmed, for a line that corrects an earlier step. */
+  readonly muted?: boolean;
 }
 
 const sundaysAd = (
@@ -112,12 +125,15 @@ export const WORKFLOW_STEPS = [
     sticker: brandBrain,
     title: "Your brand, learned in seconds",
     copy: "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.",
-    screenshot: {
-      label: "Screenshot: Brand Brain",
-      media: {
-        type: "image",
-        src: "/landing/step-brand-brain.webp",
-        alt: "The Brand Brain for Sundays for Dogs: 20 findings to review, and its logo, palette, fonts and voice learned from the website",
+    visual: {
+      kind: "screenshot",
+      slot: {
+        label: "Screenshot: Brand Brain",
+        media: {
+          type: "image",
+          src: "/landing/step-brand-brain.webp",
+          alt: "The Brand Brain for Sundays for Dogs: 20 findings to review, and its logo, palette, fonts and voice learned from the website",
+        },
       },
     },
   },
@@ -125,35 +141,59 @@ export const WORKFLOW_STEPS = [
     sticker: research,
     title: "Know which pet ads already sell",
     copy: "Your agents study the pet brands in your category in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.",
-    screenshot: {
-      label: "Screenshot: competitor research",
-      media: {
-        type: "image",
-        src: "/landing/step-research.jpg",
-        alt: "The research team's activity log, searching Meta ads and verifying competitor ads",
-        fit: "contain",
-      },
-    },
+    visual: { kind: "research-activity" },
   },
   {
     sticker: ideation,
     title: "Get angles with a reason to work",
     copy: "Your agents turn that research into 3 to 5 angles for your products, each linked to the pet ads it came from. Approve the ones you like in one tap.",
-    screenshot: { label: "Screenshot: proposed angles" },
+    visual: {
+      kind: "screenshot",
+      slot: { label: "Screenshot: proposed angles" },
+    },
   },
   {
     sticker: create,
     title: "Pet ads in your brand, ready to launch",
     copy: "Every approved angle becomes static ads in your colors, fonts and tone, in every Meta format, with the ad copy written.",
-    screenshot: { label: "Screenshot: generated ads" },
+    visual: {
+      kind: "screenshot",
+      slot: { label: "Screenshot: generated ads" },
+    },
   },
   {
     sticker: analyze,
     title: "See which ads actually sell",
     copy: "Connect your Meta ad account in read-only mode. Spend, purchases and ROAS come back for every ad, and your next campaign starts from the winners.",
-    screenshot: { label: "Screenshot: performance dashboard" },
+    visual: {
+      kind: "screenshot",
+      slot: { label: "Screenshot: performance dashboard" },
+    },
   },
 ] as const satisfies readonly WorkflowStep[];
+
+/** The research feed shown in step 2: what Atlas and Milo do between a brief and angles ready to review. */
+export const RESEARCH_ACTIVITY: readonly ActivityLine[] = [
+  { agent: "atlas", text: "Atlas is working on your direction" },
+  {
+    agent: "atlas",
+    text: "Searching Meta ads for pet brands in your category",
+  },
+  {
+    agent: "atlas",
+    text: "Verified 8 relevant competitor ads from 3 advertisers",
+  },
+  { agent: "milo", text: "Developing angle proposals" },
+  { agent: "atlas", text: "Condensing research to fit the model's context" },
+  { agent: "milo", text: "Developing angle proposals" },
+  {
+    agent: "atlas",
+    text: "Corrected a step that did not pass the evidence checks",
+    muted: true,
+  },
+  { agent: "milo", text: "Developing angle proposals" },
+  { agent: "atlas", text: "Creative angles are ready for your review" },
+];
 
 // Placeholders in brackets: replace them with the numbers from a real research run.
 export const SOURCE_PROOF = {
