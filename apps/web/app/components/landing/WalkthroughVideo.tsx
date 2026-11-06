@@ -13,7 +13,6 @@ export default function WalkthroughVideo(): React.ReactNode {
     <section aria-labelledby="walkthrough-title" className="py-20 md:py-28">
       <SectionHeading
         id="walkthrough-title"
-        eyebrow="See it in action"
         title="Set the goal. Your agents do the rest."
         subtitle="Create a campaign, then launch your agents to research, plan and make the ads."
       />
