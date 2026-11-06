@@ -77,6 +77,11 @@ const WALL_SOURCE: readonly WallAd[] = [
   ),
   sundaysAd(
     "4:5",
+    "/landing/ad-sundays-measurement.webp",
+    "Sundays for Dogs ad: a very official small-bite measurement, a dog in a hard hat beside a tape measure of small bites, 40% off",
+  ),
+  sundaysAd(
+    "4:5",
     "/landing/ad-sundays-black-friday.webp",
     "Sundays for Dogs ad: a Black Friday deal for the bowls that come around every day",
   ),
