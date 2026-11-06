@@ -497,6 +497,12 @@ const french: Record<string, string> = {
   "From 5 competitor ads": "Issu de 5 pubs concurrentes",
   "From 2 competitor ads": "Issu de 2 pubs concurrentes",
   Approve: "Approuver",
+  "Reading your website…": "Lecture de votre site…",
+  "Brand Brain ready": "Brand Brain prêt",
+  "Serif headlines, clean sans body":
+    "Titres à empattements, texte sans empattement",
+  "Warm, playful, vet-approved": "Chaleureux, ludique, approuvé par les vétos",
+  "12 products found": "12 produits trouvés",
   "Beef inspector": "Inspecteur de bœuf",
   "Small bites": "Petites bouchées",
   "Kitchen reset": "Ménage de cuisine",

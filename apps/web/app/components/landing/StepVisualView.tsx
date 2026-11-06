@@ -1,5 +1,6 @@
 import AdFormatsDemo from "./AdFormatsDemo";
 import AdPerformanceDemo from "./AdPerformanceDemo";
+import BrandLearningDemo from "./BrandLearningDemo";
 import AngleProposalsDemo from "./AngleProposalsDemo";
 import MediaSlot from "./MediaSlot";
 import ResearchActivityDemo from "./ResearchActivityDemo";
@@ -14,6 +15,8 @@ export default function StepVisualView({
   readonly visual: StepVisual;
 }): React.ReactNode {
   switch (visual.kind) {
+    case "brand-learning":
+      return <BrandLearningDemo />;
     case "research-activity":
       return <ResearchActivityDemo />;
     case "angle-proposals":
