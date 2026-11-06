@@ -8,6 +8,8 @@ import { useActivityFeed } from "./use-activity-feed";
 
 const VISIBLE_LINES = 6;
 const MUTED_OPACITY = 0.5;
+// Without an avatar, each line sits on a soft background of its own.
+const TEXT_PILL_CLASS = "rounded-xl bg-white px-4 py-2 dark:bg-white/[0.06]";
 
 /** A looping, live-looking feed of the agents at work, one line after another, in place of a screenshot. */
 export default function ActivityFeedDemo({
@@ -55,7 +57,9 @@ export default function ActivityFeedDemo({
                   className="size-7 shrink-0"
                 />
               )}
-              <span className="min-w-0">{t(line.text)}</span>
+              <span className={`min-w-0 ${hasAvatars ? "" : TEXT_PILL_CLASS}`}>
+                {t(line.text)}
+              </span>
             </motion.li>
           ))}
         </AnimatePresence>
