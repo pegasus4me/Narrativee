@@ -498,6 +498,10 @@ const french: Record<string, string> = {
   "From 5 competitor ads": "Issu de 5 pubs concurrentes",
   "From 2 competitor ads": "Issu de 2 pubs concurrentes",
   Approve: "Approuver",
+  "Beef inspector": "Inspecteur de bœuf",
+  "Small bites": "Petites bouchées",
+  "Kitchen reset": "Ménage de cuisine",
+  Winner: "Gagnante",
   "Atlas is working on your direction": "Atlas travaille sur votre direction",
   "Searching Meta ads for pet brands in your category":
     "Recherche de pubs Meta de marques pour animaux dans votre catégorie",

@@ -42,12 +42,29 @@ export interface WorkflowStep {
 export type StepVisual =
   | { readonly kind: "screenshot"; readonly slot: MediaSlotContent }
   | { readonly kind: "research-activity" }
-  | { readonly kind: "angle-proposals" };
+  | { readonly kind: "angle-proposals" }
+  | { readonly kind: "ad-formats" }
+  | { readonly kind: "ad-performance" };
 
 /** An angle the agents propose, tied to the competitor ads it came from. */
 export interface AngleProposal {
   readonly title: string;
   readonly source: string;
+}
+
+/** An ad shown in step 4, in the Meta format it was made for. */
+export interface FormatAd {
+  readonly aspect: WallAd["aspect"];
+  readonly src: string;
+}
+
+/** An ad row in step 5's dashboard demo; the numbers are illustrative. */
+export interface PerformanceRow {
+  readonly title: string;
+  readonly src: string;
+  readonly spend: string;
+  readonly roas: string;
+  readonly isWinner?: boolean;
 }
 
 /** One line of the research feed, said by Atlas (the strategist) or Milo (the creative specialist). */
@@ -160,19 +177,13 @@ export const WORKFLOW_STEPS = [
     sticker: create,
     title: "Pet ads in your brand, ready to launch",
     copy: "Every approved angle becomes static ads in your colors, fonts and tone, in every Meta format, with the ad copy written.",
-    visual: {
-      kind: "screenshot",
-      slot: { label: "Screenshot: generated ads" },
-    },
+    visual: { kind: "ad-formats" },
   },
   {
     sticker: analyze,
     title: "See which ads actually sell",
     copy: "Connect your Meta ad account in read-only mode. Spend, purchases and ROAS come back for every ad, and your next campaign starts from the winners.",
-    visual: {
-      kind: "screenshot",
-      slot: { label: "Screenshot: performance dashboard" },
-    },
+    visual: { kind: "ad-performance" },
   },
 ] as const satisfies readonly WorkflowStep[];
 
@@ -207,6 +218,36 @@ export const ANGLE_PROPOSALS: readonly AngleProposal[] = [
   },
   { title: "Small bites for small dogs", source: "From 5 competitor ads" },
   { title: "The 91% beef proof", source: "From 2 competitor ads" },
+];
+
+/** The formats shown in step 4: one approved angle, made for each Meta placement. */
+export const AD_FORMATS: readonly FormatAd[] = [
+  { aspect: "1:1", src: "/landing/ad-sundays-nibble-dinner.webp" },
+  { aspect: "4:5", src: "/landing/ad-sundays-beef-inspector.webp" },
+  { aspect: "9:16", src: "/landing/ad-sundays-bow-story.webp" },
+];
+
+/** The dashboard rows shown in step 5. Sample numbers, not a customer's results. */
+export const AD_PERFORMANCE: readonly PerformanceRow[] = [
+  {
+    title: "Beef inspector",
+    src: "/landing/ad-sundays-beef-inspector.webp",
+    spend: "$212",
+    roas: "3.4x",
+    isWinner: true,
+  },
+  {
+    title: "Small bites",
+    src: "/landing/ad-sundays-small-bites.webp",
+    spend: "$148",
+    roas: "2.1x",
+  },
+  {
+    title: "Kitchen reset",
+    src: "/landing/ad-sundays-kitchen-reset.webp",
+    spend: "$96",
+    roas: "1.2x",
+  },
 ];
 
 // Placeholders in brackets: replace them with the numbers from a real research run.
