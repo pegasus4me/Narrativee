@@ -49,7 +49,6 @@ const sundaysAd = (
 });
 
 // Add real pet ads made with Narrativee here, in a mix of formats; the wall stays hidden while this is empty.
-// shortcut: the two 9:16 files are the 4:5 ads on a blurred background, not native story exports; swap them in when you have them.
 const WALL_SOURCE: readonly WallAd[] = [
   sundaysAd(
     "4:5",
@@ -58,8 +57,13 @@ const WALL_SOURCE: readonly WallAd[] = [
   ),
   sundaysAd(
     "9:16",
-    "/landing/ad-sundays-91-beef-9x16.webp",
-    "Sundays for Dogs story ad: 91% beef, small rounded pieces for dogs under 20 lb",
+    "/landing/ad-sundays-bow-story.webp",
+    "Sundays for Dogs story ad: Black Friday called, the bow was non-negotiable, a small dog in a big orange bow, 40% off",
+  ),
+  sundaysAd(
+    "4:5",
+    "/landing/ad-sundays-kitchen-reset.webp",
+    "Sundays for Dogs ad: dinner shouldn't need a kitchen reset, a hand pours air-dried food for a waiting dog",
   ),
   sundaysAd(
     "1:1",
@@ -68,13 +72,8 @@ const WALL_SOURCE: readonly WallAd[] = [
   ),
   sundaysAd(
     "4:5",
-    "/landing/ad-sundays-kitchen-reset.webp",
-    "Sundays for Dogs ad: dinner shouldn't need a kitchen reset, a hand pours air-dried food for a waiting dog",
-  ),
-  sundaysAd(
-    "9:16",
-    "/landing/ad-sundays-small-bites-9x16.webp",
-    "Sundays for Dogs story ad: small bites made for small dogs, 40% off",
+    "/landing/ad-sundays-tiny-dog.webp",
+    "Sundays for Dogs ad: tiny dog, full-speed living room, a small dog running past small bites, 40% off",
   ),
   sundaysAd(
     "4:5",
