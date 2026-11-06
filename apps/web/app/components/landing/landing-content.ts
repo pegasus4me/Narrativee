@@ -112,7 +112,14 @@ export const WORKFLOW_STEPS = [
     sticker: brandBrain,
     title: "Your brand, learned in seconds",
     copy: "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.",
-    screenshot: { label: "Screenshot: Brand Brain" },
+    screenshot: {
+      label: "Screenshot: Brand Brain",
+      media: {
+        type: "image",
+        src: "/landing/step-brand-brain.webp",
+        alt: "The Brand Brain for Sundays for Dogs: 20 findings to review, and its logo, palette, fonts and voice learned from the website",
+      },
+    },
   },
   {
     sticker: research,
