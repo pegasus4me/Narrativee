@@ -41,7 +41,14 @@ export interface WorkflowStep {
 /** What a step shows beside its text: a Narrativee screenshot, or a looping feed of the agents researching. */
 export type StepVisual =
   | { readonly kind: "screenshot"; readonly slot: MediaSlotContent }
-  | { readonly kind: "research-activity" };
+  | { readonly kind: "research-activity" }
+  | { readonly kind: "angle-proposals" };
+
+/** An angle the agents propose, tied to the competitor ads it came from. */
+export interface AngleProposal {
+  readonly title: string;
+  readonly source: string;
+}
 
 /** One line of the research feed, said by Atlas (the strategist) or Milo (the creative specialist). */
 export interface ActivityLine {
@@ -147,10 +154,7 @@ export const WORKFLOW_STEPS = [
     sticker: ideation,
     title: "Get angles with a reason to work",
     copy: "Your agents turn that research into 3 to 5 angles for your products, each linked to the pet ads it came from. Approve the ones you like in one tap.",
-    visual: {
-      kind: "screenshot",
-      slot: { label: "Screenshot: proposed angles" },
-    },
+    visual: { kind: "angle-proposals" },
   },
   {
     sticker: create,
@@ -193,6 +197,16 @@ export const RESEARCH_ACTIVITY: readonly ActivityLine[] = [
   },
   { agent: "milo", text: "Developing angle proposals" },
   { agent: "atlas", text: "Creative angles are ready for your review" },
+];
+
+/** The angles shown in step 3, one card at a time. */
+export const ANGLE_PROPOSALS: readonly AngleProposal[] = [
+  {
+    title: "Dinner shouldn't need a kitchen reset",
+    source: "From 3 competitor ads",
+  },
+  { title: "Small bites for small dogs", source: "From 5 competitor ads" },
+  { title: "The 91% beef proof", source: "From 2 competitor ads" },
 ];
 
 // Placeholders in brackets: replace them with the numbers from a real research run.
