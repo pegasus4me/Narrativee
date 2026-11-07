@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import MarketingShell from "../../components/commons/MarketingShell";
 import {
-  PET_AD_BRANDS,
   PetAdBrandLinks,
   PetAdCard,
   PetAdsCta,
@@ -11,16 +10,11 @@ import {
 } from "../../components/pet-ads";
 import { fetchPetAds } from "@/lib/api/pet-ads";
 
-// Ads rotate daily; the page and its ad list are rebuilt at most once a day.
-export const revalidate = 86400;
-export const dynamicParams = false;
+// Rendered per request: the Cloudflare deploy has no incremental cache, so prerendered ISR
+// pages 404 there. The backend caches each brand's ads for 12 hours, so this costs no extra calls.
+export const dynamic = "force-dynamic";
 
 type Params = Promise<{ slug: string }>;
-
-/** Builds one page per gallery brand at deploy time. */
-export function generateStaticParams(): { slug: string }[] {
-  return PET_AD_BRANDS.map((brand) => ({ slug: brand.slug }));
-}
 
 /** Title and description aimed at "<brand> ads" searches. */
 export async function generateMetadata({
