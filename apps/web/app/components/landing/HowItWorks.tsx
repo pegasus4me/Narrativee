@@ -1,7 +1,7 @@
 import { useLanguage } from "../providers/language-context";
 import StepVisualView from "./StepVisualView";
 import SectionHeading from "./SectionHeading";
-import { WIDE_BLOCK_CLASS } from "./layout";
+import { WIDE_BLOCK_CLASS } from "./wide-block";
 import { WORKFLOW_STEPS } from "./landing-content";
 import { Sticker } from "./stickers/Sticker";
 import { brand } from "./stickers/fun";

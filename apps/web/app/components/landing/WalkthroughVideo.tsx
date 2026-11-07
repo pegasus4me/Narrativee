@@ -1,6 +1,6 @@
 import { useLanguage } from "../providers/language-context";
 import SectionHeading from "./SectionHeading";
-import { WIDE_BLOCK_CLASS } from "./layout";
+import { WIDE_BLOCK_CLASS } from "./wide-block";
 
 const VIDEO_SRC = "/landing/walkthrough.mp4";
 const VIDEO_POSTER = "/landing/walkthrough-poster.jpg";
