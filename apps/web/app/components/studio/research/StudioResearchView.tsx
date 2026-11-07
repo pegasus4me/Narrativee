@@ -12,6 +12,7 @@ import { useLanguage } from "../../providers/language-context";
 import CreativeAgentTeam from "../CreativeAgentTeam";
 import type { useAngleCreatives } from "../useAngleCreatives";
 import ActivityFeed from "./ActivityFeed";
+import AdAnalyticsSection from "./AdAnalyticsSection";
 import AnglesSection from "./AnglesSection";
 import CompetitorAdsSection, {
   type ReferencePicking,
@@ -79,6 +80,7 @@ function RunBody({
         isActive={isActive}
         picking={run.proposals ? picking : undefined}
       />
+      {run.adAnalytics && <AdAnalyticsSection analytics={run.adAnalytics} />}
       {run.competitiveAnalysis && (
         <InsightsSection analysis={run.competitiveAnalysis} />
       )}

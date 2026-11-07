@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyPerformanceChart } from "@/app/components/studio/performance";
 import { useLanguage } from "@/app/components/providers/language-context";
 import type { MetaConnectionState } from "./use-meta-connection-state";
 
@@ -52,30 +53,30 @@ function copyFor(state: MetaConnectionState): EmptyStateCopy | null {
 /** Centered note over the empty chart that says what is actually missing, not just "connect". */
 export default function HomePerformanceEmptyState({
   state,
+  days,
 }: {
   state: MetaConnectionState;
+  days: number;
 }): React.ReactNode {
   const { t } = useLanguage();
   const copy = copyFor(state);
-  if (!copy) return null;
   const accountName = state.kind === "ready" ? (state.accountName ?? "") : "";
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-      <p className="text-sm font-medium">
-        {t(copy.title).replace("{account}", accountName)}
-      </p>
-      <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-        {t(copy.body)}
-      </p>
-      {copy.action && (
-        <Link
-          href="/workspace/integrations"
-          className="mt-3 inline-flex items-center rounded-lg bg-foreground px-3.5 py-2 text-sm font-medium text-background hover:opacity-90"
-        >
-          {t(copy.action)}
-        </Link>
-      )}
-    </div>
+    <EmptyPerformanceChart
+      days={days}
+      title={copy ? t(copy.title).replace("{account}", accountName) : ""}
+      description={copy ? t(copy.body) : ""}
+      action={
+        copy?.action && (
+          <Link
+            href="/workspace/integrations"
+            className="mt-3 inline-flex items-center rounded-lg bg-foreground px-3.5 py-2 text-sm font-medium text-background hover:opacity-90"
+          >
+            {t(copy.action)}
+          </Link>
+        )
+      }
+    />
   );
 }

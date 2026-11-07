@@ -169,6 +169,62 @@ export interface CompetitorAdRanking {
   readonly ads: readonly RankedCompetitorAd[];
   readonly method: readonly string[];
 }
+/** What a group of ads shares; `label` is the keyword, phrase, format, offer, CTA or theme. */
+export type AdSignalKind =
+  | "keyword"
+  | "phrase"
+  | "format"
+  | "offer"
+  | "cta"
+  | "theme";
+/** How one recurring signal lines up with the investment rank of the ads carrying it. */
+export interface AdSignalStat {
+  readonly kind: AdSignalKind;
+  readonly label: string;
+  readonly adIds: readonly string[];
+  readonly advertisers: readonly string[];
+  /** Best investment rank among these ads; 1 is the creative competitors back most. */
+  readonly bestRank: number;
+  readonly averageRank: number;
+  /** Sum of Meta-published EU reach over the ads that report it; null when none does. */
+  readonly euReach: number | null;
+  readonly maxDaysRunning: number | null;
+  readonly maxVariants: number;
+}
+/** Opening line of a ranked ad, kept in the ad's own language. */
+export interface AdHook {
+  readonly adId: string;
+  readonly advertiser: string;
+  readonly rank: number;
+  readonly text: string;
+}
+export interface AdvertiserAdProfile {
+  readonly advertiser: string;
+  readonly adCount: number;
+  readonly bestRank: number;
+  readonly formats: readonly string[];
+  readonly themes: readonly string[];
+}
+/**
+ * Deterministic analytics over a ranked ad set. `source` lets the brand's own
+ * past ads reuse the same shape later so the two sets can be compared.
+ */
+export interface AdAnalytics {
+  readonly source: "competitors";
+  readonly adCount: number;
+  readonly keywords: readonly AdSignalStat[];
+  readonly phrases: readonly AdSignalStat[];
+  readonly hooks: readonly AdHook[];
+  readonly formats: readonly AdSignalStat[];
+  readonly offers: readonly AdSignalStat[];
+  readonly ctas: readonly AdSignalStat[];
+  /** Grouped by the lead agent's creative patterns, validated against selected ad IDs. */
+  readonly themes: readonly AdSignalStat[];
+  readonly advertisers: readonly AdvertiserAdProfile[];
+  /** Signals shared by several ads, best average investment rank first. */
+  readonly topSignals: readonly AdSignalStat[];
+  readonly method: readonly string[];
+}
 /** Display-only budget order of magnitude for people; never shown to the agents. */
 export interface AdSpendEstimate {
   readonly adId: string;
@@ -213,6 +269,7 @@ export type HarnessState = {
   directions?: string[];
   competitorAds?: CompetitorAd[];
   adRanking?: CompetitorAdRanking;
+  adAnalytics?: AdAnalytics;
   competitiveAnalysis?: CompetitiveAnalysis;
   competitiveCoverage?: CompetitiveCoverage;
   creativeDraft?: Proposals;

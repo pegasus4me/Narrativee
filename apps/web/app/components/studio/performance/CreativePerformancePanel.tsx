@@ -7,6 +7,7 @@ import type { StudioCreativeSummary } from "@/lib/api/studio";
 import { useLanguage } from "../../providers/language-context";
 import MetaPerformanceStatus from "../MetaPerformanceStatus";
 import CreativePerformanceTable from "./CreativePerformanceTable";
+import EmptyPerformanceChart from "./EmptyPerformanceChart";
 import PerformanceTrendChart from "./PerformanceTrendChart";
 import {
   costPerPurchase,
@@ -18,6 +19,7 @@ import { useCreativePerformance } from "./use-creative-performance";
 
 const RANGES = [7, 30, 90] as const;
 const DEFAULT_RANGE = 30;
+const NO_VALUE = "–";
 
 /** Meta results for a creative file or a whole campaign: headline numbers, daily trend, per-creative ranking. */
 export default function CreativePerformancePanel({
@@ -44,22 +46,26 @@ export default function CreativePerformancePanel({
   const totals = report?.totals;
   const currency = report?.currency ?? null;
   const unlinked = creatives.length - (report?.creatives.length ?? 0);
+  const hasData = Boolean(totals && totals.spend > 0);
+  const hasLinkedAds = Boolean(report?.creatives.length);
   const cost = totals ? costPerPurchase(totals) : null;
-  const stats = totals
-    ? [
-        { label: "Spend", value: formatMoney(totals.spend, currency) },
-        {
-          label: "Revenue",
-          value: formatMoney(totals.purchaseValue, currency),
-        },
-        { label: "ROAS", value: formatRoas(roas(totals)) },
-        { label: "Purchases", value: String(totals.purchases) },
-        {
-          label: "Cost / purchase",
-          value: cost === null ? "–" : formatMoney(cost, currency),
-        },
-      ]
-    : [];
+  const show = (value: string) => (hasData ? value : NO_VALUE);
+  const stats = [
+    { label: "Spend", value: show(formatMoney(totals?.spend ?? 0, currency)) },
+    {
+      label: "Revenue",
+      value: show(formatMoney(totals?.purchaseValue ?? 0, currency)),
+    },
+    {
+      label: "ROAS",
+      value: show(totals ? formatRoas(roas(totals)) : NO_VALUE),
+    },
+    { label: "Purchases", value: show(String(totals?.purchases ?? 0)) },
+    {
+      label: "Cost / purchase",
+      value: show(cost === null ? NO_VALUE : formatMoney(cost, currency)),
+    },
+  ];
 
   return (
     <section
@@ -131,47 +137,51 @@ export default function CreativePerformancePanel({
         <p role="status" className="text-sm text-muted-foreground">
           {t("Loading results…")}
         </p>
-      ) : report &&
-        report.creatives.length === 0 &&
-        report.totals.spend === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">
-            {t("No Meta ad uses these creatives yet.")}
-          </p>
-          <p className="mt-1">
-            {t(
-              "Download a creative and upload it to Ads Manager without renaming it: the nrv code in its file name links the ad here after the next sync.",
-            )}
-          </p>
-        </div>
-      ) : (
-        report && (
-          <>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {stats.map((stat) => (
-                <div key={stat.label} className="rounded-lg bg-muted/50 p-3">
-                  <dt className="text-xs text-muted-foreground">
-                    {t(stat.label)}
-                  </dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums">
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+      ) : error && !report ? null : (
+        <>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {stats.map((stat) => (
+              <div key={stat.label} className="rounded-lg bg-muted/50 p-3">
+                <dt className="text-xs text-muted-foreground">
+                  {t(stat.label)}
+                </dt>
+                <dd
+                  className={`mt-1 text-lg font-semibold tabular-nums ${hasData ? "" : "text-muted-foreground"}`}
+                >
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {hasData && report ? (
             <PerformanceTrendChart daily={report.daily} currency={currency} />
-            <CreativePerformanceTable
-              rows={report.creatives}
-              creatives={creatives}
-              currency={currency}
+          ) : (
+            <EmptyPerformanceChart
+              days={days}
+              title={t("Your Meta results will show here")}
+              description={t(
+                hasLinkedAds
+                  ? "No spend in this date range. Pick a longer range or sync again."
+                  : "Download a creative and upload it to Ads Manager without renaming it: the nrv code in its file name links the ad here after the next sync.",
+              )}
             />
-            {unlinked > 0 && (
-              <p className="text-xs text-muted-foreground">
-                {unlinked} {t("creatives are not linked to a Meta ad yet.")}
-              </p>
-            )}
-          </>
-        )
+          )}
+          {/* Linked ads stay listed even when the range has no spend, e.g. after pausing them. */}
+          {report && hasLinkedAds && (
+            <>
+              <CreativePerformanceTable
+                rows={report.creatives}
+                creatives={creatives}
+                currency={currency}
+              />
+              {unlinked > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {unlinked} {t("creatives are not linked to a Meta ad yet.")}
+                </p>
+              )}
+            </>
+          )}
+        </>
       )}
     </section>
   );

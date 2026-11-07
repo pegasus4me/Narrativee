@@ -69,6 +69,7 @@ async function main() {
       "0035_creative_ad_copy.sql",
       "0036_creative_favorites.sql",
       "0037_campaign_markets.sql",
+      "0037_campaign_share.sql",
       "0038_brand_competitors.sql",
       "0039_creative_run_steering.sql",
       "0040_studio_asset_source.sql",

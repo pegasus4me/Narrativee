@@ -11,6 +11,7 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 - **Router composition.** `studio.routes.ts` is mounted at `/api/studio/projects`. It applies `verifyAuth`, then mounts the canvas, ad-reference and harness routers with no extra prefix. Their paths in the table below are therefore relative to `/api/studio/projects`.
 - **Agents** (`agent-*.ts`, `collaboration.service.ts`). Messages are streamed. Generated visuals go through an approval step (`approval.service.ts`, `visual-approval.ts`) before they land on the canvas.
 - **Campaigns** (`campaign/`). Campaign generation loads the brand and product context, enforces contrast and fonts, and bounds credit spend before it calls the image models.
+- **Sharing** (`campaign-share.service.ts`, `share.routes.ts`). The owner turns on a read-only link for a whole campaign. That stores a random 32-character token in `studio_campaign.share_token`, and sharing again reuses the same token. `share.routes.ts` is mounted at `/api/share` **without** `verifyAuth`, because the token is the only key. It serves only that campaign's projects: their listed creatives, plus a trimmed set of research angles with no source URLs. Images are limited to those listed creatives, so uploads and drafts stay private. Revoking sets the token to NULL, which makes the link (and its images, served `no-store`) return 404 right away. Sharing again issues a new token. The web page is `/share/[token]`.
 - **Creative harness** (`harness/`). The autonomous research run that proposes ad angles. See [creative-harness](creative-harness.md).
 - **Selected references off the canvas.** A generation's `referenceIds` may name project images that are not placed on the canvas (`campaign.uploads.ts`). The research view relies on this: it imports reference ads without an open canvas.
 - **Library listing.** `listStudioCreatives` lists the images placed on a canvas, plus generated images that never reached one, named from the delivery message that followed them (`unplaced-creatives.ts`). Images stored with `studio_asset.source = 'upload'` (owner uploads and ad references imported for a generation) are never listed as creatives.
@@ -25,12 +26,15 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 | Method | Path (relative to mount) | Source |
 | --- | --- | --- |
 | DELETE | `/:id` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
+| DELETE | `/campaigns/:id/share` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | DELETE | `/campaigns/:id` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | GET | `/:id/agents/:agent/settings` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | GET | `/:id/assets/:assetId` | [apps/backend/src/studio/canvas/canvas.routes.ts](../apps/backend/src/studio/canvas/canvas.routes.ts) |
 | GET | `/:id/canvas` | [apps/backend/src/studio/canvas/canvas.routes.ts](../apps/backend/src/studio/canvas/canvas.routes.ts) |
 | GET | `/:id/harness` | [apps/backend/src/studio/harness/harness.routes.ts](../apps/backend/src/studio/harness/harness.routes.ts) |
 | GET | `/:id` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
+| GET | `/:token/assets/:assetId` | [apps/backend/src/studio/share.routes.ts](../apps/backend/src/studio/share.routes.ts) |
+| GET | `/:token` | [apps/backend/src/studio/share.routes.ts](../apps/backend/src/studio/share.routes.ts) |
 | GET | `/` | [apps/backend/src/fonts/google-fonts.routes.ts](../apps/backend/src/fonts/google-fonts.routes.ts) |
 | GET | `/` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | GET | `/campaigns` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
@@ -55,6 +59,7 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 | POST | `/` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | POST | `/campaigns` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | PUT | `/:id/canvas` | [apps/backend/src/studio/canvas/canvas.routes.ts](../apps/backend/src/studio/canvas/canvas.routes.ts) |
+| PUT | `/campaigns/:id/share` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | PUT | `/creatives/:assetId/favorite` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 
 ### Environment variables

@@ -940,7 +940,7 @@ test("ads without product-category evidence cannot be selected as competitors", 
   assert.deepEqual(state.competitorAds, []);
 });
 
-test("competitive review rejects performance values missing from their cited excerpt", async () => {
+test("competitive review keeps the analysis and drops performance values missing from their cited excerpt", async () => {
   const state = initialState();
   state.sources = sources;
   state.competitorAds = [competitorAd];
@@ -993,11 +993,17 @@ test("competitive review rejects performance values missing from their cited exc
     }),
     /stop after rejected report/,
   );
-  assert.match(
-    state.results["unverified-metric"]!,
-    /performance value must appear in its exact evidence excerpt/,
-  );
-  assert.equal(state.competitiveAnalysis, undefined);
+  const result = JSON.parse(state.results["unverified-metric"]!);
+  assert.equal(result.error, undefined);
+  assert.deepEqual(result.skippedPerformanceSignals, [
+    {
+      metric: "CTR",
+      value: "99%",
+      reason: "The value does not appear in its evidence excerpt.",
+    },
+  ]);
+  assert.deepEqual(state.competitiveAnalysis?.performanceSignals, []);
+  assert.equal(state.competitiveAnalysis?.summary, competitiveAnalysis.summary);
 });
 
 function toolCall(callId: string, name: string, args: unknown) {

@@ -90,6 +90,11 @@ test(
         "INSERT INTO brand_product(brand_id,name,description) VALUES($1,'Hair cream','A cream for curls') RETURNING id",
         [brand.id],
       );
+      // A run reads its competitors' ads by Meta page, so launching needs at least one.
+      await database.query(
+        "INSERT INTO brand_competitor(brand_id,name,meta_page_id,type,source) VALUES($1,'Curl Rival','123456789','direct','user')",
+        [brand.id],
+      );
       const {
         rows: [project],
       } = await database.query(

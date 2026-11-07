@@ -20,7 +20,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
    └─ Trigger.dev                        long-running and scheduled jobs (see below)
 ```
 
-- **Auth.** Better Auth is mounted in `index.ts`. Routers protect themselves with `verifyAuth` from `middleware/auth.ts`. Brand-scoped routes then check ownership through `brands/brand-access.ts`.
+- **Auth.** Better Auth is mounted in `index.ts`. Routers protect themselves with `verifyAuth` from `middleware/auth.ts`. `/api/share` is deliberately public: its share token is the only key (see [studio](studio.md)). Brand-scoped routes then check ownership through `brands/brand-access.ts`.
 - **Schema.** All tables live in one file, `auth/schema/schema.ts`. Hand-written SQL migrations are in `apps/backend/drizzle/` and are applied with `pnpm --filter backend db:migrate-brands`.
 - **Money.** The backend owns credit balances (`usage/ledger.ts`). Every metered provider call reserves first and settles afterwards. See [billing](launch/billing.md).
 - **LLM tracing.** Outside hosted environments (`NODE_ENV=production` or `RENDER=true`), every OpenAI client built by `usage/openai.ts` is wrapped by Braintrust and traced to the project "My Project". The SDK reads `BRAINTRUST_API_KEY` from the environment or from the nearest `.env.braintrust` (gitignored); without a key nothing is sent. Hosted environments never trace, so customer prompts stay out of Braintrust.
@@ -43,6 +43,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | /api/fonts | `googleFontsRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/meta | `metaRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/onboarding | `onboardingRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
+| /api/share | `shareRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/site-analyses | `analysisRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/studio/projects | `studioRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/usage | `usageRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |

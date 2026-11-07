@@ -68,6 +68,10 @@ test("research requires a product and preserves angle reviews after reopening", 
     t: (text: string) => text,
   };
   const onActiveChange = () => {};
+  let studioOpenings = 0;
+  const onOpenStudio = () => {
+    studioOpenings++;
+  };
   const render = (
     productId: string | null,
     key = "first",
@@ -83,6 +87,7 @@ test("research requires a product and preserves angle reviews after reopening", 
           onActiveChange={onActiveChange}
           mode={mode}
           showTeam={showTeam}
+          onOpenStudio={onOpenStudio}
         />
       </LanguageContext.Provider>,
     );
@@ -202,10 +207,9 @@ test("research requires a product and preserves angle reviews after reopening", 
     await act(async () =>
       render("product", "campaign-file-with-run", "workspace", true),
     );
-    const studioLink = container.querySelector<HTMLAnchorElement>(
-      'a[href="/workspace/studio/project"]',
-    );
-    assert.equal(studioLink?.textContent?.trim(), "Open in Studio");
+    // Studio opens as a side panel beside the campaign, not as a separate page.
+    await act(async () => button("Open Studio")!.click());
+    assert.equal(studioOpenings, 1);
     await act(async () => render("product", "workspace-run"));
     assert.doesNotMatch(
       container.textContent!,

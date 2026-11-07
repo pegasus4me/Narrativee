@@ -78,6 +78,7 @@ test(
       "0032_campaign_context.sql",
       "0035_creative_ad_copy.sql",
       "0036_creative_favorites.sql",
+      "0037_campaign_share.sql",
     ])
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     const { auth } = await import("../src/auth/auth");

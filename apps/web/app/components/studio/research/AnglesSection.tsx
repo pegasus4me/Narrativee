@@ -1,6 +1,7 @@
 "use client";
 
 import type { CreativeAngle, CreativeRun } from "@/lib/api/harness";
+import { formatResearchSummary } from "@/lib/research-run";
 import { useLanguage } from "../../providers/language-context";
 import CreativeAngleReview from "../CreativeAngleReview";
 import type { useAngleCreatives } from "../useAngleCreatives";
@@ -13,6 +14,59 @@ function creativeStatusIsBusy(
   return status?.state === "running" || status?.state === "queued";
 }
 type Proposals = NonNullable<CreativeRun["proposals"]>;
+
+function ResearchSummary({ summary }: { summary: string }): React.ReactNode {
+  const { t } = useLanguage();
+  const { introduction, directions, notes } = formatResearchSummary(summary);
+  const evidence = notes.find((note) => /evidence|ads?/i.test(note));
+  const caveats = notes.filter((note) =>
+    /verified|invent|confirm|uncertain/i.test(note),
+  );
+  const otherNotes = notes.filter(
+    (note) => note !== evidence && !caveats.includes(note),
+  );
+  return (
+    <details className="group rounded-xl bg-muted/50 px-4 py-3">
+      <summary className="cursor-pointer text-sm font-medium">
+        {t("Research summary")}
+      </summary>
+      <div className="mt-3 max-w-3xl space-y-3 text-sm leading-6">
+        {introduction && (
+          <p className="text-muted-foreground">{introduction}.</p>
+        )}
+        {!!directions.length && (
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("Proposed directions")}
+            </h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {directions.map((direction) => (
+                <li key={direction}>{direction}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {evidence && (
+          <p>
+            <span className="font-medium">{t("Evidence")}: </span>
+            {evidence}
+          </p>
+        )}
+        {!!caveats.length && (
+          <p>
+            <span className="font-medium">{t("Needs confirmation")}:</span>{" "}
+            {caveats.join(" ")}
+          </p>
+        )}
+        {otherNotes.map((note) => (
+          <p key={note} className="text-muted-foreground">
+            {note}
+          </p>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 interface AnglesSectionProps {
   readonly run: CreativeRun;
@@ -48,6 +102,7 @@ export default function AnglesSection({
           {selectedCount}/{proposals.angles.length} {t("selected")}
         </span>
       </div>
+      <ResearchSummary summary={proposals.summary} />
       <div className="grid gap-4 lg:grid-cols-2">
         {proposals.angles.map((angle) => (
           <CreativeAngleReview

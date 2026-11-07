@@ -12,6 +12,7 @@ import {
   Settings2,
 } from "lucide-react";
 import CampaignGoalSettings from "./CampaignGoalSettings";
+import CampaignShareButton from "./CampaignShareButton";
 import NewCampaignDialog from "@/app/components/studio/NewCampaignDialog";
 import { useBrands } from "@/app/components/workspace/BrandProvider";
 import { authClient } from "@/lib/auth-client";
@@ -415,6 +416,13 @@ export default function CampaignWorkspace({
                   : "New Campaign",
             )}
           </button>
+          {campaignId && campaign && (
+            <CampaignShareButton
+              key={campaign.id}
+              campaignId={campaign.id}
+              shareToken={campaign.shareToken ?? null}
+            />
+          )}
           {campaignId && campaign && (
             <button
               type="button"
