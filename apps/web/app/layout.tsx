@@ -6,6 +6,7 @@ import "./globals.css";
 import { PostHogProvider } from "./components/providers/PostHogProvider";
 import { QueryProvider } from "./components/providers/QueryProvider";
 import { LanguageProvider } from "./components/providers/LanguageProvider";
+import StructuredData from "./components/commons/StructuredData";
 
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
         url: "/social-preview.png",
         width: 1200,
         height: 630,
-        alt: "Narrativee — Your AI brand designer for social media and ads.",
+        alt: "Narrativee — Meta ads for pet brands",
       },
     ],
     title: "Narrativee | Meta ads for pet brands",
@@ -85,6 +86,7 @@ export default function RootLayout({
         className={`${geistMono.variable} ${sfPro.variable}`}
         suppressHydrationWarning
       >
+        <StructuredData />
         <GoogleTagManager gtmId="GTM-5BCN3HMQ" />
         <GoogleAnalytics gaId="G-L8W7KEVHQ4" />
         <QueryProvider>

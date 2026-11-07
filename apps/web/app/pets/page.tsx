@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { PetsLanding } from "../components/pets";
 
 export const metadata: Metadata = {
-  title: "Meta ads for pet brands",
+  // Targets "pet marketing agency" and "pet food advertising", which people actually search.
+  title: "Pet marketing agency alternative for Meta ads",
   description:
-    "Fresh, on-brand Meta static ads for pet brands, built from the pet ads already winning in your category. No briefs, no agency back-and-forth.",
+    "Pet food advertising and pet brand marketing on Meta, without a pet marketing agency: fresh static ads built from the pet ads already winning in your category.",
   alternates: { canonical: "/pets" },
   openGraph: {
-    title: "Meta ads for pet brands | Narrativee",
+    title: "Pet marketing without the agency | Narrativee",
     description:
       "Fresh Meta ads for your pet brand, without the agency.",
     url: "/pets",

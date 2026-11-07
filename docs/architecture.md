@@ -43,6 +43,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | /api/fonts | `googleFontsRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/meta | `metaRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/onboarding | `onboardingRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
+| /api/public/pet-ads | `petAdGalleryRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/share | `shareRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/site-analyses | `analysisRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/studio/projects | `studioRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |

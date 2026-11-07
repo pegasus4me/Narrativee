@@ -20,6 +20,7 @@ import { onboardingRouter } from "./onboarding/onboarding.routes";
 import { health } from "./health";
 import { metaRouter } from "./meta/meta.routes";
 import { adminRouter } from "./admin/admin.routes";
+import { petAdGalleryRouter } from "./pet-ad-gallery";
 import { recoverInterruptedScans } from "./analysis/analysis.recovery";
 
 const app = express();
@@ -59,6 +60,7 @@ app.use("/api/onboarding", onboardingRouter);
 app.use("/api/billing", billingRouter);
 app.use("/api/meta", metaRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/public/pet-ads", petAdGalleryRouter);
 let recovering = false;
 const recovery = setInterval(async () => {
   if (recovering) return;

@@ -9,6 +9,7 @@ covers:
 A Next.js app router project, deployed to Cloudflare through OpenNext (`wrangler.jsonc`, `open-next.config.ts`). The web app holds no business logic of its own. It calls the backend at `NEXT_PUBLIC_API_URL` (`lib/api-config.ts`) with the session cookie. Never put a secret in a `NEXT_PUBLIC_*` variable.
 
 - `/` and `/pricing` are public marketing pages. `/pets` is the landing for pet brands, the vertical outreach targets (see [research/pet-offer-2026-11-04.md](research/pet-offer-2026-11-04.md)). It shows no price because the pet brand plan is quoted on calls.
+- SEO pages: `/pet-ads` is a public gallery with one page per pet brand (`/pet-ads/[slug]`). Each page shows the brand's live static Meta ads from the backend's `GET /api/public/pet-ads/:slug`, which reads them through ScrapeCreators for an allow-listed set of brands and caches each brand for 12 hours; the page itself rebuilds at most daily. Brand copy lives in `app/components/pet-ads/pet-ad-brands.ts` and the slug-to-Facebook-page map in `apps/backend/src/pet-ad-gallery/pet-ad-brands.ts`; add a brand to both. `/meta-ad-sizes` is a specs guide built only from numbers on Meta's Ads Guide (`app/meta-ad-sizes/meta-ad-specs.ts`). `robots.ts` blocks the app routes and `sitemap.ts` lists the public pages.
 - `/auth/*` handles sign in and sign up through Better Auth.
 - `/workspace/*` is the product, always scoped to the selected brand.
 - `/admin` is internal.
@@ -29,6 +30,9 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `/auth/signin` | [apps/web/app/auth/signin/page.tsx](../apps/web/app/auth/signin/page.tsx) |
 | `/auth/signup` | [apps/web/app/auth/signup/page.tsx](../apps/web/app/auth/signup/page.tsx) |
 | `/auth` | [apps/web/app/auth/page.tsx](../apps/web/app/auth/page.tsx) |
+| `/meta-ad-sizes` | [apps/web/app/meta-ad-sizes/page.tsx](../apps/web/app/meta-ad-sizes/page.tsx) |
+| `/pet-ads/[slug]` | [apps/web/app/pet-ads/[slug]/page.tsx](../apps/web/app/pet-ads/[slug]/page.tsx) |
+| `/pet-ads` | [apps/web/app/pet-ads/page.tsx](../apps/web/app/pet-ads/page.tsx) |
 | `/pets` | [apps/web/app/pets/page.tsx](../apps/web/app/pets/page.tsx) |
 | `/pricing` | [apps/web/app/pricing/page.tsx](../apps/web/app/pricing/page.tsx) |
 | `/privacy` | [apps/web/app/privacy/page.tsx](../apps/web/app/privacy/page.tsx) |
