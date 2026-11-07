@@ -107,7 +107,7 @@ test(
         [
           campaign.id,
           JSON.stringify({
-            market: "FR",
+            markets: ["FR"],
             startDate: "2026-10-01",
             endDate: "2026-12-31",
             offer: "promotion",

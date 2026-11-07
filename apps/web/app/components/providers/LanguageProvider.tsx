@@ -36,8 +36,8 @@ const french: Record<string, string> = {
   "Elapsed time": "Temps écoulé",
   "Waiting for Milo": "En attente de Milo",
   Sleeping: "Au repos",
-  "Atlas researches your product and competitors. Milo develops creative angles when Atlas briefs them.":
-    "Atlas étudie votre produit et vos concurrents. Milo développe les angles créatifs lorsque Atlas lui confie le brief.",
+  "Atlas studies the Meta ads of the competitors saved in Brand Brain. Milo develops creative angles when Atlas briefs them.":
+    "Atlas étudie les publicités Meta des concurrents enregistrés dans Brand Brain. Milo développe les angles créatifs lorsque Atlas lui confie le brief.",
   "Your creative strategist": "Votre stratège créatif",
   "I research your product and competitors, then develop creative angles for your review.":
     "J’étudie votre produit et vos concurrents, puis je vous propose des angles créatifs à valider.",
@@ -114,9 +114,57 @@ const french: Record<string, string> = {
   campaign: "campagne",
   Upgrade: "Passer à l’offre supérieure",
   Studio: "Studio",
+  "Open Studio": "Ouvrir le Studio",
+  "Send a direction to start the research.":
+    "Envoyez une consigne pour lancer la recherche.",
+  "Send a direction to continue.": "Envoyez une consigne pour continuer.",
+  "Atlas is working…": "Atlas travaille…",
+  "Milo is working…": "Milo travaille…",
+  "Generated creatives": "Créations générées",
+  "Hide research steps": "Masquer les étapes de recherche",
+  "What we found": "Ce que nous avons trouvé",
+  "Key points": "Points clés",
+  "Atlas is working on your direction": "Atlas travaille sur votre consigne",
+  "Retouching, this takes a few minutes…":
+    "Retouche en cours, cela prend quelques minutes…",
+  "Back to steering the research": "Revenir au pilotage de la recherche",
+  "Formats generated for each selected angle":
+    "Formats générés pour chaque angle sélectionné",
+  "Queued, starts after the current creatives":
+    "En file, démarre après les créations en cours",
+  "{ads} live image ads from {brands} competitors studied":
+    "{ads} publicités image actives de {brands} concurrents étudiées",
+  "What competitors keep running": "Ce que les concurrents diffusent",
+  "Where they invest most": "Où ils investissent le plus",
+  "Openings for you": "Vos opportunités",
+  "people reached in the EU": "personnes touchées dans l'UE",
+  "days running": "jours de diffusion",
+  "live versions": "versions actives",
+  "Show research steps": "Afficher les étapes de recherche",
+  "Send a direction below or launch research to see the agent activity here.":
+    "Envoyez une consigne ci-dessous ou lancez la recherche pour voir l'activité des agents ici.",
+  "Close Studio": "Fermer le Studio",
+  "Direction for the agents": "Consigne pour les agents",
+  "Send direction": "Envoyer la consigne",
+  "Sending…": "Envoi…",
+  "Could not send your direction": "Impossible d'envoyer votre consigne",
   Ads: "Publicités",
   Overview: "Vue d’ensemble",
   "Upgrade now": "Passer à l’offre supérieure",
+  "spying competitors": "espionnage des concurrents",
+  Spy: "Espionnage",
+  "Loading competitor ads…": "Chargement des publicités concurrentes…",
+  "Select or create a brand to see what its competitors launch.":
+    "Sélectionnez ou créez une marque pour voir ce que lancent ses concurrents.",
+  "No competitor ads found yet. While spying is on, your agent checks the Meta ads of the competitors saved in Brand Brain twice a day and lists each new one here. Competitors need a Meta page ID.":
+    "Aucune publicité concurrente trouvée pour l’instant. Tant que l’espionnage est activé, votre agent vérifie deux fois par jour les publicités Meta des concurrents enregistrés dans Brand Brain et liste ici chaque nouvelle publicité. Les concurrents ont besoin d’un ID de page Meta.",
+  "Spotted": "Repérée le",
+  "Running since": "Active depuis",
+  "View in Ad Library": "Voir dans la bibliothèque publicitaire",
+  "No ad text": "Pas de texte",
+  "Ad by": "Publicité de",
+  "Let your agent watch what competitors are doing":
+    "Laissez votre agent surveiller ce que font vos concurrents",
   "View credits and plans": "Voir les crédits et les offres",
   "Brand brain": "Identité de marque",
   "New Project": "Nouveau projet",
@@ -490,6 +538,53 @@ const french: Record<string, string> = {
   Footer: "Pied de page",
   Privacy: "Confidentialité",
   "Amplify my brand →": "Amplifier ma marque →",
+  "Dinner shouldn't need a kitchen reset":
+    "Le dîner ne devrait pas exiger un grand ménage de cuisine",
+  "Small bites for small dogs": "De petites bouchées pour les petits chiens",
+  "The 91% beef proof": "La preuve des 91 % de bœuf",
+  "From 3 competitor ads": "Issu de 3 pubs concurrentes",
+  "From 5 competitor ads": "Issu de 5 pubs concurrentes",
+  "From 2 competitor ads": "Issu de 2 pubs concurrentes",
+  Approve: "Approuver",
+  "Ads for pet brands, made by AI agents.":
+    "Des pubs pour marques animalières, créées par des agents IA.",
+  "See it in action": "Voyez-le en action",
+  "Set the goal. Your agents do the rest.":
+    "Fixez l’objectif. Vos agents font le reste.",
+  "Create a campaign, then launch your agents to research, plan and make the ads.":
+    "Créez une campagne, puis lancez vos agents pour rechercher, planifier et créer les pubs.",
+  "Walkthrough: creating a campaign and launching your agents":
+    "Démonstration : créer une campagne et lancer vos agents",
+  "Reading yourpetbrand.com": "Lecture de yourpetbrand.com",
+  "Found 12 products, from treats to toys":
+    "12 produits trouvés, des friandises aux jouets",
+  "Learned your logo, colors and fonts": "Logo, couleurs et polices appris",
+  "Learned your tone: warm, playful, vet-approved":
+    "Ton appris : chaleureux, ludique, approuvé par les vétos",
+  "Found 4 competing pet brands": "4 marques animalières concurrentes trouvées",
+  "Read 38 customer reviews": "38 avis clients lus",
+  "Your Brand Brain is ready, every ad will follow it":
+    "Votre Brand Brain est prêt, chaque pub le suivra",
+  "Beef inspector": "Inspecteur de bœuf",
+  "Small bites": "Petites bouchées",
+  "Kitchen reset": "Ménage de cuisine",
+  Winner: "Gagnante",
+  "Beef inspector is your winner at 3.4x ROAS":
+    "Inspecteur de bœuf est votre gagnante à 3,4x de ROAS",
+  "Suggesting to pause Kitchen reset at 1.2x ROAS":
+    "Suggestion de mettre Ménage de cuisine en pause à 1,2x de ROAS",
+  "Drafting 3 new variants of your winner":
+    "Rédaction de 3 nouvelles variantes de votre gagnante",
+  "Your next angles will build on what worked":
+    "Vos prochains angles s’appuieront sur ce qui a marché",
+  "Searching Meta ads for pet brands in your category":
+    "Recherche de pubs Meta de marques pour animaux dans votre catégorie",
+  "Verified 8 relevant competitor ads from 3 advertisers":
+    "8 pubs concurrentes pertinentes vérifiées chez 3 annonceurs",
+  "Condensing research to fit the model's context":
+    "Synthèse de la recherche pour tenir dans le contexte du modèle",
+  "Example output for Sundays for Dogs. Narrativee is not affiliated with Sundays for Dogs.":
+    "Exemple de résultat pour Sundays for Dogs. Narrativee n’est pas affilié à Sundays for Dogs.",
   "No products yet": "Aucun produit pour l’instant",
   "Pull your products and photos from your website, or add one by hand. Your agents use them to make ads of your real products.": "Récupérez vos produits et photos depuis votre site, ou ajoutez-en un à la main. Vos agents s’en servent pour créer des publicités de vos vrais produits.",
   "Add a name, description, and photos so your agents can create with your actual product.": "Ajoutez un nom, une description et des photos pour que vos agents créent avec votre vrai produit.",

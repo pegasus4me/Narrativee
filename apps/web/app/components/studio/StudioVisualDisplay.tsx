@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Star } from "lucide-react";
 import { useBrands } from "@/app/components/workspace/BrandProvider";
 import { useLanguage } from "@/app/components/providers/language-context";
@@ -21,6 +22,7 @@ export default function StudioVisualDisplay({
 }) {
   const { t } = useLanguage();
   const { active } = useBrands();
+  const router = useRouter();
   const [project, setProject] = useState<StudioChat | null>(null);
   const [creatives, setCreatives] = useState<StudioCreativeSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,11 +43,17 @@ export default function StudioVisualDisplay({
     ])
       .then(([projects, allCreatives]) => {
         if (controller.signal.aborted) return;
-        setProject(
-          projectId
-            ? (projects.find((item) => item.id === projectId) ?? null)
-            : null,
-        );
+        const found = projectId
+          ? (projects.find((item) => item.id === projectId) ?? null)
+          : null;
+        // A campaign's creatives live on the campaign path; Studio only keeps loose projects.
+        if (found?.campaignId) {
+          router.replace(
+            `/workspace/campaigns/${found.campaignId}/creatives/${found.id}`,
+          );
+          return;
+        }
+        setProject(found);
         setCreatives(
           projectId
             ? allCreatives.filter(
@@ -65,7 +73,7 @@ export default function StudioVisualDisplay({
         setLoading(false);
       });
     return () => controller.abort();
-  }, [active?.id, projectId, t, libraryVersion]);
+  }, [active?.id, projectId, t, libraryVersion, router]);
 
   if (loading)
     return (
@@ -109,7 +117,7 @@ export default function StudioVisualDisplay({
     </button>
   );
   const creativeGallery = (
-    <section aria-labelledby="studio-creatives" className="space-y-4">
+    <section aria-labelledby="studio-creatives" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="studio-creatives" className="text-base font-semibold">
           {t("Your creatives")}{" "}
@@ -144,8 +152,8 @@ export default function StudioVisualDisplay({
   );
 
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-9xl flex-col gap-8 p-6 md:p-10">
-      <header className="flex items-center gap-3">
+    <main className="mx-auto flex min-h-full w-full flex-col gap-10 max-w-7xl px-6 py-6 md:px-10 md:py-10">
+      <header className="flex items-center gap-3 border-b border-border pb-6">
         {project?.campaignId && (
           <Link
             href={`/workspace/campaigns/${project.campaignId}/creatives/${project.id}`}

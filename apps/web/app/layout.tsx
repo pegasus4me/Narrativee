@@ -41,11 +41,11 @@ const sfPro = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://narrativee.com"),
   title: {
-    default: "Narrativee | AI Creative Strategist for Your Ads",
+    default: "Narrativee | Meta ads for pet brands",
     template: "%s | Narrativee",
   },
   description:
-    "A creative strategist for small businesses: Narrativee finds the angles your market responds to and turns them into ads built on your brand. You choose what runs.",
+    "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category. No briefs, no chasing, no rounds of changes.",
   alternates: { canonical: "/" },
   icons: {
     icon: { url: "/icon.png?v=eb971cce", type: "image/png" },
@@ -62,15 +62,15 @@ export const metadata: Metadata = {
         alt: "Narrativee — Your AI brand designer for social media and ads.",
       },
     ],
-    title: "Narrativee | AI Creative Strategist for Your Ads",
+    title: "Narrativee | Meta ads for pet brands",
     description:
-      "Your full-time creative strategist: angles backed by your market, ads built on your brand, and you choose what runs.",
+      "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Narrativee | AI Creative Strategist for Your Ads",
+    title: "Narrativee | Meta ads for pet brands",
     description:
-      "Your full-time creative strategist: angles backed by your market, ads built on your brand, and you choose what runs.",
+      "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category.",
     images: ["/social-preview.png"],
   },
 };

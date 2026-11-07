@@ -7,10 +7,8 @@ import Button from "@/components/ui/button";
 import { CreditStatus, useUsage } from "../billing/UsageProvider";
 import { useLanguage } from "../providers/language-context";
 import { useBrands } from "./BrandProvider";
-import {
-  listStudioCampaigns,
-  listStudioProjects,
-} from "@/lib/api/studio";
+import CompetitorSpyingToggle from "./CompetitorSpyingToggle";
+import { listStudioCampaigns, listStudioProjects } from "@/lib/api/studio";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -52,8 +50,8 @@ export default function WorkspaceHeader({ title }: { title: string }) {
         );
         setCreativeName(
           creativeId
-            ? projects.find((project) => project.id === creativeId)?.title ??
-                null
+            ? (projects.find((project) => project.id === creativeId)?.title ??
+                null)
             : null,
         );
       })
@@ -80,10 +78,16 @@ export default function WorkspaceHeader({ title }: { title: string }) {
                 ]
               : [{ label: campaignName ?? t("Campaign") }]),
           ]
-        : [{ label: t("Home"), href: "/workspace/campaigns" }, { label: t(title) }];
+        : [
+            { label: t("Home"), href: "/workspace/campaigns" },
+            { label: t(title) },
+          ];
 
   return (
-    <header className="flex min-h-16 shrink-0 items-center justify-between gap-3 bg-background px-4 sm:px-6">
+    <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 bg-background px-4 sm:px-6">
+      <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block">
+        <CompetitorSpyingToggle />
+      </div>
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList className="flex-nowrap overflow-hidden text-sm">
           {items.map((item, index) => (

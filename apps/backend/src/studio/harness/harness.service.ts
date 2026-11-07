@@ -2,12 +2,14 @@ import { campaignContextObjective } from "../campaign-context";
 import { campaignGoalObjective } from "../campaign-goal";
 import { tasks } from "@trigger.dev/sdk";
 import { loadBrandBrainContext } from "../../brand-brain/context";
+import { listCompetitors } from "../../competitors";
 import { findStudioProject } from "../studio.service";
 import {
   readAgentSettings,
   defaultAgentModel,
 } from "../agent-settings.service";
 import { createRun, type HarnessRun } from "./harness.store";
+import type { SavedCompetitor } from "./harness.schema";
 import { pool } from "../../auth/auth";
 import { assertHarnessDatabase } from "./harness.database";
 
@@ -24,6 +26,14 @@ export function harnessAvailable() {
       process.env.OPENAI_API_KEY,
   );
 }
+/** The brand's competitors as saved in Brand Brain right now, in the shape a run reads. */
+export async function loadSavedCompetitors(
+  brandId: string,
+): Promise<SavedCompetitor[]> {
+  return (await listCompetitors(brandId)).map(
+    ({ name, type, domain, metaPageId }) => ({ name, type, domain, metaPageId }),
+  );
+}
 export async function startHarness(projectId: string, userId: string) {
   const project = await findStudioProject(projectId, userId);
   if (!project) return null;
@@ -36,6 +46,12 @@ export async function startHarness(projectId: string, userId: string) {
   const brain = await loadBrandBrainContext(project.brandId);
   const product = brain.products?.find(({ id }) => id === project.productId);
   if (!product) throw new Error("Select a product before launching research.");
+  const competitors = await loadSavedCompetitors(project.brandId);
+  // The run reads competitor ads by page ID only; it no longer searches for competitors.
+  if (!competitors.some(({ metaPageId }) => metaPageId))
+    throw new Error(
+      "Add competitors with their Meta page ID in Brand Brain before launching research.",
+    );
   const [lead, creative] = await Promise.all([
     readAgentSettings(project.brandId, "brand"),
     readAgentSettings(project.brandId, "creator"),
@@ -54,11 +70,12 @@ export async function startHarness(projectId: string, userId: string) {
       product,
       // The product defines who competes; the brand-level category is often far broader.
       category: `${product.name}: ${product.description}`.slice(0, 500),
-      market: project.campaignContext?.market,
+      markets: project.campaignContext?.markets,
       platforms: project.campaignContext?.platforms?.filter(
         (platform) => platform !== "tiktok",
       ),
       brandBrain: { ...brain, products: [product] },
+      competitors,
       priorResearch: {
         diagnosis: project.analysis?.diagnosis ?? null,
         competitors: project.analysis?.competitorAnalysis ?? null,

@@ -26,7 +26,7 @@ import {
 } from "./creator.service";
 import { BoardResearchUnavailableError } from "../brand-board/research";
 import { JevConfigurationError, JevRequestError } from "./identity.judgment";
-import { agentFailureMessage } from "./agent-errors";
+import { agentErrorCode, agentFailureMessage } from "./agent-errors";
 import { canvasRouter } from "./canvas/canvas.routes";
 import { harnessRouter } from "./harness/harness.routes";
 import { adReferencesRouter } from "../ad-references/ad-references.routes";
@@ -719,11 +719,9 @@ export function createStudioRouter(generate?: StudioReply) {
               : error instanceof JevConfigurationError ||
                   error instanceof JevRequestError
                 ? error.message
-                : error instanceof Error && error.name === "CreatorBusyError"
-                  ? error.message
-                  : agentFailureMessage(error);
+                : agentFailureMessage(error);
         response.write(
-          `${JSON.stringify({ type: "error", error: reason, ...billingError(error) })}\n`,
+          `${JSON.stringify({ type: "error", error: reason, ...agentErrorCode(error), ...billingError(error) })}\n`,
         );
       } finally {
         response.end();
@@ -775,7 +773,7 @@ export function createStudioRouter(generate?: StudioReply) {
             ? error.message
             : agentFailureMessage(error);
         response.write(
-          `${JSON.stringify({ type: "error", error: reason, ...billingError(error) })}\n`,
+          `${JSON.stringify({ type: "error", error: reason, ...agentErrorCode(error), ...billingError(error) })}\n`,
         );
       } finally {
         response.end();

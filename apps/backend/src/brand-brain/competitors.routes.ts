@@ -3,7 +3,11 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../auth/auth";
 import { brandCompetitor } from "../auth/schema/schema";
-import { competitorInputSchema } from "../competitors";
+import {
+  competitorInputSchema,
+  listCompetitorAds,
+  listSocialFinds,
+} from "../competitors";
 import { BrainError, handle, ownedBrand } from "./brain-http";
 
 export const competitorsRouter = Router({ mergeParams: true });
@@ -14,6 +18,22 @@ const activeCompetitor = (id: string, brandId: string) =>
     eq(brandCompetitor.brandId, brandId),
     isNull(brandCompetitor.archivedAt),
   );
+
+// What the competitor-spying task found, newest first.
+competitorsRouter.get(
+  "/ads",
+  handle(async (request, response) => {
+    response.json(await listCompetitorAds(await ownedBrand(request)));
+  }),
+);
+
+// Viral TikToks the social-spying task decoded: hook, comment objections and buyer words.
+competitorsRouter.get(
+  "/social",
+  handle(async (request, response) => {
+    response.json(await listSocialFinds(await ownedBrand(request)));
+  }),
+);
 
 competitorsRouter.post(
   "/",

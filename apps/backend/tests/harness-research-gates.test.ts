@@ -11,7 +11,6 @@ import {
   validateProposals,
 } from "../src/studio/harness/harness.schema";
 import { euReachFromAdDetails } from "../src/studio/harness/ad-reach-lookup";
-import { brandPageIds } from "../src/studio/harness/advertiser-pages";
 import type { AdReference } from "../src/ad-references/ad-references.types";
 import { AccessError } from "../src/billing/catalog";
 import {
@@ -32,7 +31,7 @@ const context: HarnessContext = {
     description: "Supergreens powder",
   },
   category: "Daily Greens: Supergreens powder",
-  market: "FR",
+  markets: ["FR"],
   brandBrain: {},
   priorResearch: null,
   leadModel: "test",
@@ -123,7 +122,11 @@ async function runScript(
   state: HarnessState,
   respond: AgentRespond,
   treg = new TregClient(),
-  overrides: { market?: string; maxAdDetailLookups?: number } = {},
+  overrides: {
+    markets?: string[];
+    maxAdDetailLookups?: number;
+    competitors?: HarnessContext["competitors"];
+  } = {},
 ) {
   await assert.rejects(
     runHarnessEngine({
@@ -131,7 +134,11 @@ async function runScript(
       userId: "owner",
       objective: "Launch Daily Greens",
       budgetMicro: 250_000,
-      context: { ...context, market: overrides.market ?? context.market },
+      context: {
+        ...context,
+        markets: overrides.markets ?? context.markets,
+        competitors: overrides.competitors,
+      },
       maxAdDetailLookups: overrides.maxAdDetailLookups,
       state,
       treg,
@@ -167,39 +174,6 @@ test("re-sending an already selected ad keeps the competitive analysis", async (
   );
   assert.deepEqual(state.competitiveAnalysis, analysis);
   assert.match(state.results["call-1"]!, /Selection unchanged: 1 ad/);
-});
-
-test("a competitive analysis waits for web discovery and several named ad searches", async () => {
-  const state = stateWithSelectedAd();
-  await runScript(
-    state,
-    scriptedLead([
-      ["submit_competitive_analysis", analysis],
-      ["submit_competitive_analysis", analysis],
-    ]),
-  );
-  assert.match(state.results["call-1"]!, /search_web/);
-  assert.equal(state.competitiveAnalysis, undefined);
-
-  const searched = stateWithSelectedAd();
-  searched.webResearchCalls = 1;
-  searched.adSearchQueries = ["rival greens"];
-  await runScript(
-    searched,
-    scriptedLead([["submit_competitive_analysis", analysis]]),
-  );
-  assert.match(searched.results["call-1"]!, /Only 1 distinct Meta ad search/);
-
-  searched.adSearchQueries = ["rival greens", "green boost", "super vert"];
-  searched.results = { ads: searched.results.ads! };
-  await runScript(
-    searched,
-    scriptedLead([["submit_competitive_analysis", analysis]]),
-  );
-  assert.equal(
-    searched.competitiveAnalysis?.competitors[0]?.advertiser,
-    "Rival Greens",
-  );
 });
 
 test("a rejected Treg credential stops the run at once instead of stalling", async () => {
@@ -356,7 +330,7 @@ test("an ad that already has its visuals is not looked up outside the EU, and no
     return state;
   };
   await runScript(withVisuals(), scriptedLead([selectRivalAd]), treg, {
-    market: "GB",
+    markets: ["GB"],
     maxAdDetailLookups: 12,
   });
   await runScript(stateWithObservedAd(), scriptedLead([selectRivalAd]), treg);
@@ -392,26 +366,6 @@ test("an ad from Meta's API keeps its reach and gets its visuals from one detail
   assert.deepEqual(state.competitorAds?.[0]?.media, [
     "https://scontent.example.com/v.jpg",
   ]);
-});
-
-test("native Meta search is not offered without a configured token", async () => {
-  const saved = [process.env.META_ACCESS_TOKEN, process.env.META_ACCEESS_TOKEN];
-  delete process.env.META_ACCESS_TOKEN;
-  delete process.env.META_ACCEESS_TOKEN;
-  try {
-    let toolNames: string[] = [];
-    await runScript(
-      initialState(),
-      scriptedLead([], (request) => {
-        toolNames = request.tools.map(({ name }) => name);
-      }),
-    );
-    assert.ok(toolNames.includes("search_web"));
-    assert.ok(!toolNames.includes("search_competitor_ads"));
-  } finally {
-    if (saved[0]) process.env.META_ACCESS_TOKEN = saved[0];
-    if (saved[1]) process.env.META_ACCEESS_TOKEN = saved[1];
-  }
 });
 
 test("EU reach is read from the DSA transparency block", () => {
@@ -472,7 +426,7 @@ test("a stall with no competitor ads says the ad library had none", async () => 
       meterResearch: async (_, work) => work(),
       respond: scriptedLead([["search_web", { query: "poudres greens" }]]),
     }),
-    /found no Meta ads from competitors selling this product type/,
+    /None of your saved competitors' ads in this market sells this product type/,
   );
 });
 
@@ -544,40 +498,9 @@ test("one bad ad verdict is skipped instead of failing the whole selection", asy
   assert.ok(requests[1]!.tools.length > 1);
 });
 
-test("advertiser ad search asks for one brand's ads in the campaign country", async () => {
-  process.env.TREG_TOKEN = "test-token";
-  let requested = "";
-  const treg = new TregClient(async (input) => {
-    const url = new URL(String(input));
-    requested = `${url.pathname}?${url.searchParams}`;
-    return Response.json({
-      results: [
-        {
-          ad_archive_id: "222",
-          page_name: "Rival Greens",
-          collation_count: 4,
-          snapshot: { body: { text: "Rival Greens poudre verte" } },
-        },
-      ],
-    });
-  });
-  const state = initialState();
-  await runScript(
-    state,
-    scriptedLead([["search_advertiser_ads", { brand: "Rival Greens" }]]),
-    treg,
-  );
-  assert.equal(
-    requested,
-    "/call/scrapecreators.x.v1-facebook-adlibrary-company-ads?companyName=Rival+Greens&country=FR&status=ACTIVE&trim=true",
-  );
-  assert.deepEqual(state.adSearchQueries, ["rival greens"]);
-  assert.match(state.results["call-1"]!, /"variantCount":4/);
-});
-
 test("web search stops being offered after its limit", async () => {
   const state = initialState();
-  state.webResearchCalls = 5;
+  state.webResearchCalls = 3;
   let toolNames: string[] = [];
   await runScript(
     state,
@@ -586,7 +509,7 @@ test("web search stops being offered after its limit", async () => {
     }),
   );
   assert.ok(!toolNames.includes("search_web"));
-  assert.ok(toolNames.includes("search_advertiser_ads"));
+  assert.ok(toolNames.includes("submit_competitive_analysis"));
 });
 
 test("Meta's official API through Treg is refused until Narrativee connects its own credential", () => {
@@ -600,7 +523,7 @@ test("Meta's official API through Treg is refused until Narrativee connects its 
         input: {},
         cost: {},
       }),
-    /search_advertiser_ads/,
+    /not connected/,
   );
 });
 
@@ -690,20 +613,15 @@ test("only selected ads become citable sources", async () => {
     }),
   );
   const state = initialState();
-  await runScript(
-    state,
-    scriptedLead([
-      ["search_advertiser_ads", { brand: "Rival Greens" }],
-      selectRivalAd,
-      ["search_advertiser_ads", { brand: " rival  greens " }],
-    ]),
-    treg,
-  );
+  await runScript(state, scriptedLead([selectRivalAd]), treg, {
+    competitors: [
+      { name: "Rival Greens", type: "direct", domain: null, metaPageId: "42" },
+    ],
+  });
   assert.deepEqual(
     state.sources.map(({ url }) => url),
     [competitorAd.sourceUrl],
   );
-  assert.match(state.results["call-3"]!, /already searched/);
 });
 
 test("invented URLs are dropped from the creative draft instead of voiding it", async () => {
@@ -798,121 +716,6 @@ test("a proposal set may not repeat an angle family", () => {
   );
 });
 
-test("a brand whose name lookup finds no page falls back to its own ads by keyword", async () => {
-  process.env.TREG_TOKEN = "test-token";
-  const paths: string[] = [];
-  const treg = new TregClient(async (input) => {
-    const url = new URL(String(input));
-    paths.push(url.pathname);
-    if (url.pathname.endsWith("company-ads"))
-      return Response.json({ results: [] });
-    return Response.json({
-      searchResults: [
-        {
-          ad_archive_id: "301",
-          page_name: "yfood",
-          snapshot: { body: { text: "Ton repas à boire" } },
-        },
-        {
-          ad_archive_id: "302",
-          page_name: "Greyfood",
-          snapshot: { body: { text: "Plats cuisinés" } },
-        },
-      ],
-    });
-  });
-  const state = initialState();
-  await runScript(
-    state,
-    scriptedLead([["search_advertiser_ads", { brand: "yfood" }]]),
-    treg,
-  );
-  assert.deepEqual(paths, [
-    "/call/scrapecreators.x.v1-facebook-adlibrary-company-ads",
-    "/call/scrapecreators.x.v1-facebook-adlibrary-search-ads",
-  ]);
-  const result = JSON.parse(state.results["call-1"]!);
-  assert.deepEqual(
-    result.ads.map((ad: { advertiser: string }) => ad.advertiser),
-    ["yfood"],
-  );
-});
-
-test("a category search lists which advertisers are active", async () => {
-  process.env.TREG_TOKEN = "test-token";
-  const treg = new TregClient(async () =>
-    Response.json({
-      searchResults: ["yfood", "yfood", "Panda Tea"].map((page, index) => ({
-        ad_archive_id: String(400 + index),
-        page_name: page,
-        snapshot: { body: { text: `Annonce ${index}` } },
-      })),
-    }),
-  );
-  const state = initialState();
-  await runScript(
-    state,
-    scriptedLead([["search_category_ads", { keyword: "repas à boire" }]]),
-    treg,
-  );
-  assert.deepEqual(JSON.parse(state.results["call-1"]!).activeAdvertisers, [
-    { advertiser: "yfood", ads: 2 },
-    { advertiser: "Panda Tea", ads: 1 },
-  ]);
-});
-
-test("a brand search returns every ad of the pages named after the brand, without keyword noise", async () => {
-  const keywordHits: AdReference[] = [
-    { ...nativeAd("1", "Champagne Perrier-Jouët", "900"), text: "Perrier-Jouët Belle Epoque" },
-    nativeAd("2", "Rival Greens", "500"),
-    nativeAd("3", "Carrefour Vichy", "700"),
-  ];
-  const pageAds = [nativeAd("2", "Rival Greens", "500"), nativeAd("4", "Rival Greens", "500")];
-  const requests: Array<string[] | undefined> = [];
-  const state = initialState();
-  await assert.rejects(
-    runHarnessEngine({
-      runId: "gates",
-      userId: "owner",
-      objective: "Launch Daily Greens",
-      budgetMicro: 250_000,
-      context,
-      state,
-      treg: new TregClient(),
-      save: async () => {},
-      active: async () => {},
-      meterResearch: async (_, work) => work(),
-      searchAds: async (input) => {
-        requests.push(input.pageIds);
-        return { items: input.pageIds ? pageAds : keywordHits, cursor: null };
-      },
-      respond: scriptedLead([
-        ["search_competitor_ads", { query: "Rival Greens", country: "FR", mediaType: "ALL" }],
-      ]),
-    }),
-    new RegExp(STOP),
-  );
-  assert.deepEqual(requests, [undefined, ["500"]]);
-  const result = JSON.parse(state.results["call-1"]!);
-  assert.deepEqual(result.ads.map((ad: { id: string }) => ad.id), ["2", "4"]);
-  assert.deepEqual(result.data.advertiserPageIds, ["500"]);
-});
-
-test("a category keyword with no page of that name keeps the keyword results", () => {
-  assert.deepEqual(
-    brandPageIds([nativeAd("1", "DASH Water", "1"), nativeAd("2", "Revivr", "2")], "eau pétillante"),
-    [],
-  );
-  assert.deepEqual(
-    brandPageIds(
-      [nativeAd("1", "Eric Favre Sport", "7"), nativeAd("2", "Éric Favre", "8"), nativeAd("3", "Eric Favre Sport", "7")],
-      "Eric Favre",
-    ),
-    ["7", "8"],
-  );
-  assert.deepEqual(brandPageIds([nativeAd("1", "Champagne Perrier-Jouët", "9")], "Perrier"), []);
-});
-
 function nativeAd(id: string, advertiser: string, pageId: string): AdReference {
   return {
     id,
@@ -925,3 +728,52 @@ function nativeAd(id: string, advertiser: string, pageId: string): AdReference {
     active: true,
   };
 }
+
+test("a selected ad revealed as a video by its details is removed", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const treg = new TregClient(async () =>
+    Response.json({
+      adArchiveID: competitorAd.id,
+      pageName: competitorAd.advertiser,
+      snapshot: {
+        display_format: "VIDEO",
+        videos: [{ video_hd_url: "https://video.example.com/a.mp4" }],
+      },
+    }),
+  );
+  const state = stateWithObservedAd();
+  await runScript(state, scriptedLead([selectRivalAd]), treg, {
+    maxAdDetailLookups: 12,
+  });
+  assert.deepEqual(state.competitorAds, []);
+  assert.ok(
+    state.events.some(({ message }) => /Removed 1 video ad/.test(message)),
+  );
+});
+
+test("a dynamic ad made of video clips is removed like a video", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const treg = new TregClient(async () =>
+    Response.json({
+      adArchiveID: competitorAd.id,
+      pageName: competitorAd.advertiser,
+      snapshot: {
+        display_format: "DCO",
+        cards: [
+          {
+            video_preview_image_url: "https://scontent.example.com/still.jpg",
+            video_hd_url: "https://video.example.com/clip.mp4",
+          },
+        ],
+      },
+    }),
+  );
+  const state = stateWithObservedAd();
+  state.results.ads = JSON.stringify({
+    ads: [{ ...competitorAd, format: null }],
+  });
+  await runScript(state, scriptedLead([selectRivalAd]), treg, {
+    maxAdDetailLookups: 12,
+  });
+  assert.deepEqual(state.competitorAds, []);
+});

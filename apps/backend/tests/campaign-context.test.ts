@@ -11,7 +11,9 @@ test("campaign details are optional but reject incomplete dates and unqualified 
     { startDate: "2026-10-01" },
     { startDate: "2026-12-31", endDate: "2026-10-01" },
     { startDate: "2026-02-30", endDate: "2026-03-01" },
-    { market: "France" },
+    { markets: ["France"] },
+    { markets: [] },
+    { markets: ["FR", "FR"] },
     { offer: "regular_price", discountPercent: 20 },
     { offer: "promotion", discountPercent: 100 },
     { offer: "promotion", discountPercent: 2.5 },
@@ -43,9 +45,19 @@ test("selected platforms and supported creative format reach the research object
   assert.match(objective, /not video scripts/);
 });
 
+test("a single legacy market becomes the markets list", () => {
+  assert.deepEqual(campaignContextSchema.parse({ market: "FR" }), {
+    markets: ["FR"],
+  });
+  assert.deepEqual(
+    campaignContextSchema.parse({ market: "FR", markets: ["DE"] }),
+    { markets: ["DE"] },
+  );
+});
+
 test("the harness receives explicit campaign details without inventing missing offers", () => {
   const context = campaignContextSchema.parse({
-    market: "FR",
+    markets: ["FR"],
     startDate: "2026-10-01",
     endDate: "2026-12-31",
     offer: "promotion",
@@ -54,6 +66,10 @@ test("the harness receives explicit campaign details without inventing missing o
   assert.equal(
     campaignContextObjective(context),
     "Target market: France (FR). Campaign period: 2026-10-01 to 2026-12-31. Offer: 20% discount.",
+  );
+  assert.equal(
+    campaignContextObjective({ markets: ["FR", "DE"] }),
+    "Target markets: France (FR), Germany (DE).",
   );
   assert.equal(campaignContextObjective({}), "");
   assert.match(

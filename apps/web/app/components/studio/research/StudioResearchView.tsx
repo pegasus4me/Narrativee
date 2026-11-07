@@ -13,13 +13,18 @@ import CreativeAgentTeam from "../CreativeAgentTeam";
 import type { useAngleCreatives } from "../useAngleCreatives";
 import ActivityFeed from "./ActivityFeed";
 import AnglesSection from "./AnglesSection";
-import CompetitorAdsSection from "./CompetitorAdsSection";
+import CompetitorAdsSection, {
+  type ReferencePicking,
+} from "./CompetitorAdsSection";
 import CompetitorsSection from "./CompetitorsSection";
 import EvidencePanel from "./EvidencePanel";
 import InsightsSection from "./InsightsSection";
 import ResearchFindings from "./ResearchFindings";
 import ResearchProgress from "./ResearchProgress";
 import ResearchStatusBar from "./ResearchStatusBar";
+import ReferenceSelection, {
+  type ReferenceSelectionProps,
+} from "./ReferenceSelection";
 
 export interface StudioResearchViewProps {
   readonly run: CreativeRun | null;
@@ -30,6 +35,8 @@ export interface StudioResearchViewProps {
   readonly timer: ReactNode;
   readonly startedAt: number | undefined;
   readonly angleCreatives: ReturnType<typeof useAngleCreatives>;
+  readonly picking: ReferencePicking;
+  readonly referenceSelection: ReferenceSelectionProps;
   readonly onStop: () => void;
   readonly onResume: () => void;
   readonly onGenerate: (angle: CreativeAngle) => void;
@@ -43,13 +50,20 @@ export interface StudioResearchViewProps {
 
 type RunBodyProps = Pick<
   StudioResearchViewProps,
-  "busy" | "angleCreatives" | "onGenerate" | "onDecide"
+  | "busy"
+  | "angleCreatives"
+  | "picking"
+  | "referenceSelection"
+  | "onGenerate"
+  | "onDecide"
 > & { readonly run: CreativeRun };
 
 function RunBody({
   run,
   busy,
   angleCreatives,
+  picking,
+  referenceSelection,
   onGenerate,
   onDecide,
 }: RunBodyProps): React.ReactNode {
@@ -63,10 +77,12 @@ function RunBody({
       <CompetitorAdsSection
         ads={rankedCompetitorAds(run)}
         isActive={isActive}
+        picking={run.proposals ? picking : undefined}
       />
       {run.competitiveAnalysis && (
         <InsightsSection analysis={run.competitiveAnalysis} />
       )}
+      {run.proposals && <ReferenceSelection {...referenceSelection} />}
       {run.proposals ? (
         <AnglesSection
           run={run}
@@ -117,8 +133,8 @@ export default function StudioResearchView(
           <ResearchProgress steps={researchSteps(run)} />
         </div>
       )}
-      <div className="grid min-w-0 gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-12">
+      <div className="grid min-w-0 gap-10 2xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0 divide-y divide-border [&>*]:py-10 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
           {props.isLoading ? (
             <p role="status" className="text-sm text-muted-foreground">
               {t("Loading research…")}
@@ -128,19 +144,21 @@ export default function StudioResearchView(
               run={run}
               busy={props.busy}
               angleCreatives={props.angleCreatives}
+              picking={props.picking}
+              referenceSelection={props.referenceSelection}
               onGenerate={props.onGenerate}
               onDecide={props.onDecide}
             />
           ) : (
             <p className="text-sm text-muted-foreground">
               {t(
-                "Launch research from the campaign workspace to see the agent activity here.",
+                "Send a direction below or launch research to see the agent activity here.",
               )}
             </p>
           )}
           {props.children}
         </div>
-        <aside className="min-w-0 space-y-8 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
+        <aside className="min-w-0 space-y-8 border-t border-border pt-10 2xl:border-t-0 2xl:pt-0 2xl:sticky 2xl:top-6 2xl:max-h-[calc(100dvh-3rem)] 2xl:self-start 2xl:overflow-y-auto 2xl:pr-1">
           <section aria-labelledby="research-team" className="space-y-3">
             <h2 id="research-team" className="text-sm font-semibold">
               {t("Research team")}

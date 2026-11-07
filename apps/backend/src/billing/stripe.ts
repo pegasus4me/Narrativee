@@ -47,7 +47,7 @@ export async function verifyPrices(stripe: Stripe) {
       const price = await stripe.prices.retrieve(priceId(plan, interval));
       if (
         !price.active ||
-        price.currency !== "usd" ||
+        price.currency !== "eur" ||
         price.unit_amount !== plans[plan][interval] ||
         price.recurring?.interval !==
           (interval === "monthly" ? "month" : "year") ||

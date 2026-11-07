@@ -170,7 +170,7 @@ test("failed providers retain a sanitized diagnostic and never count as ad evide
   assert.doesNotMatch(JSON.stringify(result.data), /private/);
 });
 
-test("compacted research leaves context room for the next inspected tool and remembers native Meta rejection", () => {
+test("compacted research leaves context room for the next turn", () => {
   const state = initialState();
   state.input = [{ role: "user", content: "x".repeat(70000) }];
   for (let i = 0; i < 8; i++)
@@ -182,15 +182,11 @@ test("compacted research leaves context room for the next inspected tool and rem
         query: { query: `competitor-${i}` },
       },
     });
-  state.results.nativeError = JSON.stringify({
-    error: "The Meta Ad Library token was rejected (OAuth code 190).",
-  });
   compactHarnessContext(state, "Sell meal packs");
   assert.ok(JSON.stringify(state.input).length < 25000);
   const context = JSON.parse(
     String((state.input[0] as { content: string }).content),
   );
-  assert.match(context.nativeAdsError, /190/);
   assert.equal(context.research[0].request.endpoint, "perplexity.web.search");
   assert.equal(compactHarnessContext(state, "Sell meal packs"), false);
 });
@@ -251,4 +247,20 @@ test("ads still awaiting a verdict survive condensing", () => {
       format: "DCO",
     },
   ]);
+});
+
+test("a long ad search result keeps every ad readable for its verdicts", () => {
+  const ads = Array.from({ length: 20 }, (_, index) => ({
+    id: String(100 + index),
+    advertiser: "yfood",
+    text: `Refeição completa ${index} `.repeat(40),
+    sourceUrl: `https://www.facebook.com/ads/library/?id=${100 + index}`,
+    landingUrl: null,
+    format: null,
+    media: [],
+    active: true,
+  }));
+  const compacted = JSON.parse(compactToolResult(JSON.stringify({ ads })));
+  assert.equal(compacted.ads.length, 20);
+  assert.ok(compacted.ads.every(({ text }: { text: string }) => text.length <= 300));
 });

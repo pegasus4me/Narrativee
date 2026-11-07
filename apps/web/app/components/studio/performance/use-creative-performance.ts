@@ -7,12 +7,15 @@ import {
   type CreativePerformanceReport,
   type PerformanceScope,
 } from "@/lib/api/meta";
+import { mockPerformanceReport } from "./mock-performance-report";
 
 /** Loads a creative file's, campaign's or brand's Meta report and lets the user trigger a fresh sync. */
 export function useCreativePerformance(
   brandId: string,
   scope: PerformanceScope,
   days: number,
+  creatives: readonly { assetId: string; projectId: string }[] = [],
+  isDemo = false,
 ): {
   report: CreativePerformanceReport | null;
   isLoading: boolean;
@@ -73,5 +76,9 @@ export function useCreativePerformance(
     }
   }, [brandId]);
 
+  if (isDemo) {
+    const demo = mockPerformanceReport(days, creatives);
+    return { report: demo, isLoading: false, error: null, isSyncing, sync };
+  }
   return { report, isLoading, error, isSyncing, sync };
 }

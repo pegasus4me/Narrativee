@@ -141,6 +141,7 @@ test("campaign creation saves platforms and supported format from step one with 
       });
     }
     await select("Target market", "FR");
+    await select("Target market", "DE");
     await enter("Start date", "2026-10-01");
     await enter("End date", "2026-12-31");
     await select("Offer", "promotion");
@@ -182,7 +183,7 @@ test("campaign creation saves platforms and supported format from step one with 
       context: {
         platforms: ["facebook"],
         format: "image",
-        market: "FR",
+        markets: ["FR", "DE"],
         startDate: "2026-10-01",
         endDate: "2026-12-31",
         offer: "promotion",

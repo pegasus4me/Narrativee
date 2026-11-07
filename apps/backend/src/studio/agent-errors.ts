@@ -6,10 +6,20 @@ import {
 import { asAccessError } from "../billing/catalog";
 import { MediaModelError } from "./media-models";
 
+function isCreatorBusy(error: unknown): error is Error {
+  return error instanceof Error && error.name === "CreatorBusyError";
+}
+
+/** A stream error code for failures a retry cannot fix right away, so clients stop retrying. */
+export function agentErrorCode(error: unknown): { code?: string } {
+  return isCreatorBusy(error) ? { code: "CREATOR_BUSY" } : {};
+}
+
 // Keep provider payloads, credentials and database errors in server logs.
 export function agentFailureMessage(error: unknown) {
   const access = asAccessError(error);
   if (access) return access.message;
+  if (isCreatorBusy(error)) return error.message;
   // Campaign errors preserve the SDK error that caused the failure.
   for (let depth = 0; depth < 5; depth++) {
     if (error instanceof APIError || error instanceof MediaModelError) break;

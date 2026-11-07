@@ -10,7 +10,8 @@ export const pricingPlans = [
   {
     name: "Starter",
     description: "For your brand’s next chapter.",
-    monthlyPrice: 19,
+    monthlyPrice: 24,
+    yearlyPrice: 231,
     features: [
       "2,000 credits every month",
       "1 seat included",
@@ -28,7 +29,8 @@ export const pricingPlans = [
   {
     name: "Pro",
     description: "For brands finding their rhythm.",
-    monthlyPrice: 49,
+    monthlyPrice: 46,
+    yearlyPrice: 438,
     features: [
       "7,000 credits every month",
       "4 seats included",
@@ -42,6 +44,7 @@ export const pricingPlans = [
     name: "Custom",
     description: "For a whole world of brands.",
     monthlyPrice: null,
+    yearlyPrice: null,
     features: [
       "A plan built around your business",
       "15 seats included",

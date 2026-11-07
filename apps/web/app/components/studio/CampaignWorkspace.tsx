@@ -36,6 +36,7 @@ import {
   HomePerformanceOverview,
 } from "@/app/components/home";
 import { CreativePerformancePanel } from "./performance";
+import { isDemoCampaign } from "./performance/mock-performance-report";
 import { DeleteStudioCampaignButton } from "./StudioTrashButton";
 
 type FormatFilter = "all" | "square" | "portrait" | "landscape";
@@ -337,7 +338,7 @@ export default function CampaignWorkspace({
 
   return (
     <div
-      className={`mx-auto flex min-h-full w-full flex-col gap-5 px-6 py-4 md:px-10 ${campaignId ? "max-w-9xl" : "max-w-7xl"}`}
+      className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-5 px-6 py-4 md:px-10"
     >
       <NewCampaignDialog
         key={`${active.id}:${campaignSettingsOpen ? (campaign?.id ?? "edit") : "new"}`}
@@ -465,6 +466,7 @@ export default function CampaignWorkspace({
           brandId={active.id}
           scope={{ kind: "campaign", id: campaign.id }}
           creatives={creatives}
+          isDemo={isDemoCampaign(campaign.title)}
         />
       )}
 

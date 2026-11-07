@@ -152,8 +152,8 @@ const ACTIVITY_RULES: readonly ActivityRule[] = [
   },
 ];
 
-// Internal bookkeeping that means nothing to the person reading the feed.
-const HIDDEN_ACTIVITY = ["Condensing saved research"];
+// Bookkeeping means nothing to the reader; the user's own directions are shown from `run.directions`.
+const HIDDEN_ACTIVITY = ["Condensing saved research", "Your direction: "];
 
 function describeEvent(message: string): Omit<ResearchActivity, "at"> {
   const rule = ACTIVITY_RULES.find(({ prefix }) => message.startsWith(prefix));
@@ -234,36 +234,3 @@ export const COVERAGE_DIMENSIONS: ReadonlyArray<{
   { id: "marketScope", label: "Market scope", max: 15 },
   { id: "sourceDepth", label: "Source depth", max: 10 },
 ];
-
-/** Splits the angle summary into its introduction, listed directions and follow-up notes. */
-export function formatResearchSummary(summary: string): {
-  introduction: string;
-  directions: string[];
-  notes: string[];
-} {
-  const match =
-    /(?:\b(?:\d+|one|two|three|four|five)\s+)?distinct directions?:\s*(.*?)(?=\.\s|$)/i.exec(
-      summary,
-    );
-  if (!match || match.index === undefined) {
-    return { introduction: summary, directions: [], notes: [] };
-  }
-
-  const introduction = summary
-    .slice(0, match.index)
-    .trim()
-    .replace(/[.\s]+$/, "");
-  const directions = (match[1] ?? "")
-    .replace(/,\s+and\s+/i, ", ")
-    .split(/,\s+/)
-    .map((direction) => direction.trim())
-    .filter(Boolean);
-  const remaining = summary
-    .slice(match.index + match[0].length)
-    .trim()
-    .replace(/^[.!?\s]+/, "");
-  const notes =
-    remaining.match(/[^.!?]+[.!?]?/g)?.map((note) => note.trim()) ?? [];
-
-  return { introduction, directions, notes };
-}

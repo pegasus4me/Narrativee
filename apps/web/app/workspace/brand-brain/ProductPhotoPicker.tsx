@@ -34,7 +34,7 @@ export function ProductPhotoPicker({
         event.preventDefault();
         add(event.dataTransfer.files);
       }}
-      className="rounded-xl border border-dashed border-neutral-200 bg-neutral-50 p-5 outline-none focus-within:ring-2 focus-within:ring-neutral-300"
+      className="rounded-xl border border-dashed border-neutral-200 bg-neutral-50 dark:border-white/10 dark:bg-white/5 p-5 outline-none focus-within:ring-2 focus-within:ring-neutral-300"
     >
       <div className="flex items-center gap-3">
         <Upload size={20} className="shrink-0 text-neutral-500" />

@@ -1,5 +1,8 @@
 # Reddit leads: 25 October 2026
 
+> ⚠️ **r/ecommerce bans any offer, DM request or private contact (even free), with a permanent ban and no warning.** For leads from r/ecommerce, post only a helpful comment with no mention of Narrativee, and don't DM them. Put narrativee.com in your Reddit bio.
+
+
 Pulled from r/FacebookAds, r/shopify, r/ecommerce, r/PPC, r/dtc and r/smallbusiness (last ~30 days, newest first) with the treg Reddit search. I read 17 posts in full. The ones below are founders who run their own Meta ads for a physical product.
 
 How to reply (see `distribution-playbook.md`): answer the actual question first. Then run their site through Narrativee and offer 2–3 ads ("made these from your site, happy to send more"). No link unless they ask. Add `utm_source=reddit` to any link.

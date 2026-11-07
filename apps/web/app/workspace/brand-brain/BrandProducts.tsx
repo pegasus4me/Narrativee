@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Package, Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { BrandProduct } from "@/lib/api/brand-brain";
 import type { BrandBrainController } from "./useBrandBrain";
-import { AssetPreview } from "./AssetPreview";
+import { useLanguage } from "@/app/components/providers/language-context";
+import { ProductCard } from "./ProductCard";
+import { ProductsEmptyState } from "./ProductsEmptyState";
 import { ProductForm } from "./ProductForm";
 import { ProductExtractor } from "./ProductExtractor";
 
@@ -23,6 +25,7 @@ export function BrandProducts({
   showIntro?: boolean;
   website?: string | null;
 }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState<BrandProduct | "new" | null>(
     startAdd ? "new" : null,
   );
@@ -61,9 +64,18 @@ export function BrandProducts({
       {showIntro && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-medium">Your products</h2>
-            <p className="mt-2 text-sm text-neutral-500">
-              Your products, photos, and the details your agents should use.
+            <h2 className="m-0 text-lg font-medium">
+              {t("Your products")}
+              {products.length > 0 && (
+                <span className="ml-2 text-sm font-normal text-muted-foreground">
+                  {products.length}
+                </span>
+              )}
+            </h2>
+            <p className="m-0 mt-2 text-sm text-muted-foreground">
+              {t(
+                "Your products, photos, and the details your agents should use.",
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -77,114 +89,37 @@ export function BrandProducts({
               type="button"
               disabled={brain.busy}
               onClick={() => setEditing("new")}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-40"
             >
               <Plus size={15} />
-              {products.length ? "Add product" : "Add your first product"}
+              {t(products.length ? "Add product" : "Add your first product")}
             </button>
           </div>
         </div>
       )}
       {showIntro && !products.length && (
-        <p className="rounded-xl border border-dashed border-neutral-200 p-6 text-sm text-neutral-500">
-          Add a name, description, and photos so your agents can create with
-          your actual product.
-        </p>
+        <ProductsEmptyState canExtract={Boolean(website)} />
       )}
-      <div className="grid gap-5 sm:grid-cols-2">
-        {products.map((product) => {
-          const photos =
-            brain.data?.assets.filter(
-              (asset) => asset.productId === product.id,
-            ) ?? [];
-          return (
-            <article
-              key={product.id}
-              className="rounded-xl border border-dashed border-neutral-200 p-4"
-            >
-              <div className="mb-3 flex items-start gap-3">
-                <Package
-                  size={18}
-                  className="mt-0.5 shrink-0 text-neutral-400"
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-medium">{product.name}</h3>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-neutral-500">
-                    {product.description}
-                  </p>
-                </div>
-              </div>
-              {photos.length ? (
-                <div className="grid grid-cols-3 gap-2">
-                  {photos.map((photo) => (
-                    <div
-                      key={photo.id}
-                      className="group relative overflow-hidden rounded-lg bg-neutral-50"
-                    >
-                      <AssetPreview
-                        brandId={brandId}
-                        assetId={photo.id}
-                        alt={photo.caption || product.name}
-                        className="h-24 w-full object-contain p-2"
-                      />
-                      <button
-                        type="button"
-                        aria-label={`Remove ${photo.filename} from ${product.name}`}
-                        disabled={brain.busy}
-                        onClick={() => void brain.archiveImage(photo.id)}
-                        className="absolute right-1 top-1 rounded-full bg-white p-1 text-neutral-500 opacity-0 hover:text-neutral-900 group-hover:opacity-100 focus:opacity-100"
-                      >
-                        <X size={13} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="rounded-lg bg-neutral-50 p-4 text-xs text-neutral-500">
-                  No photos yet. Edit this product to add some.
-                </p>
-              )}
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-                <button
-                  type="button"
-                  disabled={brain.busy}
-                  onClick={() => setEditing(product)}
-                  className="underline underline-offset-4"
-                >
-                  Edit / add photos
-                </button>
-                {removing === product.id ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={brain.busy}
-                      onClick={() => void remove(product.id)}
-                      className="text-destructive"
-                    >
-                      Confirm removal
-                    </button>
-                    <button
-                      type="button"
-                      disabled={brain.busy}
-                      onClick={() => setRemoving(null)}
-                    >
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={brain.busy}
-                    onClick={() => setRemoving(product.id)}
-                    className="text-neutral-500"
-                  >
-                    Remove product
-                  </button>
-                )}
-              </div>
-            </article>
-          );
-        })}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            brandId={brandId}
+            product={product}
+            photos={
+              brain.data?.assets.filter(
+                (asset) => asset.productId === product.id,
+              ) ?? []
+            }
+            busy={brain.busy}
+            removing={removing === product.id}
+            onEdit={() => setEditing(product)}
+            onAskRemove={() => setRemoving(product.id)}
+            onConfirmRemove={() => void remove(product.id)}
+            onCancelRemove={() => setRemoving(null)}
+            onRemovePhoto={(photoId) => void brain.archiveImage(photoId)}
+          />
+        ))}
       </div>
     </section>
   );

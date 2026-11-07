@@ -6,7 +6,8 @@ import { useLanguage } from "../../providers/language-context";
 import { formatTimeAgo } from "./research-format";
 
 const COLLAPSED_ITEMS = 6;
-const AGENT_AVATARS: Readonly<Record<ResearchAgent, string>> = {
+/** Each agent's avatar, shared by the activity views. */
+export const AGENT_AVATARS: Readonly<Record<ResearchAgent, string>> = {
   Atlas: "/agents/sage-strategist.svg",
   Milo: "/agents/pixel-creative.svg",
 };

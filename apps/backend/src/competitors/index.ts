@@ -2,3 +2,8 @@ export * from "./competitor.schema";
 export * from "./competitor-discovery";
 export * from "./competitor.store";
 export * from "./meta-page-search";
+export * from "./competitor-spying";
+export * from "./social-spying.types";
+export * from "./social-spying";
+export * from "./social-insight";
+export * from "./treg-social";

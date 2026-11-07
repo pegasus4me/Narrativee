@@ -24,10 +24,13 @@ export default function CreativePerformancePanel({
   brandId,
   scope,
   creatives,
+  isDemo = false,
 }: {
   brandId: string;
   scope: PerformanceScope;
   creatives: readonly StudioCreativeSummary[];
+  /** Show mock results instead of Meta data, for screen recordings. */
+  isDemo?: boolean;
 }) {
   const { t } = useLanguage();
   const [days, setDays] = useState<number>(DEFAULT_RANGE);
@@ -35,6 +38,8 @@ export default function CreativePerformancePanel({
     brandId,
     scope,
     days,
+    creatives,
+    isDemo,
   );
   const totals = report?.totals;
   const currency = report?.currency ?? null;
@@ -126,7 +131,9 @@ export default function CreativePerformancePanel({
         <p role="status" className="text-sm text-muted-foreground">
           {t("Loading results…")}
         </p>
-      ) : report && report.creatives.length === 0 ? (
+      ) : report &&
+        report.creatives.length === 0 &&
+        report.totals.spend === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">
             {t("No Meta ad uses these creatives yet.")}

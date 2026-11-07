@@ -102,7 +102,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="mx-2">
       <div
-        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md px-4 ${active ? "min-h-2 py-2 text-black" : "h-10 text-black"}`}
+        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md px-4 ${active ? "min-h-2 py-2 text-black dark:text-white" : "h-10 text-black dark:text-white"}`}
       >
         {active && (
           <span
@@ -125,7 +125,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
             )}
             <div className="sidebar-copy relative z-10 flex min-w-0 flex-1 flex-col">
               <a
-                className="truncate text-[15px] font-medium leading-5 text-black "
+                className="truncate text-[15px] font-medium leading-5 text-black dark:text-white"
                 href={active.url ?? undefined}
               >
                 {displayName}
@@ -147,7 +147,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
           </button>
         ) : (
           <Link
-            // restart lets users who already finished onboarding through AuthGuard
+            // restart reopens the business step for users who already finished onboarding
             href="/workspace/onboarding?restart=true"
             tabIndex={collapsed ? -1 : 0}
             className="sidebar-copy relative z-10 flex h-7 flex-1 items-center rounded-md text-left hover:bg-hover-2"

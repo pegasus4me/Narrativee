@@ -47,7 +47,7 @@ export function researchDescriptor(value: unknown): ResearchEndpoint {
   // Meta's official API through Treg needs Narrativee's own verified Meta credential.
   if (parsed.id.startsWith("meta-ad-library."))
     throw new Error(
-      "Meta's official Ad Library API is not connected. Use search_advertiser_ads or a scrapecreators/crawl4ai provider.",
+      "Meta's official Ad Library API is not connected. Use a scrapecreators/crawl4ai provider.",
     );
   return parsed;
 }

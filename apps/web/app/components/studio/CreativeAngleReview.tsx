@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useLanguage } from "../providers/language-context";
 import type { CreativeAngle } from "@/lib/api/harness";
+import type { CampaignOutput } from "@/lib/studio-outputs";
+import StudioOutputSelect from "./StudioOutputSelect";
 import type { AngleCreativeStatus } from "./useAngleCreatives";
 
 export default function CreativeAngleReview({
@@ -11,6 +13,8 @@ export default function CreativeAngleReview({
   onDecide,
   creativeStatus,
   generateDisabled,
+  outputs,
+  onOutputsChange,
   onGenerate,
 }: {
   angle: CreativeAngle;
@@ -19,6 +23,9 @@ export default function CreativeAngleReview({
   onDecide: (decision: "approved" | "rejected", feedback: string) => void;
   creativeStatus?: AngleCreativeStatus;
   generateDisabled: boolean;
+  /** The formats every angle is generated in; each extra format costs more credits. */
+  outputs: CampaignOutput[];
+  onOutputsChange: (outputs: CampaignOutput[]) => void;
   onGenerate: () => void;
 }) {
   const { t } = useLanguage();
@@ -105,6 +112,14 @@ export default function CreativeAngleReview({
       </div>
       {saved?.decision === "approved" && (
         <div className="space-y-2 border-t border-border pt-3">
+          <p className="text-xs text-muted-foreground">
+            {t("Formats generated for each selected angle")}
+          </p>
+          <StudioOutputSelect
+            outputs={outputs}
+            onChange={onOutputsChange}
+            disabled={generateDisabled}
+          />
           <button
             disabled={generateDisabled}
             onClick={onGenerate}
@@ -112,7 +127,9 @@ export default function CreativeAngleReview({
           >
             {creativeStatus?.state === "running"
               ? `${t("Generating creatives…")} ${creativeStatus.variant}/${creativeStatus.total}`
-              : t("Generate creatives")}
+              : creativeStatus?.state === "queued"
+                ? t("Queued, starts after the current creatives")
+                : t("Generate creatives")}
           </button>
           {creativeStatus?.state === "done" && (
             <p role="status" className="text-xs text-muted-foreground">
@@ -120,6 +137,12 @@ export default function CreativeAngleReview({
               {creativeStatus.generated}/{creativeStatus.total} {t("variants")}
             </p>
           )}
+          {creativeStatus?.state === "done" &&
+            !!creativeStatus.basedOn.length && (
+              <p className="text-xs text-muted-foreground">
+                {t("Based on")}: {creativeStatus.basedOn.join(", ")}
+              </p>
+            )}
           {creativeStatus?.state === "done" && creativeStatus.lastError && (
             <p role="alert" className="text-xs text-red-600">
               {t(creativeStatus.lastError)}

@@ -18,10 +18,6 @@ export default function BrandBrainPage() {
       </p>
     );
   return (
-    <BrandBrainPanel
-      key={active.id}
-      brandId={active.id}
-      website={active.url}
-    />
+    <BrandBrainPanel key={active.id} brandId={active.id} website={active.url} />
   );
 }

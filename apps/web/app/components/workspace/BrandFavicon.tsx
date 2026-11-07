@@ -22,8 +22,12 @@ export default function BrandFavicon({
   fallback,
 }: BrandFaviconProps) {
   const trimmed = url?.trim() ?? "";
-  const [hasError, setHasError] = useState(() => failedFaviconCache.has(trimmed));
-  const [isLoaded, setIsLoaded] = useState(() => loadedFaviconCache.has(trimmed));
+  const [hasError, setHasError] = useState(() =>
+    failedFaviconCache.has(trimmed),
+  );
+  const [isLoaded, setIsLoaded] = useState(() =>
+    loadedFaviconCache.has(trimmed),
+  );
 
   useEffect(() => {
     if (!trimmed) {
@@ -35,7 +39,9 @@ export default function BrandFavicon({
     setIsLoaded(loadedFaviconCache.has(trimmed));
   }, [trimmed]);
 
-  const defaultFallback = fallback ?? <Globe size={size} className={`shrink-0 ${className}`} />;
+  const defaultFallback = fallback ?? (
+    <Globe size={size} className={`shrink-0 ${className}`} />
+  );
 
   if (!url || !url.trim() || hasError) {
     return <>{defaultFallback}</>;

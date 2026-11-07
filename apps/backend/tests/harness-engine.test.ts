@@ -31,11 +31,25 @@ const context: HarnessContext = {
     description: "A cream for curly hair",
   },
   category: "Curly hair care",
-  market: "FR",
+  markets: ["FR"],
   brandBrain: { approvedRules: ["Never promise medical results"] },
   priorResearch: null,
   leadModel: "test",
   creativeModel: "test",
+};
+// Saved in Brand Brain: the run reads each page's ads, it never looks for competitors.
+const competitorContext: HarnessContext = {
+  ...context,
+  competitors: [
+    ["Curl competitor", "111"],
+    ["Coil Lab", "222"],
+    ["Wave House", "333"],
+  ].map(([name, metaPageId]) => ({
+    name: name!,
+    type: "direct" as const,
+    domain: null,
+    metaPageId: metaPageId!,
+  })),
 };
 const sources = [
   { url: "https://example.com/product", title: "Product" },
@@ -140,7 +154,7 @@ const endpoint = {
   cost: { usd: 0.007 },
 };
 
-function fixture(prefixInspections = 0) {
+function fixture() {
   let providerCalls = 0;
   let charged = 0;
   const seen = new Set<string>();
@@ -171,22 +185,19 @@ function fixture(prefixInspections = 0) {
     return Response.json(
       {
         results: sources,
-        ...(url.pathname.includes("meta-ads")
+        ...(url.pathname.includes("adlibrary")
           ? {
-              rows: [
-                {
-                  ad_archive_id: competitorAd.id,
-                  page_name: competitorAd.advertiser,
-                  body: competitorAd.text,
-                  is_active: true,
-                },
-                ...rivalAds.map((ad) => ({
+              rows: [competitorAd, ...rivalAds]
+                .filter(
+                  (_, index) =>
+                    url.searchParams.get("pageId") === `${index + 1}`.repeat(3),
+                )
+                .map((ad) => ({
                   ad_archive_id: ad.id,
                   page_name: ad.advertiser,
                   body: ad.text,
                   is_active: true,
                 })),
-              ],
             }
           : {}),
         secret: "do not retain",
@@ -208,34 +219,6 @@ function fixture(prefixInspections = 0) {
     call_id: id,
   });
   const steps = [
-    ...Array.from({ length: prefixInspections }, (_, i) =>
-      call("inspect_tool", { endpoint: `exa.web.search-${i}` }, `inspect-${i}`),
-    ),
-    call("discover_tools", { query: "web search" }, "discover"),
-    call("inspect_tool", { endpoint: endpoint.id }, "inspect-web"),
-    call(
-      "research",
-      {
-        endpoint: endpoint.id,
-        queryJson: "{}",
-        bodyJson: '{"query":"hair cream competitors"}',
-      },
-      "web",
-    ),
-    call(
-      "inspect_tool",
-      { endpoint: "crawl4ai.meta-ads.library.search" },
-      "inspect-ads",
-    ),
-    call(
-      "research",
-      {
-        endpoint: "crawl4ai.meta-ads.library.search",
-        queryJson: "{}",
-        bodyJson: '{"query":"hair cream"}',
-      },
-      "ads",
-    ),
     call(
       "select_competitor_ads",
       {
@@ -251,6 +234,7 @@ function fixture(prefixInspections = 0) {
       },
       "select-ads",
     ),
+    call("search_web", { query: "crème boucles" }, "web"),
     call(
       "submit_competitive_analysis",
       competitiveAnalysis,
@@ -349,7 +333,7 @@ test("the autonomous loop researches, delegates, validates citations and checkpo
     runId: "run",
     userId: "owner",
     objective: "Launch our hair cream in France",
-    context,
+    context: competitorContext,
     budgetMicro: 250000,
     state,
     active: async () => {},
@@ -359,34 +343,17 @@ test("the autonomous loop researches, delegates, validates citations and checkpo
     meterResearch,
   });
   assert.deepEqual(state.proposals, proposals);
-  assert.equal(f.calls(), 2);
-  assert.equal(state.spentMicro, 14000);
+  // One read per saved competitor page, then one web search.
+  assert.equal(f.calls(), 4);
+  assert.equal(state.spentMicro, 28000);
+  assert.deepEqual(
+    state.competitorAds?.map(({ advertiser }) => advertiser),
+    ["Curl competitor", "Coil Lab", "Wave House"],
+  );
   assert.ok(checkpoints > 15);
   assert.equal(state.creativeConsulted, true);
   assert.equal(state.adResearchAttempted, true);
   assert.ok(!JSON.stringify(state).includes("private-token"));
-});
-
-test("research keeps making progress past 20 turns and delivers proposals", async () => {
-  process.env.TREG_TOKEN = "test-token";
-  const f = fixture(24);
-  const state = initialState();
-  await runHarnessEngine({
-    ...f,
-    runId: "long-run",
-    userId: "owner",
-    objective: "Launch our hair cream",
-    context,
-    budgetMicro: 250000,
-    state,
-    active: async () => {},
-    save: async () => {},
-    meterResearch,
-  });
-  assert.ok(state.round > 20);
-  assert.deepEqual(state.proposals, proposals);
-  assert.equal(state.stalledRounds, 0);
-  assert.equal(f.charged(), 14000);
 });
 
 for (const mode of ["repeated-results", "failed-tools", "no-tools"] as const) {
@@ -426,11 +393,9 @@ for (const mode of ["repeated-results", "failed-tools", "no-tools"] as const) {
                       name:
                         mode === "failed-tools"
                           ? "submit_angles"
-                          : "inspect_tool",
+                          : "select_competitor_ads",
                       arguments: JSON.stringify(
-                        mode === "failed-tools"
-                          ? proposals
-                          : { endpoint: endpoint.id },
+                        mode === "failed-tools" ? proposals : { ads: [] },
                       ),
                     },
                   ],
@@ -500,7 +465,7 @@ test("the deadline survives worker retries and explicit resume keeps evidence an
     runId: "expired-run",
     userId: "owner",
     objective: "Launch our hair cream",
-    context,
+    context: competitorContext,
     budgetMicro: 250000,
     state,
     active: async () => {},
@@ -518,22 +483,20 @@ test("the deadline survives worker retries and explicit resume keeps evidence an
   state.round = 0;
   await runHarnessEngine(options);
   assert.deepEqual(state.proposals, proposals);
-  assert.equal(state.spentMicro, 21000);
+  assert.equal(state.spentMicro, 35000);
   assert.match(state.results.saved!, /Previously saved evidence/);
 });
 
-test("exhausted research budgets cannot incur new provider charges during continued reasoning", async () => {
+test("an exhausted research budget stops the run before any competitor page is read", async () => {
   const state = initialState();
   state.spentMicro = 250000;
-  state.inspected[endpoint.id] = endpoint;
-  let calls = 0;
   await assert.rejects(
     runHarnessEngine({
       ...fixture(),
       runId: "budget-run",
       userId: "owner",
       objective: "Launch our hair cream",
-      context,
+      context: competitorContext,
       budgetMicro: 250000,
       state,
       active: async () => {},
@@ -541,27 +504,17 @@ test("exhausted research budgets cannot incur new provider charges during contin
       meterResearch: async () => {
         assert.fail("an exhausted budget must never reach a paid provider");
       },
-      respond: async () => ({
-        text: "",
-        output: [
-          {
-            type: "function_call",
-            call_id: `budget-${++calls}`,
-            name: "research",
-            arguments: JSON.stringify({
-              endpoint: endpoint.id,
-              queryJson: "{}",
-              bodyJson: "{}",
-            }),
-          },
-        ],
-      }),
+      respond: async () => assert.fail("the agent must not run without ads"),
     }),
-    HarnessLimitError,
+    (error: unknown) =>
+      error instanceof HarnessLimitError &&
+      /could not be read \(The research tool budget is exhausted/.test(
+        error.message,
+      ),
   );
-  assert.equal(calls, 5);
   assert.equal(state.spentMicro, 250000);
-  assert.match(state.results["budget-1"]!, /budget is exhausted/);
+  // Cleared, so a resume with more budget reads the pages again.
+  assert.deepEqual(state.results, {});
 });
 
 test("a crash after a paid tool call resumes from the saved call ID without paying twice", async () => {
@@ -575,7 +528,7 @@ test("a crash after a paid tool call resumes from the saved call ID without payi
       runId: "run",
       userId: "owner",
       objective: "Launch our hair cream",
-      context,
+      context: competitorContext,
       budgetMicro: 250000,
       state: initialState(),
       active: async () => {},
@@ -596,16 +549,17 @@ test("a crash after a paid tool call resumes from the saved call ID without payi
     runId: "run",
     userId: "owner",
     objective: "Launch our hair cream",
-    context,
+    context: competitorContext,
     budgetMicro: 250000,
     state: saved,
     active: async () => {},
     meterResearch,
     save: async () => {},
   });
-  assert.equal(f.calls(), 3);
-  assert.equal(f.charged(), 14000);
-  assert.equal(saved.spentMicro, 14000);
+  // The web search is replayed under its saved call ID; pages already read are not re-read.
+  assert.equal(f.calls(), 5);
+  assert.equal(f.charged(), 28000);
+  assert.equal(saved.spentMicro, 28000);
   assert.deepEqual(saved.proposals, proposals);
 });
 
@@ -696,7 +650,7 @@ test("a stopped run makes no further model or research calls", async () => {
   assert.equal(f.calls(), 0);
 });
 
-test("an oversized saved run resumes with its evidence and briefs the specialist without repeating research", async () => {
+test("an oversized saved run resumes and briefs the specialist with only its best-ranked ads, without repeating research", async () => {
   const state = initialState();
   state.input = [
     { role: "user", content: "Old catalogue metadata ".repeat(5000) },
@@ -709,7 +663,15 @@ test("an oversized saved run resumes with its evidence and briefs the specialist
   state.results.savedResearch = receipt;
   state.researchCalls = 2;
   state.adResearchAttempted = true;
-  state.competitorAds = [competitorAd];
+  // Forty long ads overflowed the specialist's input when all were sent in full.
+  state.competitorAds = [
+    competitorAd,
+    ...Array.from({ length: 39 }, (_, index) => ({
+      ...competitorAd,
+      id: `9${index}`,
+      text: "Long competitor copy ".repeat(200),
+    })),
+  ];
   state.competitiveAnalysis = competitiveAnalysis;
   state.sources = sources;
   state.spentMicro = 5000;
@@ -719,14 +681,17 @@ test("an oversized saved run resumes with its evidence and briefs the specialist
   const respond: AgentRespond = async (request) => {
     if (request.agent === "creator") {
       specialistCalls++;
-      const brief = JSON.parse(
-        String((request.input[0] as { content: string }).content),
-      );
-      assert.equal(brief.research[0].callId, "savedResearch");
-      assert.ok(brief.research[0].result.includes("Saved product evidence"));
+      const content = String((request.input[0] as { content: string }).content);
+      const brief = JSON.parse(content);
+      assert.equal(brief.competitorAds.length, 12);
+      assert.equal(brief.selectedAdCount, 40);
+      assert.ok(brief.competitorAds.every(({ text }: { text: string }) => text.length <= 500));
+      assert.equal(brief.context.priorResearch, undefined);
+      assert.ok(content.length < 20000);
       return { output: [], text: JSON.stringify(proposals) };
     }
-    assert.ok(JSON.stringify(request.input).length < 20000);
+    // Condensed, forty ads stay under the engine's 60k-character condensing threshold.
+    assert.ok(JSON.stringify(request.input).length < 60000);
     const submissionTool = request.tools.find(
       (tool) => tool.name === "submit_angles",
     )!;
@@ -833,230 +798,24 @@ test("an ad attempt without observed competitor ads cannot brief or submit a str
   assert.match(state.results["missing-2"]!, /Complete research/);
 });
 
-test("the existing Meta integration supplies ads directly without a Treg research charge", async () => {
-  const state = initialState();
-  state.sources = sources;
-  state.researchCalls = 1;
-  // Competitor discovery already ran; this native search completes the required coverage.
-  state.webResearchCalls = 1;
-  state.adSearchQueries = ["coil lab", "wave house"];
-  const steps = [
-    [
-      "search_competitor_ads",
-      { query: "Curl competitor", country: "US", mediaType: "ALL" },
-    ],
-    [
-      "select_competitor_ads",
-      {
-        ads: [
-          {
-            id: competitorAd.id,
-            relationship: "direct",
-            relevance: competitorAd.relevance,
-            evidenceExcerpt: competitorAd.text,
-          },
-        ],
-      },
-    ],
-    ["submit_competitive_analysis", competitiveAnalysis],
-    [
-      "consult_creative",
-      { brief: "Build distinct angles using these verified competitor ads" },
-    ],
-    ["submit_angles", proposals],
-  ] as const;
-  let step = 0;
-  let creatorRanking: unknown;
-  await runHarnessEngine({
-    runId: "run",
-    userId: "owner",
-    objective: "Sell hair cream",
-    context: { ...context, platforms: ["facebook"] },
-    state,
-    budgetMicro: 250000,
-    treg: new TregClient(),
-    meterResearch: async () => {
-      throw new Error("Meta API must not incur a Treg charge");
-    },
-    save: async () => {},
-    active: async () => {},
-    searchAds: async (input) => {
-      assert.equal(input.country, "FR");
-      assert.deepEqual(input.publisherPlatforms, ["FACEBOOK"]);
-      return {
-        cursor: null,
-        items: [
-          {
-            ...competitorAd,
-            imageUrl: null,
-            videoUrl: null,
-            active: true,
-            euReach: 100000,
-            platforms: ["FACEBOOK"],
-          },
-        ],
-      };
-    },
-    respond: async (request) => {
-      if (request.agent === "creator") {
-        creatorRanking = JSON.parse(
-          String((request.input[0] as { content: string }).content),
-        ).adRanking;
-        return { output: [], text: JSON.stringify(proposals) };
-      }
-      const [name, args] = steps[step++]!;
-      return {
-        text: "",
-        output: [
-          {
-            type: "function_call",
-            call_id: `native-${step}`,
-            name,
-            arguments: JSON.stringify(args),
-          },
-        ],
-      };
-    },
-  });
-  assert.equal(state.competitorAds?.[0]?.id, competitorAd.id);
-  assert.equal(
-    state.competitiveAnalysis?.competitors[0]?.advertiser,
-    competitorAd.advertiser,
-  );
-  assert.equal(state.adRanking?.ads[0]?.signal.basis, "eu_reach");
-  assert.deepEqual(creatorRanking, state.adRanking);
-  // Published EU reach counts as partial performance evidence, below published metrics.
-  assert.equal(state.competitiveCoverage?.dimensions.performanceEvidence, 12);
-  assert.equal(state.spentMicro, 0);
-  assert.deepEqual(state.proposals, proposals);
-});
-
-test("native Meta rejection removes its search tool from later agent turns", async () => {
-  const state = initialState();
-  let turn = 0;
-  await assert.rejects(
-    runHarnessEngine({
-      runId: "run",
-      userId: "owner",
-      objective: "Sell hair cream",
-      context,
-      state,
-      budgetMicro: 250000,
-      treg: new TregClient(),
-      meterResearch: async () => {
-        throw new Error("Research should continue through the Treg fallback");
-      },
-      save: async () => {},
-      active: async () => {},
-      searchAds: async () => {
-        throw new AdReferenceError(
-          503,
-          "The Meta Ad Library token was rejected (OAuth code 190).",
-        );
-      },
-      respond: async (request) => {
-        turn++;
-        if (turn === 1) {
-          assert.ok(
-            request.tools.some((tool) => tool.name === "search_competitor_ads"),
-          );
-          return {
-            text: "",
-            output: [
-              {
-                type: "function_call",
-                call_id: "native-meta-search",
-                name: "search_competitor_ads",
-                arguments: JSON.stringify({
-                  query: "Curl competitor",
-                  country: "FR",
-                  mediaType: "ALL",
-                }),
-              },
-            ],
-          };
-        }
-        assert.ok(
-          !request.tools.some((tool) => tool.name === "search_competitor_ads"),
-        );
-        throw new Error("stop after checking fallback tools");
-      },
-    }),
-    /stop after checking fallback tools/,
-  );
-  assert.equal(turn, 2);
-  assert.match(state.nativeAdsError ?? "", /OAuth code 190/);
-});
-
-test("a malformed native Meta query does not disable the search tool", async () => {
-  const state = initialState();
-  let turn = 0;
-  await assert.rejects(
-    runHarnessEngine({
-      runId: "malformed-native-query",
-      userId: "owner",
-      objective: "Sell hair cream",
-      context,
-      state,
-      budgetMicro: 250000,
-      treg: new TregClient(),
-      meterResearch: async () => {
-        throw new Error("Treg should not be called in this test");
-      },
-      // A configured Meta connection; schema validation rejects the query before any call.
-      searchAds: async () => {
-        throw new Error("A malformed query must not reach Meta");
-      },
-      save: async () => {},
-      active: async () => {},
-      respond: async (request) => {
-        if (++turn === 1)
-          return {
-            text: "",
-            output: [
-              {
-                type: "function_call",
-                call_id: "invalid-native-search",
-                name: "search_competitor_ads",
-                arguments: JSON.stringify({
-                  query: "Curl competitor",
-                  country: "FR",
-                  mediaType: "IMAGE_ONLY",
-                }),
-              },
-            ],
-          };
-        assert.ok(
-          request.tools.some((tool) => tool.name === "search_competitor_ads"),
-        );
-        throw new Error(
-          "stop after checking the native tool remains available",
-        );
-      },
-    }),
-    /stop after checking the native tool remains available/,
-  );
-  assert.equal(state.nativeAdsError, undefined);
-  assert.match(state.results["invalid-native-search"]!, /mediaType/);
-});
-
-test("observed ads force the next turn to select ads before further research", async () => {
+test("saved competitors' ads are read first and the agent must give verdicts before anything else", async () => {
   process.env.TREG_TOKEN = "test-token";
+  const f = fixture();
   const state = initialState();
-  state.inspected["crawl4ai.meta-ads.library.search"] = {
-    ...endpoint,
-    id: "crawl4ai.meta-ads.library.search",
-    capability: "meta-ads.library.search",
-  };
   let turn = 0;
-
   await assert.rejects(
     runHarnessEngine({
-      ...fixture(),
-      runId: "select-before-search",
+      ...f,
+      runId: "select-first",
       userId: "owner",
       objective: "Launch our hair cream",
-      context,
+      context: {
+        ...competitorContext,
+        competitors: [
+          ...competitorContext.competitors!,
+          { name: "No Page Co", type: "substitute", domain: null, metaPageId: null },
+        ],
+      },
       budgetMicro: 250000,
       state,
       active: async () => {},
@@ -1064,34 +823,53 @@ test("observed ads force the next turn to select ads before further research", a
       meterResearch,
       respond: async (request) => {
         turn++;
-        if (turn === 1)
-          return {
-            text: "",
-            output: [
-              {
-                type: "function_call",
-                call_id: "observed-ads",
-                name: "research",
-                arguments: JSON.stringify({
-                  endpoint: "crawl4ai.meta-ads.library.search",
-                  queryJson: "{}",
-                  bodyJson: JSON.stringify({ query: "hair cream" }),
-                }),
-              },
-            ],
-          };
-
         assert.deepEqual(
           request.tools.map((tool) => tool.name),
           ["select_competitor_ads"],
         );
         assert.match(request.system, /required handoff/);
+        const savedAds = JSON.stringify(request.input.at(-1));
+        assert.match(savedAds, /Current Meta image ads of the saved competitors/);
+        for (const id of [competitorAd.id, ...rivalAds.map((ad) => ad.id)])
+          assert.ok(savedAds.includes(id));
+        assert.match(savedAds, /No Page Co/);
         throw new Error("stop after checking the selection handoff");
       },
     }),
     /stop after checking the selection handoff/,
   );
-  assert.equal(turn, 2);
+  assert.equal(turn, 1);
+  assert.equal(f.calls(), 3);
+});
+
+test("a run whose saved competitors have no live ads stops and says so", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const f = fixture();
+  const state = initialState();
+  await assert.rejects(
+    runHarnessEngine({
+      ...f,
+      runId: "no-ads",
+      userId: "owner",
+      objective: "Launch our hair cream",
+      context: {
+        ...context,
+        competitors: [
+          { name: "Quiet Brand", type: "direct", domain: null, metaPageId: "999" },
+        ],
+      },
+      budgetMicro: 250000,
+      state,
+      active: async () => {},
+      save: async () => {},
+      meterResearch,
+      respond: async () => assert.fail("the agent must not run without ads"),
+    }),
+    (error: unknown) =>
+      error instanceof HarnessLimitError &&
+      /None of your saved competitors/.test(error.message),
+  );
+  assert.deepEqual(state.results, {});
 });
 
 test("ads without product-category evidence cannot be selected as competitors", async () => {
@@ -1162,130 +940,11 @@ test("ads without product-category evidence cannot be selected as competitors", 
   assert.deepEqual(state.competitorAds, []);
 });
 
-test("Meta ad-library research is capped so repeated searches cannot hold a run", async () => {
-  process.env.TREG_TOKEN = "test-token";
-  const f = fixture();
-  const state = initialState();
-  state.inspected["crawl4ai.meta-ads.library.search"] = {
-    ...endpoint,
-    id: "crawl4ai.meta-ads.library.search",
-    capability: "meta-ads.library.search",
-  };
-  let turn = 0;
-
-  await assert.rejects(
-    runHarnessEngine({
-      ...f,
-      runId: "bounded-meta-research",
-      userId: "owner",
-      objective: "Launch our hair cream",
-      context,
-      budgetMicro: 250000,
-      state,
-      active: async () => {},
-      save: async () => {},
-      meterResearch,
-      respond: async () => ({
-        text: "",
-        output: [
-          {
-            type: "function_call",
-            call_id: `meta-search-${++turn}`,
-            name: "research",
-            arguments: JSON.stringify({
-              endpoint: "crawl4ai.meta-ads.library.search",
-              queryJson: "{}",
-              bodyJson: JSON.stringify({ query: `competitor ${turn}` }),
-            }),
-          },
-        ],
-      }),
-    }),
-    (error: unknown) =>
-      error instanceof HarnessLimitError &&
-      /found no Meta ads from competitors/.test(error.message),
-  );
-
-  assert.equal(f.calls(), 5);
-  assert.equal(state.metaAdsResearchCalls, 5);
-  assert.match(state.results[`meta-search-6`]!, /search limit \(5 per run\)/);
-});
-
-test("a provider limit does not block another provider in a saved run", async () => {
-  process.env.TREG_TOKEN = "test-token";
-  const f = fixture();
-  const state = initialState();
-  const scrapeCreators = "scrapecreators.x.v1-facebook-adlibrary-search-ads";
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    state.results[`scrape-${attempt}`] = JSON.stringify({
-      request: { endpoint: scrapeCreators },
-      ads: [],
-    });
-  }
-  state.competitorAds = [competitorAd];
-  state.inspected["crawl4ai.meta-ads.library.search"] = {
-    ...endpoint,
-    id: "crawl4ai.meta-ads.library.search",
-    capability: "meta-ads.library.search",
-  };
-  let turn = 0;
-
-  await assert.rejects(
-    runHarnessEngine({
-      ...f,
-      runId: "provider-limit-fallback",
-      userId: "owner",
-      objective: "Launch our hair cream",
-      context,
-      budgetMicro: 250000,
-      state,
-      active: async () => {},
-      save: async () => {},
-      meterResearch,
-      respond: async (request) => {
-        if (++turn === 1) {
-          assert.ok(
-            request.tools.some((tool) => tool.name === "research"),
-            "saved competitor evidence should allow the agent to research with another provider",
-          );
-          return {
-            text: "",
-            output: [
-              {
-                type: "function_call",
-                call_id: "alternate-provider-search",
-                name: "research",
-                arguments: JSON.stringify({
-                  endpoint: "crawl4ai.meta-ads.library.search",
-                  queryJson: "{}",
-                  bodyJson: JSON.stringify({ query: "hair cream" }),
-                }),
-              },
-            ],
-          };
-        }
-        throw new Error("stop after alternate provider call");
-      },
-    }),
-    /stop after alternate provider call/,
-  );
-
-  assert.equal(
-    JSON.parse(state.results["alternate-provider-search"]!).request.endpoint,
-    "crawl4ai.meta-ads.library.search",
-  );
-  assert.equal(
-    state.metaAdsResearchCallsByProvider?.["crawl4ai.meta-ads.library.search"],
-    1,
-  );
-});
-
 test("competitive review rejects performance values missing from their cited excerpt", async () => {
   const state = initialState();
   state.sources = sources;
   state.competitorAds = [competitorAd];
   state.webResearchCalls = 1;
-  state.adSearchQueries = ["curl cream", "coil lab", "wave house"];
   state.results.provider = JSON.stringify({
     sourceUrl: competitorAd.sourceUrl,
     excerpt: "Top ads are in the 20% CTR range",
@@ -1339,4 +998,240 @@ test("competitive review rejects performance values missing from their cited exc
     /performance value must appear in its exact evidence excerpt/,
   );
   assert.equal(state.competitiveAnalysis, undefined);
+});
+
+function toolCall(callId: string, name: string, args: unknown) {
+  return {
+    text: "",
+    output: [
+      {
+        type: "function_call" as const,
+        call_id: callId,
+        name,
+        arguments: JSON.stringify(args),
+      },
+    ],
+  };
+}
+
+function metaAd(id: string, advertiser: string, format: "IMAGE" | "VIDEO") {
+  return {
+    id,
+    advertiser,
+    text: `${advertiser} curl cream for defined curls`,
+    sourceUrl: `https://www.facebook.com/ads/library/?id=${id}`,
+    imageUrl: format === "IMAGE" ? `https://scontent.fbcdn.net/${id}.jpg` : null,
+    videoUrl: format === "VIDEO" ? `https://video.fbcdn.net/${id}.mp4` : null,
+    active: true,
+    euReach: null,
+    platforms: ["FACEBOOK"],
+  };
+}
+
+const engineDefaults = {
+  runId: "run",
+  userId: "owner",
+  objective: "Sell hair cream",
+  budgetMicro: 250000,
+  maxAdDetailLookups: 0,
+  treg: new TregClient(),
+  meterResearch: async (): Promise<never> => {
+    throw new Error("No paid research in this test");
+  },
+  save: async () => {},
+  active: async () => {},
+};
+
+test("each saved page is read by its ID in the campaign country, without videos, within one verdict call", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const requests: URLSearchParams[] = [];
+  const row = (id: number, pageId: string, format = "IMAGE") => ({
+    ad_archive_id: `${pageId}${id}`,
+    page_name: `Page ${pageId}`,
+    is_active: true,
+    snapshot: {
+      body: { text: "A curl cream for defined curls" },
+      display_format: format,
+      images: [`https://scontent.fbcdn.net/${pageId}${id}.jpg`],
+    },
+  });
+  const treg = new TregClient(async (input, init) => {
+    const url = new URL(String(input));
+    const pageId = url.searchParams.get("pageId")!;
+    requests.push(url.searchParams);
+    return Response.json(
+      {
+        results: [
+          row(0, pageId, "VIDEO"),
+          ...Array.from({ length: 40 }, (_, index) => row(index + 1, pageId)),
+        ],
+      },
+      {
+        headers: {
+          "X-Treg-Cost-Micro": "1880",
+          "X-Treg-Call-Id": new Headers(init?.headers).get("Idempotency-Key")!,
+        },
+      },
+    );
+  });
+  const state = initialState();
+  await assert.rejects(
+    runHarnessEngine({
+      ...engineDefaults,
+      treg,
+      meterResearch,
+      context: {
+        ...context,
+        competitors: ["111", "222", "333"].map((metaPageId) => ({
+          name: `Page ${metaPageId}`,
+          type: "direct" as const,
+          domain: null,
+          metaPageId,
+        })),
+      },
+      state,
+      respond: async () => {
+        throw new Error("stop after reading");
+      },
+    }),
+    /stop after reading/,
+  );
+  assert.deepEqual(
+    requests.map((params) => [params.get("pageId"), params.get("country")]),
+    [
+      ["111", "FR"],
+      ["222", "FR"],
+      ["333", "FR"],
+    ],
+  );
+  const observed = Object.values(state.results).flatMap(
+    (output) => JSON.parse(output).ads,
+  );
+  // Three competitors share the 60 ads one selection call can judge.
+  assert.equal(observed.length, 60);
+  assert.ok(observed.every(({ format }) => format === "IMAGE"));
+});
+
+test("the creative specialist sees ranked ad images and falls back to copy if an image fails", async () => {
+  const state = initialState();
+  state.sources = sources;
+  state.researchCalls = 2;
+  state.competitiveAnalysis = competitiveAnalysis;
+  state.competitorAds = [
+    { ...competitorAd, id: "701", media: ["https://scontent.fbcdn.net/701.jpg"] },
+    {
+      ...competitorAd,
+      id: "702",
+      format: "VIDEO",
+      media: ["https://video.fbcdn.net/702.mp4"],
+    },
+    { ...competitorAd, id: "703", media: ["https://scontent.fbcdn.net/703.jpg"] },
+  ];
+  state.adRanking = {
+    method: [],
+    ads: ["703", "701"].map((adId, index) => ({
+      rank: index + 1,
+      adId,
+      advertiser: competitorAd.advertiser,
+      sourceUrl: competitorAd.sourceUrl,
+      daysRunning: 30,
+      variantCount: 1,
+      investmentScore: 30,
+      signal: { basis: "delivery" as const },
+    })),
+  };
+  const creatorInputs: unknown[][] = [];
+  let leadTurn = 0;
+  await assert.rejects(
+    runHarnessEngine({
+      ...engineDefaults,
+      context,
+      state,
+      respond: async (request) => {
+        if (request.agent === "creator") {
+          creatorInputs.push(request.input);
+          if (creatorInputs.length === 1)
+            throw new Error("Error while downloading image");
+          return { output: [], text: JSON.stringify(proposals) };
+        }
+        if (++leadTurn === 1)
+          return toolCall("consult", "consult_creative", {
+            brief: "Build distinct angles from the ranked competitor ads",
+          });
+        throw new Error("stop after consulting");
+      },
+    }),
+    /stop after consulting/,
+  );
+  const images = JSON.stringify(creatorInputs[0]![1]);
+  // The engine re-ranks on start; images follow that ranking.
+  const [first, second] = state
+    .adRanking!.ads.map(({ adId }) => adId)
+    .filter((adId) => adId !== "702");
+  assert.ok(images.indexOf(`${first}.jpg`) < images.indexOf(`${second}.jpg`));
+  assert.ok(images.includes("701.jpg") && images.includes("703.jpg"));
+  assert.ok(!images.includes("702"));
+  assert.equal(creatorInputs[1]!.length, 1);
+  assert.ok(state.creativeConsulted);
+});
+
+
+test("a direction from the Studio prompt reaches the lead agent and the creative specialist", async () => {
+  process.env.TREG_TOKEN = "test-token";
+  const f = fixture();
+  const state = initialState();
+  const direction = "Focus on the promo ads, not the routine ones";
+  let leadSawDirection = false;
+  let specialistSawDirection = false;
+  await runHarnessEngine({
+    ...f,
+    runId: "steered",
+    userId: "owner",
+    objective: "Launch our hair cream",
+    context: competitorContext,
+    budgetMicro: 250000,
+    state,
+    active: async () => {},
+    save: async () => {},
+    meterResearch,
+    readSteering: async () => [{ at: "2026-11-05T10:00:00Z", text: direction }],
+    respond: async (request) => {
+      if (request.agent === "creator")
+        specialistSawDirection = JSON.stringify(request.input).includes(direction);
+      else leadSawDirection ||= request.system.includes(direction);
+      return f.respond(request);
+    },
+  });
+  assert.ok(leadSawDirection);
+  assert.ok(specialistSawDirection);
+  assert.deepEqual(state.directions, [direction]);
+  assert.ok(state.events.some(({ message }) => message.includes(direction)));
+  assert.deepEqual(state.proposals, proposals);
+});
+
+test("a run whose brand has no competitor with a Meta page stops before the agent searches the web", async () => {
+  const state = initialState();
+  await assert.rejects(
+    runHarnessEngine({
+      ...fixture(),
+      runId: "no-pages",
+      userId: "owner",
+      objective: "Launch our hair cream",
+      context: {
+        ...context,
+        competitors: [
+          { name: "No Page Co", type: "direct", domain: null, metaPageId: null },
+        ],
+      },
+      budgetMicro: 250000,
+      state,
+      active: async () => {},
+      save: async () => {},
+      meterResearch,
+      respond: async () => assert.fail("the agent must not run without pages"),
+    }),
+    (error: unknown) =>
+      error instanceof HarnessLimitError &&
+      /Add competitors with their Meta page ID/.test(error.message),
+  );
 });

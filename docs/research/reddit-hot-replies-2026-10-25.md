@@ -1,5 +1,8 @@
 # Hot-lead reply drafts: 25 October 2026
 
+> ⚠️ **r/ecommerce bans any offer, DM request or private contact (even free), with a permanent ban and no warning.** For leads from r/ecommerce, post only a helpful comment with no mention of Narrativee, and don't DM them. Put narrativee.com in your Reddit bio.
+
+
 Replies to the 🔥 leads in `reddit-high-intent-2026-10-25.md`. Written to sound like a person typing on Reddit: no bullet points, no headers, short paragraphs. The tool is mentioned only where they asked for one, and never by name or link.
 
 Generate their ads in Narrativee before posting, so you can answer a DM fast.

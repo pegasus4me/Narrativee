@@ -49,7 +49,11 @@ export type CreatorEvent =
 // ponytail: Single-process guard; add a durable lock before scaling backend replicas.
 const activeProjects = new Set<string>();
 const deletingProjects = new Set<string>();
-export class CreatorBusyError extends Error {}
+/** One creative job runs per project at a time; a second request is refused, not queued. */
+export class CreatorBusyError extends Error {
+  // Routes recognise it by name, so they need not import this module.
+  override name = "CreatorBusyError";
+}
 
 export function beginStudioProjectDeletion(projectId: string) {
   if (activeProjects.has(projectId) || deletingProjects.has(projectId))
@@ -239,7 +243,7 @@ export async function withCreatorProject<T>(
 ) {
   if (activeProjects.has(projectId) || deletingProjects.has(projectId))
     throw new CreatorBusyError(
-      "Your creative team is already working in this project",
+      "Your creative team is still working on this creative. Wait until the current images are done, then try again.",
     );
   activeProjects.add(projectId);
   try {

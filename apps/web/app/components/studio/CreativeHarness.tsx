@@ -11,8 +11,8 @@ import {
   CircleAlert,
   CircleCheck,
   CirclePause,
-  Eye,
   LoaderCircle,
+  PanelRightOpen,
   Play,
   Square,
   Target,
@@ -23,13 +23,20 @@ import {
   launchCreativeHarness,
   controlCreativeHarness,
   reviewCreativeAngle,
+  type CreativeAngle,
   type CreativeRun,
 } from "@/lib/api/harness";
 import { useAngleCreatives } from "./useAngleCreatives";
-import { topCompetitorHighlights } from "@/lib/angle-creative-brief";
+import {
+  MAX_REFERENCE_ADS,
+  referenceAdCandidates,
+  type AngleReference,
+} from "@/lib/angle-creative-brief";
+import type { ImportedReference } from "./research/ReferenceSelection";
 import CreativeAgentTeam from "./CreativeAgentTeam";
 import ResearchTimer from "./ResearchTimer";
 import { StudioResearchView } from "./research";
+import StudioRunFeed from "./StudioRunFeed";
 
 const labels = {
   queued: "Research is queued",
@@ -49,14 +56,21 @@ export default function CreativeHarness({
   children,
   onCreativesGenerated,
   brandId = null,
+  onOpenStudio,
+  reloadToken = 0,
 }: {
   projectId: string;
   brandId?: string | null;
   productId: string | null;
   onActiveChange?: (active: boolean) => void;
   onCreativesGenerated?: () => void;
-  mode?: "workspace" | "studio";
+  /** workspace: the campaign page; studio: the full research view; panel: the Studio panel feed. */
+  mode?: "workspace" | "studio" | "panel";
   showTeam?: boolean;
+  /** Change it to reload the run now, keeping what is on screen. */
+  reloadToken?: number;
+  /** Opens the Studio panel; the button shows only when this is given. */
+  onOpenStudio?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -68,6 +82,12 @@ export default function CreativeHarness({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pickedAdIds, setPickedAdIds] = useState<readonly string[]>([]);
+  const [importedReferences, setImportedReferences] = useState<
+    readonly ImportedReference[]
+  >([]);
+  const [isImporting, setIsImporting] = useState(false);
+  const referenceCount = pickedAdIds.length + importedReferences.length;
   const angleCreatives = useAngleCreatives(
     projectId,
     brandId,
@@ -121,7 +141,7 @@ export default function CreativeHarness({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [projectId, busy, t]);
+  }, [projectId, busy, t, reloadToken]);
 
   async function perform(work: () => Promise<{ run: CreativeRun }>) {
     setBusy(true);
@@ -140,6 +160,44 @@ export default function CreativeHarness({
       setBusy(false);
     }
   }
+  const generateFromAngle = (angle: CreativeAngle) => {
+    if (!run) return;
+    const candidates = referenceAdCandidates(run);
+    const picked: AngleReference[] = [
+      ...candidates
+        .filter(({ adId }) => pickedAdIds.includes(adId))
+        .map((ad) => ({ source: "research" as const, ad })),
+      ...importedReferences.map(({ id, advertiser }) => ({
+        source: "imported" as const,
+        id,
+        advertiser,
+      })),
+    ];
+    void angleCreatives.generate(angle, picked, candidates);
+  };
+  const decideAngle = (
+    angleId: string,
+    decision: "approved" | "rejected",
+    feedback: string,
+  ) =>
+    run &&
+    void perform(() =>
+      reviewCreativeAngle(projectId, run.id, angleId, decision, feedback),
+    );
+  if (mode === "panel")
+    return (
+      <StudioRunFeed
+        run={run}
+        isLoading={loading}
+        busy={busy}
+        timer={timer}
+        angleCreatives={angleCreatives}
+        onGenerate={generateFromAngle}
+        onDecide={decideAngle}
+      >
+        {children}
+      </StudioRunFeed>
+    );
   if (mode === "studio") {
     return (
       <StudioResearchView
@@ -161,16 +219,31 @@ export default function CreativeHarness({
             controlCreativeHarness(projectId, run.id, "resume"),
           )
         }
-        onGenerate={(angle) =>
-          run &&
-          void angleCreatives.generate(angle, topCompetitorHighlights(run))
-        }
-        onDecide={(angleId, decision, feedback) =>
-          run &&
-          void perform(() =>
-            reviewCreativeAngle(projectId, run.id, angleId, decision, feedback),
-          )
-        }
+        picking={{
+          selectedIds: pickedAdIds,
+          canPickMore: referenceCount < MAX_REFERENCE_ADS,
+          onToggle: (adId) =>
+            setPickedAdIds((current) =>
+              current.includes(adId)
+                ? current.filter((id) => id !== adId)
+                : [...current, adId],
+            ),
+        }}
+        referenceSelection={{
+          projectId,
+          pickedCount: pickedAdIds.length,
+          imported: importedReferences,
+          disabled: isImporting || angleCreatives.isGenerating,
+          onImport: (reference) =>
+            setImportedReferences((current) => [...current, reference]),
+          onRemoveImported: (id) =>
+            setImportedReferences((current) =>
+              current.filter((reference) => reference.id !== id),
+            ),
+          onBusyChange: setIsImporting,
+        }}
+        onGenerate={generateFromAngle}
+        onDecide={decideAngle}
       >
         {children}
       </StudioResearchView>
@@ -187,19 +260,20 @@ export default function CreativeHarness({
               startedAt={startedAt}
             />
           </div>
-          {run && (
-            <Link
-              href={`/workspace/studio/${projectId}`}
+          {onOpenStudio && (
+            <button
+              type="button"
+              onClick={onOpenStudio}
               className="inline-flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Eye size={15} /> {t("Open in Studio")}
-            </Link>
+              <PanelRightOpen size={15} /> {t("Open Studio")}
+            </button>
           )}
         </div>
       )}
       <p className="mt-4 text-sm text-muted-foreground">
         {t(
-          "Atlas researches your product and competitors. Milo develops creative angles when Atlas briefs them.",
+          "Atlas studies the Meta ads of the competitors saved in Brand Brain. Milo develops creative angles when Atlas briefs them.",
         )}
       </p>
       {loading ? (

@@ -49,12 +49,16 @@ export default function CampaignContextSummary({
     });
   if (context.format === "image")
     items.push({ icon: Image, label: t("Creative format"), value: t("Image") });
-  if (context.market)
+  if (context.markets?.length) {
+    const names = new Intl.DisplayNames([language], { type: "region" });
     items.push({
       icon: Globe2,
       label: t("Target market"),
-      value: `${countryFlag(context.market)} ${new Intl.DisplayNames([language], { type: "region" }).of(context.market) ?? context.market}`,
+      value: context.markets
+        .map((code) => `${countryFlag(code)} ${names.of(code) ?? code}`)
+        .join(", "),
     });
+  }
   if (context.startDate && context.endDate) {
     const period = formatPeriod(context.startDate, context.endDate, language);
     items.push({

@@ -1,5 +1,8 @@
 # Reddit high-intent leads: 25 October 2026
 
+> ⚠️ **r/ecommerce bans any offer, DM request or private contact (even free), with a permanent ban and no warning.** For leads from r/ecommerce, post only a helpful comment with no mention of Narrativee, and don't DM them. Put narrativee.com in your Reddit bio.
+
+
 These are people actively asking for **a tool, a designer or a way to make ad creatives**, not just "my ads are bad". I ran 25 Reddit-wide searches through treg (15 for posts, 10 for comments) on phrases like "tool for ad creatives", "hiring ad creative designer" and "how are you producing static ads", then read 13 threads in full with their comments. Total cost was about $0.08.
 
 Comment search on its own was mostly noise (agencies answering and off-topic matches). Commenters inside the threads below who say "same problem here" were more useful.

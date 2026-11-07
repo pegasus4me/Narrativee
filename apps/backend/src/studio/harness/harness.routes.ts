@@ -8,7 +8,14 @@ import {
   harnessAvailable,
   startHarness,
 } from "./harness.service";
-import { controlRun, latestRun, publicRun, reviewAngle } from "./harness.store";
+import {
+  controlRun,
+  latestRun,
+  publicRun,
+  reviewAngle,
+  steerRun,
+} from "./harness.store";
+import { MAX_STEERING_CHARS } from "./harness.schema";
 
 const id = z.string().uuid();
 const review = z
@@ -17,6 +24,9 @@ const review = z
     decision: z.enum(["approved", "rejected"]),
     feedback: z.string().trim().max(1000).default(""),
   })
+  .strict();
+const direction = z
+  .object({ text: z.string().trim().min(1).max(MAX_STEERING_CHARS) })
   .strict();
 export function createHarnessRouter(enqueue = enqueueHarness) {
   const harnessRouter = Router();
@@ -80,6 +90,54 @@ export function createHarnessRouter(enqueue = enqueueHarness) {
             error instanceof Error
               ? error.message
               : "Research could not start.",
+        });
+      }
+    },
+  );
+  harnessRouter.post(
+    "/:id/harness/message",
+    requireTrialAccess,
+    async (request: AuthRequest, response) => {
+      const parsed = direction.safeParse(request.body);
+      if (!id.safeParse(request.params.id).success || !parsed.success) {
+        response.status(400).json({
+          error: `Write a direction of at most ${MAX_STEERING_CHARS} characters.`,
+        });
+        return;
+      }
+      const projectId = String(request.params.id);
+      const userId = request.user!.id;
+      if (!(await findStudioProject(projectId, userId))) {
+        response.status(404).json({ error: "Creative not found" });
+        return;
+      }
+      if (!harnessAvailable()) {
+        response.status(503).json({
+          error:
+            "Autonomous research is being configured. Please try again shortly.",
+        });
+        return;
+      }
+      try {
+        let steered = await steerRun(projectId, userId, parsed.data.text);
+        // The first direction launches the research that will follow it.
+        if (!steered) {
+          const started = await startHarness(projectId, userId);
+          steered = started && (await steerRun(projectId, userId, parsed.data.text));
+          if (steered) steered = { ...steered, enqueue: true };
+        }
+        if (!steered) {
+          response.status(404).json({ error: "Creative not found" });
+          return;
+        }
+        if (steered.enqueue) await enqueue(steered.run);
+        response.status(202).json({ run: publicRun(steered.run) });
+      } catch (error) {
+        response.status(409).json({
+          error:
+            error instanceof Error
+              ? error.message
+              : "Your direction could not be sent.",
         });
       }
     },

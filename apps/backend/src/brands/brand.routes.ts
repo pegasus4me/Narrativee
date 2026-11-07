@@ -16,9 +16,11 @@ import {
   readBrand,
   removeBrand,
   resolveLegacyAnalysis,
+  setCompetitorSpying,
 } from "./brand.service";
 
 const uuid = z.string().uuid();
+const updateInput = z.object({ competitorSpying: z.boolean() });
 const createInput = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   url: z.string().trim().min(1).max(2048).optional(),
@@ -171,6 +173,21 @@ brandRouter.get(
   "/:id",
   handle(async (request, response) => {
     response.json(await readBrand(uuid.parse(request.params.id), request));
+  }),
+);
+
+brandRouter.patch(
+  "/:id",
+  verifyAuth,
+  handle(async (request, response) => {
+    const { competitorSpying } = updateInput.parse(request.body);
+    response.json(
+      await setCompetitorSpying(
+        uuid.parse(request.params.id),
+        competitorSpying,
+        request,
+      ),
+    );
   }),
 );
 

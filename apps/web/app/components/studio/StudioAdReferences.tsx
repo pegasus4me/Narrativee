@@ -67,13 +67,20 @@ export default function StudioAdReferences({
   onSelected,
   inline = false,
   viewOnly = false,
+  addToCanvas = true,
 }: {
   projectId: string;
   disabled: boolean;
   onBusyChange: (busy: boolean) => void;
-  onSelected: (image: { id: string; name: string }) => void;
+  onSelected: (image: {
+    id: string;
+    name: string;
+    advertiser: string;
+  }) => void;
   inline?: boolean;
   viewOnly?: boolean;
+  /** Off where no canvas is open; generation reads the selected image directly. */
+  addToCanvas?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -159,11 +166,12 @@ export default function StudioAdReferences({
     try {
       const image = await importAdReference(projectId, ad.imageUrl);
       const name = `Meta ad · ${ad.advertiser} · ${ad.id}`.slice(0, 255);
-      await dispatchStudioCanvasEvent(projectId, {
-        type: "image_upload",
-        image: { ...image, name },
-      });
-      onSelected({ id: image.id, name });
+      if (addToCanvas)
+        await dispatchStudioCanvasEvent(projectId, {
+          type: "image_upload",
+          image: { ...image, name },
+        });
+      onSelected({ id: image.id, name, advertiser: ad.advertiser });
       setOpen(false);
     } catch (cause) {
       setError(

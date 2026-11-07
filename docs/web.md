@@ -8,7 +8,7 @@ covers:
 
 A Next.js app router project, deployed to Cloudflare through OpenNext (`wrangler.jsonc`, `open-next.config.ts`). The web app holds no business logic of its own. It calls the backend at `NEXT_PUBLIC_API_URL` (`lib/api-config.ts`) with the session cookie. Never put a secret in a `NEXT_PUBLIC_*` variable.
 
-- `/` and `/pricing` are public marketing pages.
+- `/` and `/pricing` are public marketing pages. `/pets` is the landing for pet brands, the vertical outreach targets (see [research/pet-offer-2026-11-04.md](research/pet-offer-2026-11-04.md)). It shows no price because the pet brand plan is quoted on calls.
 - `/auth/*` handles sign in and sign up through Better Auth.
 - `/workspace/*` is the product, always scoped to the selected brand.
 - `/admin` is internal.
@@ -29,6 +29,7 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `/auth/signin` | [apps/web/app/auth/signin/page.tsx](../apps/web/app/auth/signin/page.tsx) |
 | `/auth/signup` | [apps/web/app/auth/signup/page.tsx](../apps/web/app/auth/signup/page.tsx) |
 | `/auth` | [apps/web/app/auth/page.tsx](../apps/web/app/auth/page.tsx) |
+| `/pets` | [apps/web/app/pets/page.tsx](../apps/web/app/pets/page.tsx) |
 | `/pricing` | [apps/web/app/pricing/page.tsx](../apps/web/app/pricing/page.tsx) |
 | `/privacy` | [apps/web/app/privacy/page.tsx](../apps/web/app/privacy/page.tsx) |
 | `/workspace/ads` | [apps/web/app/workspace/ads/page.tsx](../apps/web/app/workspace/ads/page.tsx) |
@@ -39,6 +40,7 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `/workspace/discovery` | [apps/web/app/workspace/discovery/page.tsx](../apps/web/app/workspace/discovery/page.tsx) |
 | `/workspace/integrations` | [apps/web/app/workspace/integrations/page.tsx](../apps/web/app/workspace/integrations/page.tsx) |
 | `/workspace/onboarding` | [apps/web/app/workspace/onboarding/page.tsx](../apps/web/app/workspace/onboarding/page.tsx) |
+| `/workspace/spy` | [apps/web/app/workspace/spy/page.tsx](../apps/web/app/workspace/spy/page.tsx) |
 | `/workspace/studio/[projectId]` | [apps/web/app/workspace/studio/[projectId]/page.tsx](../apps/web/app/workspace/studio/[projectId]/page.tsx) |
 | `/workspace/studio` | [apps/web/app/workspace/studio/page.tsx](../apps/web/app/workspace/studio/page.tsx) |
 | `/workspace` | [apps/web/app/workspace/page.tsx](../apps/web/app/workspace/page.tsx) |
@@ -51,5 +53,5 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `NEXT_PUBLIC_APP_REVISION` | [apps/web/app/api/health/route.ts](../apps/web/app/api/health/route.ts) |
 | `NEXT_PUBLIC_POSTHOG_HOST` | [apps/web/app/components/providers/PostHogProvider.tsx](../apps/web/app/components/providers/PostHogProvider.tsx) |
 | `NEXT_PUBLIC_POSTHOG_KEY` | [apps/web/app/components/providers/PostHogProvider.tsx](../apps/web/app/components/providers/PostHogProvider.tsx) |
-| `NODE_ENV` | [apps/web/lib/api-config.ts](../apps/web/lib/api-config.ts) |
+| `NODE_ENV` | [apps/web/app/components/studio/performance/mock-performance-report.ts](../apps/web/app/components/studio/performance/mock-performance-report.ts)<br>[apps/web/lib/api-config.ts](../apps/web/lib/api-config.ts) |
 <!-- docs-sync:end -->

@@ -2,6 +2,7 @@
 
 import type { CampaignContext } from "@/lib/api/studio";
 import { useLanguage } from "../providers/language-context";
+import { X } from "lucide-react";
 import { countryFlag } from "./country-flag";
 
 const countryCodes =
@@ -9,7 +10,7 @@ const countryCodes =
     " ",
   );
 const fieldClass =
-  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground";
+  "h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground dark:border-transparent dark:bg-[#1e1f23] dark:text-white";
 
 export default function CampaignContextFields({
   value,
@@ -25,29 +26,58 @@ export default function CampaignContextFields({
   const countries = countryCodes
     .map((code) => ({ code, name: names.of(code) ?? code }))
     .sort((a, b) => a.name.localeCompare(b.name, language));
+  const markets = value.markets ?? [];
+  const setMarkets = (next: string[]) =>
+    onChange({ ...value, markets: next.length ? next : undefined });
   return (
     <fieldset
       disabled={disabled}
-      className="space-y-4 border-t border-border pt-4"
+      className="space-y-4 border-t border-border pt-4 dark:border-transparent"
     >
       <label className="block space-y-1.5 text-sm">
         <span>{t("Target market")}</span>
         <select
           aria-label={t("Target market")}
           className={fieldClass}
-          value={value.market ?? ""}
+          value=""
           onChange={(event) =>
-            onChange({ ...value, market: event.target.value || undefined })
+            event.target.value && setMarkets([...markets, event.target.value])
           }
         >
-          <option value="">{t("Use brand context")}</option>
-          {countries.map((country) => (
-            <option key={country.code} value={country.code}>
-              {countryFlag(country.code)} {country.name}
-            </option>
-          ))}
+          <option value="">
+            {t(markets.length ? "Add a country" : "Use brand context")}
+          </option>
+          {countries
+            .filter((country) => !markets.includes(country.code))
+            .map((country) => (
+              <option key={country.code} value={country.code}>
+                {countryFlag(country.code)} {country.name}
+              </option>
+            ))}
         </select>
       </label>
+      {markets.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {markets.map((code) => (
+            <li
+              key={code}
+              className="flex items-center gap-1 rounded-full border border-border bg-muted py-1 dark:border-transparent pl-3 pr-1 text-sm"
+            >
+              {countryFlag(code)} {names.of(code) ?? code}
+              <button
+                type="button"
+                aria-label={`${t("Remove")} ${names.of(code) ?? code}`}
+                className="rounded-full p-1 text-muted-foreground hover:text-foreground"
+                onClick={() =>
+                  setMarkets(markets.filter((market) => market !== code))
+                }
+              >
+                <X className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1.5 text-sm">
           <span>{t("Start date")}</span>

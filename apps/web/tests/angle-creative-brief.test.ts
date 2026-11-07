@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  ANGLE_CREATIVE_VARIANTS,
   angleCreativeOutputs,
   buildAngleCreativeBrief,
   productPhotoReferenceIds,
-  topCompetitorHighlights,
+  referenceAdCandidates,
+  referenceImageUrl,
 } from "../lib/angle-creative-brief";
 import type { CreativeAngle } from "../lib/api/harness";
 
@@ -22,11 +22,11 @@ const angle: CreativeAngle = {
   sourceUrls: ["https://www.facebook.com/ads/library/?id=1"],
 };
 
-test("each variant request asks for 4:5 then 1:1 and passes the Studio output rules", () => {
+test("an angle asks for one 4:5 image and passes the Studio output rules", () => {
   const outputs = angleCreativeOutputs();
   assert.deepEqual(
     outputs.map(({ formatId }) => formatId),
-    ["portrait_1080", "square_1080"],
+    ["portrait_1080"],
   );
   // Mirrors campaignOutputsSchema: the creator route rejects a repeated platform and size.
   const keys = outputs.map(
@@ -35,11 +35,13 @@ test("each variant request asks for 4:5 then 1:1 and passes the Studio output ru
   assert.equal(new Set(keys).size, keys.length);
 });
 
-test("variants are numbered so each one differs from the previous ones", () => {
-  assert.match(
-    buildAngleCreativeBrief(angle, [], 2),
-    new RegExp(`variante 2/${ANGLE_CREATIVE_VARIANTS}`),
+test("each angle gets its own composition so angles do not share one layout", () => {
+  const compositions = new Set(
+    ["a", "b", "c", "d", "e", "f"].map((id) =>
+      buildAngleCreativeBrief({ ...angle, id }).match(/Composition imposée : ([^.]*)\./)?.[1],
+    ),
   );
+  assert.ok(compositions.size > 1);
 });
 
 test("the creation brief carries the approved angle and forbids invented offers", () => {
@@ -54,19 +56,40 @@ test("the creation brief carries the approved angle and forbids invented offers"
   assert.match(brief, /N'invente ni promotion/);
 });
 
-test("the brief names the top-ranked competitor ads with their signals", () => {
-  const highlights = topCompetitorHighlights({
+const competitorAd = {
+  advertiser: "Fruggies",
+  text: "Challenge : 30 secondes pour 200g de fruits et légumes",
+  landingUrl: null,
+  active: true,
+  relevance: "Close substitute for a daily nutrition drink.",
+};
+
+test("reference candidates keep ads with an image, in ranking order", () => {
+  const candidates = referenceAdCandidates({
     competitorAds: [
       {
-        id: "9",
-        advertiser: "Fruggies",
-        text: "Challenge : 30 secondes pour 200g de fruits et légumes",
-        sourceUrl: "https://www.facebook.com/ads/library/?id=9",
-        landingUrl: null,
+        ...competitorAd,
+        id: "unranked",
+        sourceUrl: "https://www.facebook.com/ads/library/?id=unranked",
+        format: "IMAGE",
+        media: ["https://scontent.fbcdn.net/unranked.jpg"],
+      },
+      {
+        ...competitorAd,
+        id: "video-only",
+        sourceUrl: "https://www.facebook.com/ads/library/?id=video-only",
         format: "VIDEO",
-        media: [],
-        active: true,
-        relevance: "Close substitute for a daily nutrition drink.",
+        media: ["https://video.fbcdn.net/ad.mp4"],
+      },
+      {
+        ...competitorAd,
+        id: "9",
+        sourceUrl: "https://www.facebook.com/ads/library/?id=9",
+        format: "VIDEO",
+        media: [
+          "https://scontent.fbcdn.net/preview.jpg",
+          "https://video.fbcdn.net/9.mp4",
+        ],
       },
     ],
     adRanking: {
@@ -83,12 +106,37 @@ test("the brief names the top-ranked competitor ads with their signals", () => {
       ],
     },
   });
-  const brief = buildAngleCreativeBrief(angle, highlights);
-  assert.match(
-    brief,
-    /1\. Fruggies \(reach UE 5\s560\s522, 350 jours de diffusion, 1 variante\(s\)\) : « Challenge/,
+  assert.deepEqual(
+    candidates.map(({ adId, imageUrl }) => [adId, imageUrl]),
+    [
+      ["9", "https://scontent.fbcdn.net/preview.jpg"],
+      ["unranked", "https://scontent.fbcdn.net/unranked.jpg"],
+    ],
   );
-  assert.match(brief, /à ne pas copier/);
+  assert.match(candidates[0]!.signal, /350 jours de diffusion/);
+  assert.equal(candidates[1]!.signal, "");
+});
+
+test("a video ad without a preview image cannot be a reference", () => {
+  assert.equal(
+    referenceImageUrl({ format: "VIDEO", media: ["https://video/ad.mp4"] }),
+    null,
+  );
+  assert.equal(referenceImageUrl({ format: null, media: [] }), null);
+});
+
+test("the brief asks to follow the attached references, never their brand", () => {
+  const brief = buildAngleCreativeBrief(angle, [
+    { advertiser: "Fruggies", signal: "350 jours de diffusion", text: "" },
+  ]);
+  assert.match(brief, /reprends leur composition/);
+  assert.match(brief, /Ne reprends jamais leur marque, leur logo, leur monogramme/);
+  assert.match(brief, /1\. Fruggies \(350 jours de diffusion\)/);
+  assert.doesNotMatch(brief, /à ne pas copier/);
+});
+
+test("without references the brief names no competitor ad", () => {
+  assert.doesNotMatch(buildAngleCreativeBrief(angle), /Pubs de référence/);
 });
 
 test("a long angle still fits the Studio message limit", () => {

@@ -24,6 +24,7 @@ export const brandFields = {
   id: brand.id,
   name: brand.name,
   url: brand.url,
+  competitorSpying: brand.competitorSpying,
   createdAt: brand.createdAt,
   updatedAt: brand.updatedAt,
 };
@@ -78,6 +79,22 @@ export async function removeBrand(id: string, request: AuthRequest) {
   };
 }
 
+/** Turns autopilot competitor spying on or off for one of the signed-in user's brands. */
+export async function setCompetitorSpying(
+  id: string,
+  isEnabled: boolean,
+  request: AuthRequest,
+): Promise<{ competitorSpying: boolean }> {
+  if (!request.user) throw new BrandError(401, "Sign in to change this brand");
+  const [record] = await db
+    .update(brand)
+    .set({ competitorSpying: isEnabled, updatedAt: new Date() })
+    .where(and(eq(brand.id, id), eq(brand.userId, request.user.id)))
+    .returning({ competitorSpying: brand.competitorSpying });
+  if (!record) throw new BrandError(404, "Brand not found");
+  return record;
+}
+
 export async function readBrand(id: string, request: AuthRequest) {
   const [record] = await db.select().from(brand).where(eq(brand.id, id));
   if (!record || !canAccessBrand(record, request))
@@ -92,6 +109,7 @@ export async function readBrand(id: string, request: AuthRequest) {
     id: record.id,
     name: record.name,
     url: record.url,
+    competitorSpying: record.competitorSpying,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     analysisId: analysis?.id ?? null,

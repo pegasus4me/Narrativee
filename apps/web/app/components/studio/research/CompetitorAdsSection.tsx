@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
+import { referenceImageUrl } from "@/lib/angle-creative-brief";
 import type { RankedCompetitorAd } from "@/lib/research-run";
 import { useLanguage } from "../../providers/language-context";
 import { formatCompact, formatEuroRange } from "./research-format";
@@ -24,13 +25,49 @@ function AdSignals({ item }: { item: RankedCompetitorAd }): React.ReactNode {
   );
 }
 
+/** Picking ads as references for the creatives; absent while nothing can be generated. */
+export interface ReferencePicking {
+  readonly selectedIds: readonly string[];
+  readonly canPickMore: boolean;
+  readonly onToggle: (adId: string) => void;
+}
+
+function ReferenceToggle({
+  adId,
+  picking,
+}: {
+  adId: string;
+  picking: ReferencePicking;
+}): React.ReactNode {
+  const { t } = useLanguage();
+  const isSelected = picking.selectedIds.includes(adId);
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      disabled={!isSelected && !picking.canPickMore}
+      onClick={() => picking.onToggle(adId)}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-40 ${
+        isSelected
+          ? "bg-foreground text-background"
+          : "border border-border hover:bg-muted"
+      }`}
+    >
+      {isSelected && <Check size={12} aria-hidden="true" />}
+      {t(isSelected ? "Reference selected" : "Use as reference")}
+    </button>
+  );
+}
+
 /** Competitor ads in ranking order, with the delivery signals behind the ranking. */
 export default function CompetitorAdsSection({
   ads,
   isActive,
+  picking,
 }: {
   ads: readonly RankedCompetitorAd[];
   isActive: boolean;
+  picking?: ReferencePicking;
 }): React.ReactNode {
   const { t } = useLanguage();
   if (!ads.length)
@@ -106,6 +143,9 @@ export default function CompetitorAdsSection({
                 {t("View in Meta Ad Library")}
                 <ExternalLink size={11} aria-hidden="true" />
               </a>
+              {picking && referenceImageUrl(item.ad) && (
+                <ReferenceToggle adId={item.ad.id} picking={picking} />
+              )}
             </div>
           </article>
         ))}

@@ -31,7 +31,7 @@ export function BrandProductsDialog({
           onEscapeKeyDown={(event) => {
             if (blocked) event.preventDefault();
           }}
-          className="studio-theme fixed left-1/2 top-1/2 z-[1301] max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-dashed border-neutral-200 bg-white p-5 text-foreground shadow-xl outline-none sm:p-8"
+          className="studio-theme fixed left-1/2 top-1/2 z-[1301] max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-dashed border-neutral-200 bg-white p-5 text-zinc-900 shadow-xl dark:border-white/10 dark:bg-[#141414] dark:text-white outline-none sm:p-8"
         >
           <header className="mb-5 flex items-start justify-between gap-4">
             <div>
@@ -49,7 +49,7 @@ export function BrandProductsDialog({
                 type="button"
                 disabled={blocked}
                 aria-label="Close product library"
-                className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-40"
+                className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-40 dark:hover:bg-white/10"
               >
                 <X size={18} />
               </button>

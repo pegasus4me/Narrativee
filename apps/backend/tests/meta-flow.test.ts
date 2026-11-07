@@ -26,6 +26,9 @@ test(
       "0000_windy_toxin.sql",
       "0004_site_analysis.sql",
       "0006_brands.sql",
+      "0038_brand_competitors.sql",
+      "0041_competitor_spying.sql",
+      "0042_social_spying.sql",
       "0019_trial_credits.sql",
     ])
       await database.query(await readFile(`drizzle/${name}`, "utf8"));

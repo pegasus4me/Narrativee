@@ -21,6 +21,7 @@ import { reviewAndRefineCampaignImage } from "./campaign.quality";
 import { assessCampaignPlan } from "./campaign.judgment";
 import { readCampaignEdit, selectCampaignReferences } from "./campaign.brief";
 import type { CampaignGeneration } from "./campaign.types";
+import type { CanvasSnapshot } from "../canvas/canvas.schema";
 import {
   campaignDocumentSchema,
   campaignPlanSchema,
@@ -148,7 +149,12 @@ export async function runCampaignRequest(
     const canvas = await readCanvas(projectId, userId);
     const canvasRevision = canvas.revision;
     const edit = generation?.editAssetId
-      ? readCampaignEdit(canvas.snapshot, generation.editAssetId)
+      ? await readEditTarget(
+          projectId,
+          userId,
+          canvas.snapshot,
+          generation.editAssetId,
+        )
       : undefined;
     let editImage: Buffer | undefined;
     if (edit && generation?.editAssetId) {
@@ -563,5 +569,25 @@ export async function runCampaignRequest(
       qualityResults,
       succeeded,
     });
+  }
+}
+
+/** The creative to retouch: its canvas layer, or its stored image when it was made outside the canvas (Studio panel). */
+async function readEditTarget(
+  projectId: string,
+  userId: string,
+  snapshot: CanvasSnapshot | null,
+  assetId: string,
+): Promise<ReturnType<typeof readCampaignEdit>> {
+  try {
+    return readCampaignEdit(snapshot, assetId);
+  } catch {
+    const image = await readProjectImage(projectId, userId, assetId);
+    return {
+      name: "Creative",
+      exportWidth: image.width,
+      exportHeight: image.height,
+      version: 1,
+    };
   }
 }

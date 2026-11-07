@@ -97,7 +97,7 @@ export default function NewCampaignDialog({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[1200] bg-black/30 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[1201] w-[calc(100%-2rem)] max-w-lg max-h-[85dvh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-white p-6 text-ink shadow-overlay">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[1201] w-[calc(100%-2rem)] max-w-lg max-h-[85dvh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-white p-6 text-ink shadow-overlay dark:border-transparent dark:bg-[#0a0a0b]">
           {campaign ? (
             <Settings2 size={24} className="mb-4 text-ink-2" />
           ) : (
@@ -132,7 +132,7 @@ export default function NewCampaignDialog({
                     onChange={(event) => setTitle(event.target.value)}
                     placeholder={t("e.g. Summer launch")}
                     disabled={busy}
-                    className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ink/20"
+                    className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ink/20 dark:border-transparent dark:bg-[#1e1f23] dark:text-white dark:placeholder:text-zinc-500 dark:focus:ring-white/15"
                   />
                 </div>
                 <CampaignDeliveryFields

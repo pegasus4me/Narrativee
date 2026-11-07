@@ -12,6 +12,8 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 - **Agents** (`agent-*.ts`, `collaboration.service.ts`). Messages are streamed. Generated visuals go through an approval step (`approval.service.ts`, `visual-approval.ts`) before they land on the canvas.
 - **Campaigns** (`campaign/`). Campaign generation loads the brand and product context, enforces contrast and fonts, and bounds credit spend before it calls the image models.
 - **Creative harness** (`harness/`). The autonomous research run that proposes ad angles. See [creative-harness](creative-harness.md).
+- **Selected references off the canvas.** A generation's `referenceIds` may name project images that are not placed on the canvas (`campaign.uploads.ts`). The research view relies on this: it imports reference ads without an open canvas.
+- **Library listing.** `listStudioCreatives` lists the images placed on a canvas, plus generated images that never reached one, named from the delivery message that followed them (`unplaced-creatives.ts`). Images stored with `studio_asset.source = 'upload'` (owner uploads and ad references imported for a generation) are never listed as creatives.
 
 ## Reference
 
@@ -45,6 +47,7 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 | POST | `/:id/generation-cost` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | POST | `/:id/harness/:runId/:action` | [apps/backend/src/studio/harness/harness.routes.ts](../apps/backend/src/studio/harness/harness.routes.ts) |
 | POST | `/:id/harness/:runId/resume` | [apps/backend/src/studio/harness/harness.routes.ts](../apps/backend/src/studio/harness/harness.routes.ts) |
+| POST | `/:id/harness/message` | [apps/backend/src/studio/harness/harness.routes.ts](../apps/backend/src/studio/harness/harness.routes.ts) |
 | POST | `/:id/harness` | [apps/backend/src/studio/harness/harness.routes.ts](../apps/backend/src/studio/harness/harness.routes.ts) |
 | POST | `/:id/messages/stream` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | POST | `/:id/messages` | [apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
@@ -61,8 +64,6 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 | `BRAND_BOARD_IMAGE_MODEL` | [apps/backend/src/studio/agent-settings.service.ts](../apps/backend/src/studio/agent-settings.service.ts)<br>[apps/backend/src/studio/campaign/campaign.generator.ts](../apps/backend/src/studio/campaign/campaign.generator.ts)<br>[apps/backend/src/studio/campaign/campaign.service.ts](../apps/backend/src/studio/campaign/campaign.service.ts) |
 | `BRAND_IDENTITY_MODEL` | [apps/backend/src/studio/campaign/campaign.generator.ts](../apps/backend/src/studio/campaign/campaign.generator.ts)<br>[apps/backend/src/studio/campaign/campaign.quality.ts](../apps/backend/src/studio/campaign/campaign.quality.ts)<br>[apps/backend/src/studio/identity.generator.ts](../apps/backend/src/studio/identity.generator.ts)<br>[apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | `GOOGLE_FONTS_API_KEY` | [apps/backend/src/fonts/google-fonts.routes.ts](../apps/backend/src/fonts/google-fonts.routes.ts) |
-| `META_ACCEESS_TOKEN` | [apps/backend/src/studio/harness/harness.engine.ts](../apps/backend/src/studio/harness/harness.engine.ts) |
-| `META_ACCESS_TOKEN` | [apps/backend/src/studio/harness/harness.engine.ts](../apps/backend/src/studio/harness/harness.engine.ts) |
 | `OPENAI_API_KEY` | [apps/backend/src/studio/agent-collaboration.ts](../apps/backend/src/studio/agent-collaboration.ts)<br>[apps/backend/src/studio/agent-settings.service.ts](../apps/backend/src/studio/agent-settings.service.ts)<br>[apps/backend/src/studio/campaign/campaign.generator.ts](../apps/backend/src/studio/campaign/campaign.generator.ts)<br>[apps/backend/src/studio/campaign/campaign.quality.ts](../apps/backend/src/studio/campaign/campaign.quality.ts)<br>[apps/backend/src/studio/harness/harness.service.ts](../apps/backend/src/studio/harness/harness.service.ts)<br>[apps/backend/src/studio/identity.generator.ts](../apps/backend/src/studio/identity.generator.ts) |
 | `OPENAI_MODEL` | [apps/backend/src/studio/agent-settings.service.ts](../apps/backend/src/studio/agent-settings.service.ts)<br>[apps/backend/src/studio/campaign/campaign.generator.ts](../apps/backend/src/studio/campaign/campaign.generator.ts)<br>[apps/backend/src/studio/campaign/campaign.quality.ts](../apps/backend/src/studio/campaign/campaign.quality.ts)<br>[apps/backend/src/studio/identity.generator.ts](../apps/backend/src/studio/identity.generator.ts)<br>[apps/backend/src/studio/studio.routes.ts](../apps/backend/src/studio/studio.routes.ts) |
 | `TREG_TOKEN` | [apps/backend/src/studio/harness/harness.service.ts](../apps/backend/src/studio/harness/harness.service.ts)<br>[apps/backend/src/studio/harness/treg.client.ts](../apps/backend/src/studio/harness/treg.client.ts) |
@@ -70,3 +71,8 @@ Studio is where a brand's creatives are made. A **project** holds a conversation
 | `TRIGGER_SECRET_KEY` | [apps/backend/src/studio/harness/harness.service.ts](../apps/backend/src/studio/harness/harness.service.ts) |
 | `TYPESAFE_API_KEY` | [apps/backend/src/studio/identity.judgment.ts](../apps/backend/src/studio/identity.judgment.ts) |
 <!-- docs-sync:end -->
+
+
+## Angle creatives and retouching
+
+Approving an angle generates **one** image for it (autopilot), in the formats picked above the angles (4:5 by default; each extra format costs more credits), each angle with its own composition and reference ad, so credits are not spent on variants nobody asked for. In the Studio panel, picking a generated creative makes the prompt retouch that image (the creative team edits it through `editAssetId` and keeps its size); with nothing picked, the prompt steers the research.

@@ -69,7 +69,7 @@ brand · site · category · Instagram · founder · email · LinkedIn · active
 
 ## Batch 1 — 20 prospects (23 Oct 2026)
 
-Tracker: [first-10-clients-us-batch-1.csv](first-10-clients-us-batch-1.csv). Nothing has been sent yet.
+Tracker: [first-10-clients-us-batch-1.csv](first-10-clients-us-batch-1.csv). On 27 Oct, Gmail drafts were created for the 9 tier A brands that have an email (all but Wired Coffee Bar). They ask first and have no attachments. Sent: Callands Coffee and Stryker Rods (by Claude), Back9Lab and Graham's Snacks (by hand). The other 5 are still drafts.
 
 **How they were found:** searched the public Meta Ad Library (US, active ads, images only) for exact phrases founder-led brands use: "small batch", "woman-owned", "clean ingredients", "family-owned". Then checked each brand's active US ads and read its website for founder, email and Instagram.
 
@@ -82,6 +82,28 @@ Tracker: [first-10-clients-us-batch-1.csv](first-10-clients-us-batch-1.csv). Not
 **Excluded:** Arcane Fibre Works (Canadian), Legacy of 1776 (its ads link to a dropshipping store), Keep Company and Crafturday (couldn't match a site), plus persona-page ads such as "doctor" or "wife" story ads.
 
 **Limits:** ad counts are what the first page of Ad Library results shows (up to about 30), not a full count. Founder names are missing for 9 of the 20 brands, and no email address has been checked for deliverability.
+
+## Batch 2 — 40 prospects (26 Oct 2026)
+
+Tracker: [first-10-clients-us-batch-2.csv](first-10-clients-us-batch-2.csv). Nothing has been sent yet.
+
+**How they were found:** 15 exact-phrase US searches of active image ads ("small batch", "woman-owned", "veteran-owned", "handmade in the USA"…) through treg (ScrapeCreators Ad Library), then emails through treg (Tomba). It cost about $0.32 and took no manual browsing. Of 179 advertisers, 40 fit. Excluded: services and local businesses, health ads written as first-person stories, a network of near-identical "Made in Texas" apparel stores, large brands, non-US brands and batch 1 duplicates.
+
+- **Tier A (24):** 1–2 matching ads, running for 30+ days. Oldest: Kinderpack and Cabooties (since Nov 2022), My Green Mattress (Aug 2024).
+- **Tier B (16):** newer or more ads.
+- **Emails:** found for 33 of 40. 17 are named people (founder or owner where known), the rest are generic (info@, hello@). None are verified for deliverability yet.
+
+**Limits:** "ads seen" counts only the ads that matched the search phrase, not the brand's total. Run each brand through Ad Library before sending. The FlagStars contact ("Jet Li, CEO") looks like bad data, so check it by hand.
+
+## Batch 3 — 85 DTC brands, France, Europe and US (27 Oct 2026)
+
+Tracker: [dtc-brands-fr-eu-us-batch-3.csv](dtc-brands-fr-eu-us-batch-3.csv). Nothing has been sent yet.
+
+**How they were found:** 26 exact-phrase searches of active image ads ("fabriqué en France", "handgemacht", "hecho a mano", "fatto a mano", "made in USA"…) in FR, BE, DE, NL, ES, IT and US. That surfaced 424 advertisers. I kept 85: their own product, their own site, and an ad started since 1 August. Excluded: first-person story ads ("my husband…", typical of drop and advertorial funnels), big brands (Aigle, Brompton, Loewe…), services and local businesses, gadget stores, Etsy shops and the "Made in Texas" store network. Split: 24 FR, 24 ES, 11 DE, 8 IT, 6 NL, 1 BE, 11 US.
+
+**Emails:** Tomba found an email for 68 of the 85 brands, and 14 of them are named people. The remaining 17 have none, so contact them by Instagram DM or through their site's contact form. Lookups run on the treg team safoantouil-s-team.
+
+**Limits:** "Not a drop store" is a judgement call made from the ads and the domain. I didn't open each site. **Germany:** cold email to a business needs prior consent there (UWG), so contact the 11 German brands by Instagram DM. **France and the rest of the EU:** B2B cold email is allowed when it relates to the recipient's business and includes an opt-out line.
 
 ## Learning log
 

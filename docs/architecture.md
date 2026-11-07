@@ -59,8 +59,10 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 
 | Task id | Schedule | Source |
 | --- | --- | --- |
+| `competitor-spying` | `0 6,18 * * *` | [apps/backend/src/trigger/competitor-spying.ts](../apps/backend/src/trigger/competitor-spying.ts) |
 | `creative-harness` | on demand | [apps/backend/src/trigger/creative-harness.ts](../apps/backend/src/trigger/creative-harness.ts) |
 | `meta-insights-sync` | `0 5 * * *` | [apps/backend/src/trigger/meta-insights-sync.ts](../apps/backend/src/trigger/meta-insights-sync.ts) |
+| `social-spying` | `0 7 * * *` | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
 
 ### Database tables
 
@@ -76,6 +78,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | `brand_competitor` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_product` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `competitor_ad` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `creative_ad_link` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `credit_bucket` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `discovery_message` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
@@ -87,6 +90,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | `provider_call` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `session` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `site_analysis` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `social_find` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `stripe_event` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `studio_asset` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `studio_campaign` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
@@ -109,7 +113,10 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | `GOOGLE_CLIENT_SECRET` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `LOCAL_DATABASE_URL` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `NODE_ENV` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
+| `OPENAI_API_KEY` | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
+| `OPENAI_MODEL` | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
 | `PORT` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | `RENDER` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
+| `SCRAPECREATORS_API_KEY` | [apps/backend/src/trigger/competitor-spying.ts](../apps/backend/src/trigger/competitor-spying.ts) |
 | `STRIPE_SECRET_KEY` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 <!-- docs-sync:end -->

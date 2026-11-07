@@ -1,6 +1,11 @@
 import type { CampaignContext } from "../../studio/campaign-context";
 import type { CampaignGoal } from "../../studio/campaign-goal";
 import type { CampaignAdCopy } from "../../studio/campaign/campaign.types";
+import type { AdReference } from "../../ad-references/ad-references.types";
+import type {
+  SocialInsight,
+  SocialPost,
+} from "../../competitors/social-spying.types";
 import { relations, sql } from "drizzle-orm";
 import type {
   VisualApproval,
@@ -132,6 +137,8 @@ export const brand = pgTable(
     url: text("url"),
     creationKeyHash: text("creation_key_hash").unique(),
     guestTokenHash: text("guest_token_hash"),
+    // Opted in from the workspace header; the daily competitor-spying task reads competitors' new ads.
+    competitorSpying: boolean("competitor_spying").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
@@ -254,6 +261,63 @@ export const brandCompetitor = pgTable(
   },
   (table) => [
     index("brand_competitor_brand_idx").on(table.brandId, table.createdAt),
+  ],
+);
+
+/** A competitor's Meta ad, stored the first time the competitor-spying task sees it. */
+export const competitorAd = pgTable(
+  "competitor_ad",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    competitorId: uuid("competitor_id")
+      .notNull()
+      .references(() => brandCompetitor.id, { onDelete: "cascade" }),
+    metaAdId: text("meta_ad_id").notNull(),
+    ad: jsonb("ad").$type<AdReference>().notNull(),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("competitor_ad_competitor_meta_idx").on(
+      table.competitorId,
+      table.metaAdId,
+    ),
+    index("competitor_ad_brand_seen_idx").on(table.brandId, table.firstSeenAt),
+  ],
+);
+
+/** A viral social post the social-spying task decoded, stored the first time it is seen for a brand. */
+export const socialFind = pgTable(
+  "social_find",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    // Null for posts found by searching the brand's category rather than a saved competitor.
+    competitorId: uuid("competitor_id").references(() => brandCompetitor.id, {
+      onDelete: "set null",
+    }),
+    platform: text("platform", { enum: ["tiktok"] }).notNull(),
+    postId: text("post_id").notNull(),
+    source: text("source", { enum: ["competitor", "category"] }).notNull(),
+    post: jsonb("post").$type<SocialPost>().notNull(),
+    insight: jsonb("insight").$type<SocialInsight>().notNull(),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("social_find_brand_post_idx").on(
+      table.brandId,
+      table.platform,
+      table.postId,
+    ),
+    index("social_find_brand_seen_idx").on(table.brandId, table.firstSeenAt),
   ],
 );
 
@@ -496,6 +560,8 @@ export const studioAsset = pgTable(
     height: integer("height").notNull(),
     // Meta primary text, headline and button written with a generated creative.
     adCopy: jsonb("ad_copy").$type<CampaignAdCopy>(),
+    // "upload": added by the owner or imported as an ad reference, never a generated creative.
+    source: text("source").$type<"generated" | "upload">().notNull().default("generated"),
     // Set when the owner keeps this creative in their favorites.
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

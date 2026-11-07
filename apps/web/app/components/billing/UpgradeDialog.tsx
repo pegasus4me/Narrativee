@@ -72,22 +72,22 @@ export default function UpgradeDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[1200] bg-black/30 backdrop-blur-md" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[1201] max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-950 shadow-xl sm:p-9">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[1201] max-h-[90dvh] w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[#0a0a0b] p-6 text-white shadow-xl sm:p-9">
           <Dialog.Close
             aria-label="Close pricing"
-            className="absolute right-4 top-4 rounded p-1 hover:bg-zinc-100"
+            className="absolute right-4 top-4 rounded p-1 hover:bg-white/10"
           >
             <X size={18} />
           </Dialog.Close>
           <Dialog.Title className="pr-5 text-4xl font-bold">
             {title}
           </Dialog.Title>
-          <Dialog.Description className="mt-3 text-sm text-zinc-600">
+          <Dialog.Description className="mt-3 text-sm text-zinc-400">
             {description} Your saved work is still available to view, edit, and
             export.
           </Dialog.Description>
           {paid && usage?.plan === "starter" && (
-            <p className="mt-3 text-sm text-zinc-600">
+            <p className="mt-3 text-sm text-zinc-400">
               Stripe will confirm the prorated payment. A successful upgrade
               adds{" "}
               {(
@@ -102,14 +102,14 @@ export default function UpgradeDialog({
             </p>
           )}
           {!paid && (
-            <div className="mt-6 flex w-fit rounded-full bg-zinc-100 p-1">
+            <div className="mt-6 flex w-fit rounded-full bg-white/10 p-1">
               {[false, true].map((value) => (
                 <button
                   key={String(value)}
                   type="button"
                   aria-pressed={yearly === value}
                   onClick={() => setYearly(value)}
-                  className={`rounded-full px-4 py-2 text-sm ${yearly === value ? "bg-zinc-900 text-white" : ""}`}
+                  className={`rounded-full px-4 py-2 text-sm ${yearly === value ? "bg-white text-zinc-950" : ""}`}
                 >
                   {value ? "Yearly · save 20%" : "Monthly"}
                 </button>
@@ -133,11 +133,11 @@ export default function UpgradeDialog({
                     (annual ? item?.yearly : item?.monthly) ??
                     (plan === "starter"
                       ? annual
-                        ? 18240
-                        : 1900
+                        ? 23100
+                        : 2400
                       : annual
-                        ? 47040
-                        : 4900);
+                        ? 43800
+                        : 4600);
                   const dailyPrice = (
                     amount /
                     100 /
@@ -149,12 +149,12 @@ export default function UpgradeDialog({
                   return (
                     <article
                       key={plan}
-                      className="flex flex-col justify-between rounded-xl border border-zinc-200 p-5"
+                      className="flex flex-col justify-between rounded-xl bg-white/[0.06] p-5"
                     >
                       <div>
                         <h3 className="font-semibold capitalize">{plan}</h3>
                         {planData?.description && (
-                          <p className="mt-1 text-xs text-zinc-500">
+                          <p className="mt-1 text-xs text-zinc-400">
                             {planData.description}
                           </p>
                         )}
@@ -164,14 +164,14 @@ export default function UpgradeDialog({
                             maximumFractionDigits: 2,
                             minimumFractionDigits: amount % 100 ? 2 : 0,
                           })}
-                          <span className="ml-1 text-sm font-normal text-zinc-500">
+                          <span className="ml-1 text-sm font-normal text-zinc-400">
                             /{annual ? "year" : "month"}
                           </span>
                         </p>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-xs text-zinc-400">
                           {annual
-                            ? `$${(amount / 100 / 12).toFixed(2)}/mo · ~$${dailyPrice}/day`
-                            : `~$${dailyPrice} / day`}
+                            ? `€${(amount / 100 / 12).toFixed(2)}/mo · ~€${dailyPrice}/day`
+                            : `~€${dailyPrice} / day`}
                         </p>
                         <p className="mt-3 flex items-center gap-1.5 text-sm font-medium">
                           <span>{credits.toLocaleString()}</span>
@@ -185,11 +185,11 @@ export default function UpgradeDialog({
                           />
                           <span>every month</span>
                         </p>
-                        <p className="mt-0.5 text-xs text-zinc-500">
+                        <p className="mt-0.5 text-xs text-zinc-400">
                           For all your brands and projects.
                         </p>
                         {planData?.features && (
-                          <ul className="mt-4 space-y-2 border-t border-zinc-100 pt-3 text-xs text-zinc-600">
+                          <ul className="mt-4 space-y-2 pt-3 text-xs text-zinc-400">
                             {planData.features
                               .filter(
                                 (f) =>
@@ -204,7 +204,7 @@ export default function UpgradeDialog({
                                 >
                                   <Check
                                     size={14}
-                                    className="mt-0.5 shrink-0 text-zinc-900"
+                                    className="mt-0.5 shrink-0 text-white"
                                   />
                                   <span>{feature}</span>
                                 </li>
@@ -237,7 +237,7 @@ export default function UpgradeDialog({
             </div>
           )}
           {catalog && !catalog.billingAvailable && (
-            <p className="mt-4 text-sm text-zinc-600">
+            <p className="mt-4 text-sm text-zinc-400">
               Paid billing is not available yet. Contact us for help.
             </p>
           )}
@@ -252,12 +252,12 @@ export default function UpgradeDialog({
             </button>
           )}
           {error && (
-            <p role="alert" className="mt-4 text-sm text-red-700">
+            <p role="alert" className="mt-4 text-sm text-red-400">
               {error}
             </p>
           )}
           <a
-            className="mt-4 inline-block text-sm text-zinc-600 underline"
+            className="mt-4 inline-block text-sm text-zinc-400 underline"
             href="mailto:contact@narrativee.com"
           >
             Contact the Narrativee team

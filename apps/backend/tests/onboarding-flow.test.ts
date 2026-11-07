@@ -39,6 +39,9 @@ test(
       "0021_billing.sql",
       "0023_brand_products.sql",
       "0038_brand_competitors.sql",
+      "0041_competitor_spying.sql",
+      "0042_social_spying.sql",
+      "0040_studio_asset_source.sql",
       "0024_trial_allowance.sql",
       // The readiness probe also reads the studio project and campaign tables.
       "0008_studio_projects.sql",

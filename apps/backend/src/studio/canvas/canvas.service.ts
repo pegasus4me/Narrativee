@@ -120,6 +120,7 @@ export async function storeProjectImage(
   userId: string,
   bytes: Uint8Array,
   adCopy?: CampaignAdCopy | null,
+  source: "generated" | "upload" = "generated",
 ) {
   const project = await requireCanvasProject(projectId, userId);
   const image = sharp(bytes, { limitInputPixels: 40_000_000 });
@@ -147,6 +148,7 @@ export async function storeProjectImage(
       width: metadata.width,
       height: metadata.height,
       adCopy: adCopy ?? null,
+      source,
     });
   } catch (error) {
     await removeAsset(objectKey).catch(() => undefined);
@@ -182,7 +184,7 @@ export async function storeUploadedProjectImage(
       "The file must be a valid PNG, JPEG or WebP image.",
     );
   try {
-    return await storeProjectImage(projectId, userId, bytes);
+    return await storeProjectImage(projectId, userId, bytes, null, "upload");
   } catch (error) {
     if (error instanceof CanvasError) throw error;
     if (
@@ -208,7 +210,12 @@ export async function readProjectImage(
     .from(studioAsset)
     .where(and(eq(studioAsset.id, id), eq(studioAsset.projectId, projectId)));
   if (!asset) throw new CanvasError(404, "Image not found");
-  return { bytes: await readAsset(asset.objectKey), mimeType: asset.mimeType };
+  return {
+    bytes: await readAsset(asset.objectKey),
+    mimeType: asset.mimeType,
+    width: asset.width,
+    height: asset.height,
+  };
 }
 
 export async function discardProjectImages(projectId: string, ids: string[]) {

@@ -70,6 +70,10 @@ async function main() {
       "0036_creative_favorites.sql",
       "0037_campaign_markets.sql",
       "0038_brand_competitors.sql",
+      "0039_creative_run_steering.sql",
+      "0040_studio_asset_source.sql",
+      "0041_competitor_spying.sql",
+      "0042_social_spying.sql",
     ]) {
       await connection.query(await readFile(`drizzle/${name}`, "utf8"));
     }

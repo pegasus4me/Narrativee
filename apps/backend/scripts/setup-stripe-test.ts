@@ -21,7 +21,7 @@ async function main() {
       const price = await stripe.prices.create(
         {
           product: product.id,
-          currency: "usd",
+          currency: "eur",
           unit_amount: plans[plan][interval],
           recurring: { interval: interval === "monthly" ? "month" : "year" },
           metadata: { narrativee_plan: plan, narrativee_interval: interval },

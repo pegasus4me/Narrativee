@@ -9,14 +9,17 @@ import {
   assertActive,
   claimRun,
   finishRun,
+  readSteering,
   saveCheckpoint,
 } from "./harness.store";
 import { TregClient } from "./treg.client";
+import { loadSocialInsights } from "../../competitors";
+import { loadSavedCompetitors } from "./harness.service";
 import { assertHarnessDatabase } from "./harness.database";
 import { asAccessError } from "../../billing/catalog";
 
-// About $0.002 per uncached ad page; bounds visual and reach lookups well inside the research budget.
-const MAX_AD_DETAIL_LOOKUPS_PER_RUN = 12;
+// About $0.002 per uncached ad page, so one visual per selected ad stays near $0.12 of the research budget.
+const MAX_AD_DETAIL_LOOKUPS_PER_RUN = 60;
 
 export async function executeHarness(runId: string, finalAttempt = true) {
   assertHarnessDatabase();
@@ -45,10 +48,16 @@ export async function executeHarness(runId: string, finalAttempt = true) {
       userId: run.user_id,
       objective: run.objective,
       budgetMicro: run.budget_micro,
-      context: run.context,
+      // Read fresh each execution, so resumed and older runs use Brand Brain as it is now.
+      context: {
+        ...run.context,
+        competitors: await loadSavedCompetitors(run.context.brandId),
+        socialInsights: await loadSocialInsights(run.context.brandId),
+      },
       state: run.checkpoint,
       treg: new TregClient(),
       maxAdDetailLookups: MAX_AD_DETAIL_LOOKUPS_PER_RUN,
+      readSteering: () => readSteering(runId),
       save: (state) => saveCheckpoint(runId, token, state),
       active: async () => {
         if (lostLease) throw new Error("The run was stopped.");

@@ -1,5 +1,6 @@
 import { billingFetch } from "./billing";
 import { API_URL } from "../api-config";
+import type { AdReference } from "./ad-references";
 
 /** Image types the Brand Brain accepts; an SVG is turned into a PNG when it is saved. */
 export const BRAIN_IMAGE_TYPES = [
@@ -69,6 +70,14 @@ export type BrandCompetitor = {
   createdAt: string;
   updatedAt: string;
 };
+/** A competitor ad the spying agent stored the first time it saw it. */
+export type CompetitorAdFind = {
+  id: string;
+  competitorId: string;
+  competitorName: string;
+  ad: AdReference;
+  firstSeenAt: string;
+};
 export type CompetitorFields = Pick<
   BrandCompetitor,
   "name" | "metaPageId" | "domain" | "tiktokHandle" | "type"
@@ -99,6 +108,9 @@ async function request<T>(
   return data;
 }
 
+/** The newest competitor ads found by autopilot spying. */
+export const listCompetitorAds = (brandId: string) =>
+  request<CompetitorAdFind[]>(brandId, "/competitors/ads");
 export const getBrandBrain = (brandId: string) => request<BrandBrain>(brandId);
 export type BusinessContext = {
   customerCategory?: string;

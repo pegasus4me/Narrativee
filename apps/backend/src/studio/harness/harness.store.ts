@@ -5,6 +5,7 @@ import {
   initialState,
   type HarnessState,
   type HarnessContext,
+  type SteeringMessage,
 } from "./harness.schema";
 
 export type HarnessStatus =
@@ -28,6 +29,7 @@ export type HarnessRun = {
     { decision: "approved" | "rejected"; feedback: string }
   >;
   budget_micro: number;
+  steering: SteeringMessage[];
   error: string | null;
   created_at: Date;
   updated_at: Date;
@@ -173,6 +175,55 @@ export async function controlRun(
   );
   return run ?? null;
 }
+/**
+ * Adds a user direction to the project's latest run and returns the run with whether it must be
+ * queued. A live run reads it on its next turn; a paused run resumes; a run with angles reopens so
+ * the agents revise them with the saved research.
+ */
+export async function steerRun(
+  projectId: string,
+  userId: string,
+  text: string,
+): Promise<{ run: HarnessRun; enqueue: boolean } | null> {
+  const {
+    rows: [run],
+  } = await pool.query<HarnessRun & { was_live: boolean }>(
+    `WITH target AS (
+      SELECT id, status IN ('queued','running') AS was_live,
+        status IN ('awaiting_review','completed') AS has_angles
+      FROM creative_run WHERE project_id=$1 AND user_id=$2
+      ORDER BY created_at DESC, id DESC LIMIT 1 FOR UPDATE
+    ), changed AS (
+      UPDATE creative_run run SET
+        steering=run.steering || jsonb_build_array(jsonb_build_object('at',now(),'text',$3::text)),
+        status=CASE WHEN target.was_live THEN run.status ELSE 'queued' END,
+        error=CASE WHEN target.was_live THEN run.error ELSE null END,
+        checkpoint=CASE
+          WHEN target.was_live THEN run.checkpoint
+          WHEN target.has_angles THEN jsonb_set(
+            run.checkpoint - 'proposals' - 'creativeDraft' || jsonb_build_object('creativeConsulted',false,
+              'previousAngles',coalesce(run.checkpoint->'proposals'->'angles',run.checkpoint->'previousAngles','[]'::jsonb)),
+            '{round}','0'::jsonb)
+          ELSE jsonb_set(run.checkpoint,'{round}','0'::jsonb) END,
+        updated_at=now()
+      FROM target WHERE run.id=target.id RETURNING run.*, target.was_live
+    ), project_update AS (
+      UPDATE studio_project SET workflow_enabled=true WHERE id IN (SELECT project_id FROM changed)
+    ) SELECT * FROM changed`,
+    [projectId, userId, text],
+  );
+  if (!run) return null;
+  const { was_live: wasLive, ...updated } = run;
+  return { run: updated, enqueue: !wasLive };
+}
+/** The directions the user has sent to a run, oldest first. */
+export async function readSteering(id: string): Promise<SteeringMessage[]> {
+  const { rows } = await pool.query<{ steering: SteeringMessage[] }>(
+    "SELECT steering FROM creative_run WHERE id=$1",
+    [id],
+  );
+  return rows[0]?.steering ?? [];
+}
 export async function reviewAngle(
   projectId: string,
   userId: string,
@@ -227,12 +278,14 @@ export function publicRun(run: HarnessRun | null) {
         adRanking: run.checkpoint.adRanking ?? null,
         spendEstimate: estimateCompetitorSpend(
           run.checkpoint.competitorAds ?? [],
-          run.context.market,
+          // A CPM benchmark is per country; several markets fall back to the EU average.
+          run.context.markets?.length === 1 ? run.context.markets[0] : undefined,
         ),
         competitiveCoverage: run.checkpoint.competitiveCoverage ?? null,
         spentMicro: run.checkpoint.spentMicro,
         budgetMicro: run.budget_micro,
         decisions: run.decisions,
+        directions: run.steering ?? [],
         error: incomplete
           ? "Research incomplete: competitor ads were not collected. Resume to finish competitor research; the earlier product-only draft is saved."
           : run.error,

@@ -1,3 +1,4 @@
+import type { SocialInsightBrief } from "../../competitors/social-spying";
 import { z } from "zod";
 import type {
   ResponseInputItem,
@@ -201,24 +202,23 @@ export type HarnessState = {
   sources: Source[];
   events: Array<{ at: string; message: string }>;
   researchCalls: number;
-  /** Web research calls attempted; competitor discovery must happen before analysis. */
+  /** Web searches for product facts, capped per run. */
   webResearchCalls?: number;
-  /** Distinct ad-library queries attempted across providers. */
-  adSearchQueries?: string[];
   /** Selected ads whose EU reach lookup was attempted, so retries never pay twice. */
   reachLookupAdIds?: string[];
   adResearchAttempted: boolean;
-  metaAdsResearchCallsByProvider?: Record<string, number>;
-  metaAdsResearchCalls?: number;
   reviewedAdIds?: string[];
   creativeConsulted: boolean;
+  /** The user's directions already given to the agents, oldest first. */
+  directions?: string[];
   competitorAds?: CompetitorAd[];
   adRanking?: CompetitorAdRanking;
   competitiveAnalysis?: CompetitiveAnalysis;
   competitiveCoverage?: CompetitiveCoverage;
-  nativeAdsError?: string;
   creativeDraft?: Proposals;
   proposals?: Proposals;
+  /** Angles already delivered before the user asked for more; new proposals add to them. */
+  previousAngles?: Proposals["angles"];
 };
 export type ResearchEndpoint = {
   id: string;
@@ -227,14 +227,32 @@ export type ResearchEndpoint = {
   input: unknown;
   cost: unknown;
 };
+/** A direction the user sent to a run from the Studio panel. */
+export interface SteeringMessage {
+  readonly at: string;
+  readonly text: string;
+}
+/** The longest direction the Studio prompt accepts. */
+export const MAX_STEERING_CHARS = 1000;
+/** A competitor saved in Brand Brain, as the harness reads its ads. */
+export interface SavedCompetitor {
+  readonly name: string;
+  readonly type: "direct" | "substitute";
+  readonly domain: string | null;
+  readonly metaPageId: string | null;
+}
 export type HarnessContext = {
   brandId: string;
   brandName: string;
   product: { id: string; name: string; description: string };
   category?: string;
-  market?: string;
+  markets?: readonly string[];
   platforms?: readonly ("facebook" | "instagram")[];
   brandBrain: unknown;
+  /** The brand's saved competitors; the worker reloads them from Brand Brain on every execution. */
+  competitors?: readonly SavedCompetitor[];
+  /** Decoded viral TikToks from social spying; the worker reloads them on every execution. */
+  socialInsights?: readonly SocialInsightBrief[];
   priorResearch: unknown;
   leadModel: string;
   creativeModel: string;

@@ -6,6 +6,12 @@
       "sourceType": "github",
       "skillPath": "skills/beui/SKILL.md",
       "computedHash": "10abba234f8d6d74f6254caa0e52d00c270c42d96d350d3870bbd560dd645094"
+    },
+    "fun-isometric": {
+      "source": "kelvinkn17/skills",
+      "sourceType": "github",
+      "skillPath": "skills/fun-isometric/SKILL.md",
+      "computedHash": "46d46971ab74e89971e1ee61545e3514ac002bde0f0bc72fa2499e371a6cea2d"
     }
   }
 }

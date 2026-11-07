@@ -266,7 +266,7 @@ export default function BrandBusinessContext({
           placeholder={t(
             "e.g. Create clear, reassuring ads that show how our short workouts fit into everyday life. Avoid guilt and unrealistic promises.",
           )}
-          className="mt-2 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm font-normal outline-none focus:border-foreground disabled:opacity-50"
+          className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-3 py-2 text-sm font-normal outline-none focus:border-foreground disabled:opacity-50 dark:border-transparent dark:bg-[#1e1f23] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-zinc-600"
         />
       </label>
       {loadState}

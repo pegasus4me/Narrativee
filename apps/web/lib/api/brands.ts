@@ -7,6 +7,8 @@ export interface Brand {
   url: string | null;
   analysisId?: string | null;
   provisional: boolean;
+  /** Absent on a brand rebuilt from a legacy analysis, which is never spied on. */
+  competitorSpying?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -45,6 +47,12 @@ export const removeBrand = (id: string) =>
   }>(`/${encodeURIComponent(id)}`, { method: "DELETE" });
 export const getBrand = (id: string) =>
   request<Brand>(`/${encodeURIComponent(id)}`);
+/** Turns autopilot competitor spying on or off for a signed-in user's brand. */
+export const setCompetitorSpying = (id: string, competitorSpying: boolean) =>
+  request<{ competitorSpying: boolean }>(`/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ competitorSpying }),
+  });
 export const claimBrand = (id: string) =>
   request<Brand>(`/${encodeURIComponent(id)}/claim`, { method: "POST" });
 export const brandFromAnalysis = (id: string) =>

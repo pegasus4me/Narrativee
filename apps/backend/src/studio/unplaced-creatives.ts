@@ -7,6 +7,8 @@ export interface UnplacedAsset {
   readonly id: string;
   readonly projectId: string;
   readonly createdAt: Date;
+  /** Uploads and imported ad references sit in the project but are not creatives. */
+  readonly source: "generated" | "upload";
 }
 
 export interface AssistantMessage {
@@ -23,7 +25,7 @@ function deliveredNames(content: string): string[] | null {
 /**
  * Names generated images that never reached a canvas, from the delivery
  * message that followed them: the nth image before a delivery gets its nth
- * listed name. Assets with no later delivery (such as uploads) get none.
+ * listed name. Uploads and assets with no later delivery get none.
  */
 export function nameUnplacedCreatives(
   assets: readonly UnplacedAsset[],
@@ -40,7 +42,9 @@ export function nameUnplacedCreatives(
     );
   const assigned = new Map<AssistantMessage, number>();
   const names = new Map<string, string>();
-  for (const asset of [...assets].sort(
+  for (const asset of [...assets]
+    .filter(({ source }) => source === "generated")
+    .sort(
     (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
   )) {
     const delivery = deliveries.find(

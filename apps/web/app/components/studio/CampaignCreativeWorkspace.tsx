@@ -17,6 +17,9 @@ import {
 import AgentAvatarStack from "./AgentAvatarStack";
 import CreativeHarness from "./CreativeHarness";
 import CreativeCard from "./CreativeCard";
+import CreativeThumbnail from "./CreativeThumbnail";
+import StudioPanel from "./StudioPanel";
+import StudioPrompt from "./StudioPrompt";
 import { CreativePerformancePanel } from "./performance";
 
 export default function CampaignCreativeWorkspace({
@@ -40,6 +43,12 @@ export default function CampaignCreativeWorkspace({
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isStudioOpen, setIsStudioOpen] = useState(false);
+  // The creative the Studio prompt retouches; null means the prompt steers the research.
+  const [retouchedId, setRetouchedId] = useState<string | null>(null);
+  const retouched = creatives.find(({ id }) => id === retouchedId) ?? null;
+  // Bumped when a direction is sent, so the feed reloads the steered run at once.
+  const [studioRunVersion, setStudioRunVersion] = useState(0);
 
   useEffect(() => {
     if (!active?.id) return;
@@ -123,7 +132,8 @@ export default function CampaignCreativeWorkspace({
     }
   }
 
-  if (loading)
+  // Reloads keep the page (and an open Studio panel) mounted; only the first load blocks.
+  if (loading && !project)
     return (
       <div role="status" className="p-10 text-sm text-muted-foreground">
         {t("Loading creative…")}
@@ -137,7 +147,7 @@ export default function CampaignCreativeWorkspace({
     );
 
   return (
-    <div className="mx-auto flex min-h-full max-w-9xl flex-col gap-8 px-6 py-8 md:px-10">
+    <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-8 px-6 py-8 md:px-10">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
           <Link
@@ -240,7 +250,56 @@ export default function CampaignCreativeWorkspace({
         onActiveChange={setHarnessActive}
         onCreativesGenerated={() => setLibraryVersion((version) => version + 1)}
         showTeam
+        onOpenStudio={() => setIsStudioOpen(true)}
       />
+
+      <StudioPanel
+        isOpen={isStudioOpen}
+        title={project.title}
+        onClose={() => setIsStudioOpen(false)}
+        footer={
+          <StudioPrompt
+            projectId={project.id}
+            onSent={() => setStudioRunVersion((version) => version + 1)}
+            retouch={retouched}
+            onRetouched={() => setLibraryVersion((version) => version + 1)}
+            onClearRetouch={() => setRetouchedId(null)}
+          />
+        }
+      >
+        <CreativeHarness
+          reloadToken={studioRunVersion}
+          projectId={project.id}
+          productId={project.productId ?? null}
+          brandId={project.brandId ?? null}
+          mode="panel"
+          onCreativesGenerated={() =>
+            setLibraryVersion((version) => version + 1)
+          }
+        >
+          {creatives.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-base font-semibold">
+                {t("Generated creatives")}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {creatives.map((creative) => (
+                  <CreativeThumbnail
+                    key={creative.id}
+                    creative={creative}
+                    isSelected={creative.id === retouchedId}
+                    onSelect={() =>
+                      setRetouchedId((current) =>
+                        current === creative.id ? null : creative.id,
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </CreativeHarness>
+      </StudioPanel>
 
       {(project.brandId || active?.id) && (
         <CreativePerformancePanel

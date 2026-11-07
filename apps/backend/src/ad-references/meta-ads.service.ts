@@ -68,6 +68,7 @@ export async function searchMetaAds(
   input: {
     query: string;
     country: string;
+    countries?: readonly string[];
     cursor?: string;
     mediaType?: "ALL" | "IMAGE" | "VIDEO" | "MEME" | "NONE";
     publisherPlatforms?: string[];
@@ -85,7 +86,9 @@ export async function searchMetaAds(
     ...(input.pageIds?.length
       ? { search_page_ids: JSON.stringify(input.pageIds) }
       : { search_terms: input.query }),
-    ad_reached_countries: JSON.stringify([input.country]),
+    ad_reached_countries: JSON.stringify(
+      input.countries?.length ? input.countries : [input.country],
+    ),
     ad_type: "ALL",
     ad_active_status: "ACTIVE",
     media_type: input.mediaType ?? "ALL",

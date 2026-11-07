@@ -29,6 +29,8 @@ export type CreativeRun = {
   objective: string;
   productName: string;
   events: Array<{ at: string; message: string }>;
+  /** Directions the user sent from the Studio panel, oldest first. */
+  directions?: Array<{ at: string; text: string }>;
   sources: Array<{ url: string; title: string }>;
   competitorAds?: Array<{
     id: string;
@@ -148,6 +150,12 @@ export const launchCreativeHarness = (id: string) =>
   request<{ run: CreativeRun }>(id, "", {
     method: "POST",
     body: "{}",
+  });
+/** Sends a direction to the research: it starts, steers, resumes or reopens the run. */
+export const steerCreativeHarness = (id: string, text: string) =>
+  request<{ run: CreativeRun }>(id, "/message", {
+    method: "POST",
+    body: JSON.stringify({ text }),
   });
 export const controlCreativeHarness = (
   id: string,

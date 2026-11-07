@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useLanguage } from "@/app/components/providers/language-context";
 import {
   costPerPurchase,
@@ -11,6 +10,8 @@ import {
   useCreativePerformance,
 } from "@/app/components/studio/performance";
 import type { CreativePerformanceReport } from "@/lib/api/meta";
+import HomePerformanceEmptyState from "./HomePerformanceEmptyState";
+import { useMetaConnectionState } from "./use-meta-connection-state";
 
 const REPORT_DAYS = 30;
 const DAY_MS = 86_400_000;
@@ -38,6 +39,7 @@ export default function HomePerformanceOverview({
 }) {
   const { t } = useLanguage();
   const { report } = useCreativePerformance(brandId, BRAND_SCOPE, REPORT_DAYS);
+  const metaState = useMetaConnectionState(brandId);
   const totals = report?.totals;
   const hasData = Boolean(totals && totals.spend > 0);
   const currency = report?.currency ?? null;
@@ -96,24 +98,7 @@ export default function HomePerformanceOverview({
             currency={currency}
           />
         </div>
-        {!hasData && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <p className="text-sm font-medium">
-              {t("Your Meta results will show here")}
-            </p>
-            <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-              {t(
-                "Connect Meta Ads and run a campaign to see spend and revenue across all your campaigns.",
-              )}
-            </p>
-            <Link
-              href="/workspace/integrations"
-              className="mt-3 inline-flex items-center rounded-lg bg-foreground px-3.5 py-2 text-sm font-medium text-background hover:opacity-90"
-            >
-              {t("Connect Meta")}
-            </Link>
-          </div>
-        )}
+        {!hasData && <HomePerformanceEmptyState state={metaState} />}
       </div>
     </section>
   );
