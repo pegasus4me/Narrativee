@@ -26,6 +26,9 @@ export default function LandingFooter(): React.ReactNode {
             <Link className={LINK_CLASS} href="/meta-ad-sizes">
               {t("Meta ad sizes")}
             </Link>
+            <Link className={LINK_CLASS} href="/guides/pet-food-advertising">
+              {t("Pet food advertising guide")}
+            </Link>
             <Link className={LINK_CLASS} href="/privacy">
               {t("Privacy")}
             </Link>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import MarketingShell from "../components/commons/MarketingShell";
 import { PET_AD_BRANDS, PetAdBrandLinks, PetAdsCta } from "../components/pet-ads";
 
@@ -68,6 +69,13 @@ export default function PetAdsPage(): React.ReactNode {
             </div>
           ))}
         </div>
+        <p className="mt-6 text-[#525252]">
+          Selling dog or cat food? Read the{" "}
+          <Link href="/guides/pet-food-advertising" className="font-semibold text-[#171717] underline">
+            pet food advertising guide
+          </Link>
+          .
+        </p>
       </section>
       <PetAdsCta />
     </MarketingShell>
