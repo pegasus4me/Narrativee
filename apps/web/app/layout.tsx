@@ -42,11 +42,11 @@ const sfPro = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://narrativee.com"),
   title: {
-    default: "Narrativee | Meta ads for pet brands",
+    default: "Narrativee | Stop guessing which ads will work",
     template: "%s | Narrativee",
   },
   description:
-    "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category. No briefs, no chasing, no rounds of changes.",
+    "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
   alternates: { canonical: "/" },
   icons: {
     icon: { url: "/icon.png?v=eb971cce", type: "image/png" },
@@ -60,18 +60,18 @@ export const metadata: Metadata = {
         url: "/social-preview.png",
         width: 1200,
         height: 630,
-        alt: "Narrativee — Meta ads for pet brands",
+        alt: "Narrativee — Stop guessing which ads will work",
       },
     ],
-    title: "Narrativee | Meta ads for pet brands",
+    title: "Narrativee | Stop guessing which ads will work",
     description:
-      "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category.",
+      "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Narrativee | Meta ads for pet brands",
+    title: "Narrativee | Stop guessing which ads will work",
     description:
-      "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category.",
+      "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
     images: ["/social-preview.png"],
   },
 };

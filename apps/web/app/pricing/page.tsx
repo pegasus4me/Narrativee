@@ -4,11 +4,11 @@ import PricingContent from "./PricingContent";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Narrativee plans for pet brands: fresh Meta static ads every month, built from the pet ads already winning in your category.",
+    "Narrativee plans: fresh Meta static ads every month, built from the ads already winning in your market.",
   alternates: { canonical: "/pricing" },
   openGraph: {
     title: "Pricing | Narrativee",
-    description: "Fresh Meta ads for your pet brand, without the agency.",
+    description: "A creative strategist on autopilot: Meta ads built on what already works.",
     url: "/pricing",
   },
 };

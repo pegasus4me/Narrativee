@@ -2,19 +2,17 @@
 
 import { useLanguage } from "../providers/language-context";
 
-// Pet owners come first: the main page speaks to pet brands for now.
+// Offered only to brands that already saved one of these, so their saved choice still shows.
+const LEGACY_PET_OPTIONS: readonly string[] = [
+  "Dog owners",
+  "Cat owners",
+  "Dog and cat owners",
+  "New puppy or kitten owners",
+  "Owners of senior pets",
+  "Health-focused pet parents",
+];
+
 const categoryGroups = [
-  {
-    label: "Pet owners",
-    options: [
-      "Dog owners",
-      "Cat owners",
-      "Dog and cat owners",
-      "New puppy or kitten owners",
-      "Owners of senior pets",
-      "Health-focused pet parents",
-    ],
-  },
   {
     label: "Demographics",
     options: [
@@ -69,6 +67,9 @@ export default function CustomerCategorySelect({
           {t("Select a customer category")}
         </option>
         <option value="Broad audience">{t("Broad audience")}</option>
+        {LEGACY_PET_OPTIONS.includes(value) && (
+          <option value={value}>{t(value)}</option>
+        )}
         {categoryGroups.map(({ label, options }) => (
           <optgroup key={label} label={t(label)}>
             {options.map((option) => (

@@ -16,7 +16,7 @@ const STRUCTURED_DATA = {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description:
-        "Fresh Meta static ads for pet brands, built from the pet ads already winning in your category.",
+        "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
       publisher: { "@id": "https://narrativee.com/#organization" },
     },
   ],

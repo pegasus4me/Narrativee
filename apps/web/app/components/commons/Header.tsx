@@ -10,20 +10,41 @@ import { usePostHog } from "posthog-js/react";
 import { buttonVariants } from "@/components/ui/button";
 import { useLanguage } from "../providers/language-context";
 
-export default function Header() {
+// Matches the header's rendered height, so the style switches when the dark section leaves the area under it.
+const HEADER_HEIGHT_PX = 76;
+
+/** Public site header. With `darkOverSectionId`, it uses its dark style while that section is under it. */
+export default function Header({
+  darkOverSectionId,
+}: {
+  darkOverSectionId?: string;
+} = {}): React.ReactNode {
   const ph = usePostHog();
   const { language, setLanguage, t } = useLanguage();
   const [stuck, setStuck] = useState(false);
+  const [isOverDark, setIsOverDark] = useState(Boolean(darkOverSectionId));
 
   useEffect(() => {
-    const handleScroll = () => setStuck(window.scrollY > 20);
+    const handleScroll = () => {
+      setStuck(window.scrollY > 20);
+      if (!darkOverSectionId) return;
+      const section = document.getElementById(darkOverSectionId);
+      setIsOverDark(
+        section
+          ? section.getBoundingClientRect().bottom > HEADER_HEIGHT_PX
+          : false,
+      );
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [darkOverSectionId]);
 
   return (
-    <header data-stuck={stuck} className="sticky top-0 z-50 w-full px-4 pb-3">
+    <header
+      data-stuck={stuck}
+      className={`sticky top-0 z-50 w-full px-4 pb-3 ${isOverDark ? "dark" : ""}`}
+    >
       {/* Masked so the blur fades out downward instead of ending on a hard edge. */}
       <div
         aria-hidden="true"

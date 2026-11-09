@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Header from "./components/commons/Header";
 import {
-  AdWall,
+  HeroBackdrop,
   HowItWorks,
   LandingFooter,
   StartCreatingLink,
@@ -14,38 +13,33 @@ import { useLanguage } from "./components/providers/language-context";
 export default function Home(): React.ReactNode {
   const { t } = useLanguage();
   return (
-    <div className="dark min-h-dvh overflow-x-clip bg-[#0a0a0b] text-white [color-scheme:dark] font-sans antialiased">
-      <Header />
-      {/* Pulled up by the header's height so the photo starts under the transparent header. */}
-      <div className="relative -mt-[76px]">
-        <Image
-          src="/landing/hero-cat-shelf.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[center_20%]"
-        />
-        {/* Darkens the photo for the white text, then fades into the page black so there is no hard edge. */}
+    <div className="min-h-dvh overflow-x-clip bg-white text-[#171717] font-sans antialiased">
+      <Header darkOverSectionId="hero" />
+      {/* Only the hero is dark; it is pulled up by the header's height so it starts under the transparent header. */}
+      <div
+        id="hero"
+        className="dark relative -mt-[76px] bg-[#0a0a0b] text-white [color-scheme:dark]"
+      >
+        {/* A faint grid behind the headline, masked so it fades out before the edges and the next section. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/25 to-[#0a0a0b]"
+          className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_75%_at_50%_35%,black,transparent)]"
         />
+        <HeroBackdrop />
         <section
           id="top"
-          className="relative mx-auto flex w-[calc(100%-48px)] max-w-[1200px] flex-col items-start pb-16 pt-[124px] text-left md:pb-24 md:pt-[140px]"
+          className="relative mx-auto flex w-[calc(100%-48px)] max-w-[1200px] flex-col items-center pb-16 pt-[140px] text-center md:pb-24 md:pt-[172px]"
           aria-labelledby="hero-title"
         >
-          {/* Kept to the left half so the cat on the right of the photo stays visible. */}
           <h1
             id="hero-title"
-            className="m-0 max-w-[min(600px,100%)] text-[clamp(2.75rem,4.8vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.045em] md:max-w-[min(600px,50vw)]"
+            className="m-0 max-w-[860px] text-[clamp(2.75rem,5.6vw,5rem)] font-semibold leading-[1.05] tracking-[-0.045em]"
           >
-            {t("Create memorable ads for your pet brand")}
+            {t("Stop guessing which ads will work")}
           </h1>
-          <p className="mt-6 max-w-[540px] text-[19px] font-semibold tracking-[-0.025em] text-[#525252] dark:text-zinc-400 md:text-[23px]">
+          <p className="mt-6 max-w-[680px] text-[18px] font-medium leading-[1.45] tracking-[-0.02em] text-zinc-400 md:text-[21px]">
             {t(
-              "On-brand ads built from the pet ads already winning in your category. No briefs, no chasing, no rounds of changes.",
+              "Your market is saturated and most ad tests lose money. Narrativee finds the ads your competitors keep running because they pay, shows you why they work, and builds the strategy for your version around your brand and voice.",
             )}
           </p>
           <div id="start" className="mt-8 w-full max-w-[540px]">
@@ -59,7 +53,7 @@ export default function Home(): React.ReactNode {
           </div>
         </section>
       </div>
-      <AdWall />
+      {/* The ad strip is off until we have example ads from non-pet brands; add <AdWall /> back here then. */}
       <main className="mx-auto w-[calc(100%-48px)] max-w-[1040px]">
         <WalkthroughVideo />
         <HowItWorks />

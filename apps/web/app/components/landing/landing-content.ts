@@ -149,24 +149,24 @@ export const WORKFLOW_STEPS = [
   {
     sticker: brandBrain,
     title: "Your brand, learned in seconds",
-    copy: "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.",
+    copy: "Drop your website. Your agents learn your products, from bestsellers to new launches, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.",
     visual: { kind: "brand-activity" },
   },
   {
     sticker: research,
-    title: "Know which pet ads already sell",
-    copy: "Your agents study the pet brands in your category in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.",
+    title: "Know which ads already sell in your market",
+    copy: "Your agents study the brands you compete with in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.",
     visual: { kind: "research-activity" },
   },
   {
     sticker: ideation,
     title: "Get angles with a reason to work",
-    copy: "Your agents turn that research into 3 to 5 angles for your products, each linked to the pet ads it came from. Approve the ones you like in one tap.",
+    copy: "Your agents turn that research into 3 to 5 angles for your products, each linked to the competitor ads it came from. Approve the ones you like in one tap.",
     visual: { kind: "angle-proposals" },
   },
   {
     sticker: create,
-    title: "Pet ads in your brand, ready to launch",
+    title: "Ads in your brand, ready to launch",
     copy: "Every approved angle becomes static ads in your colors, fonts and tone, in every Meta format, with the ad copy written.",
     visual: { kind: "ad-formats" },
   },
@@ -183,7 +183,7 @@ export const RESEARCH_ACTIVITY: readonly ActivityLine[] = [
   { agent: "atlas", text: "Atlas is working on your direction" },
   {
     agent: "atlas",
-    text: "Searching Meta ads for pet brands in your category",
+    text: "Searching Meta ads from the brands in your category",
   },
   {
     agent: "atlas",
@@ -203,11 +203,11 @@ export const RESEARCH_ACTIVITY: readonly ActivityLine[] = [
 
 /** The feed shown in step 1: what the agents learn from a website. Illustrative, not a real brand. */
 export const BRAND_ACTIVITY: readonly ActivityLine[] = [
-  { agent: "atlas", text: "Reading yourpetbrand.com" },
-  { agent: "atlas", text: "Found 12 products, from treats to toys" },
+  { agent: "atlas", text: "Reading yourbrand.com" },
+  { agent: "atlas", text: "Found 12 products, from bestsellers to new launches" },
   { agent: "milo", text: "Learned your logo, colors and fonts" },
-  { agent: "milo", text: "Learned your tone: warm, playful, vet-approved" },
-  { agent: "atlas", text: "Found 4 competing pet brands" },
+  { agent: "milo", text: "Learned your tone: warm, playful, expert" },
+  { agent: "atlas", text: "Found 4 competing brands" },
   { agent: "atlas", text: "Read 38 customer reviews" },
   {
     agent: "atlas",

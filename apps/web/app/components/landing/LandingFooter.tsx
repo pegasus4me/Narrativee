@@ -11,7 +11,7 @@ export default function LandingFooter(): React.ReactNode {
       <div className="mx-auto w-[calc(100%-48px)] max-w-[1504px]">
         <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6 text-[15px] text-[#747474]">
           <p className="m-0 max-w-[320px] text-[#525252] dark:text-zinc-400">
-            {t("Ads for pet brands, made by AI agents.")}
+            {t("Ads built on what already works, made by AI agents.")}
           </p>
           <nav
             aria-label={t("Footer")}
@@ -19,9 +19,6 @@ export default function LandingFooter(): React.ReactNode {
           >
             <Link className={LINK_CLASS} href="/pricing">
               {t("Pricing")}
-            </Link>
-            <Link className={LINK_CLASS} href="/pet-ads">
-              {t("Pet ad examples")}
             </Link>
             <Link className={LINK_CLASS} href="/meta-ad-sizes">
               {t("Meta ad sizes")}

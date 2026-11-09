@@ -28,7 +28,7 @@ export default function HowItWorks(): React.ReactNode {
     >
       <SectionHeading
         id="how-it-works-title"
-        title="Your pet brand's ad workflow, run by AI agents"
+        title="Your brand's ad workflow, run by AI agents"
         subtitle="From the first competitor ad to the last ROAS number, in one place."
       />
       <ol

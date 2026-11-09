@@ -548,8 +548,8 @@ const french: Record<string, string> = {
   "From 5 competitor ads": "Issu de 5 pubs concurrentes",
   "From 2 competitor ads": "Issu de 2 pubs concurrentes",
   Approve: "Approuver",
-  "Ads for pet brands, made by AI agents.":
-    "Des pubs pour marques animalières, créées par des agents IA.",
+  "Ads built on what already works, made by AI agents.":
+    "Des pubs construites sur ce qui marche déjà, créées par des agents IA.",
   "See it in action": "Voyez-le en action",
   "Set the goal. Your agents do the rest.":
     "Fixez l’objectif. Vos agents font le reste.",
@@ -557,13 +557,13 @@ const french: Record<string, string> = {
     "Créez une campagne, puis lancez vos agents pour rechercher, planifier et créer les pubs.",
   "Walkthrough: creating a campaign and launching your agents":
     "Démonstration : créer une campagne et lancer vos agents",
-  "Reading yourpetbrand.com": "Lecture de yourpetbrand.com",
-  "Found 12 products, from treats to toys":
-    "12 produits trouvés, des friandises aux jouets",
+  "Reading yourbrand.com": "Lecture de yourbrand.com",
+  "Found 12 products, from bestsellers to new launches":
+    "12 produits trouvés, des best-sellers aux nouveautés",
   "Learned your logo, colors and fonts": "Logo, couleurs et polices appris",
-  "Learned your tone: warm, playful, vet-approved":
-    "Ton appris : chaleureux, ludique, approuvé par les vétos",
-  "Found 4 competing pet brands": "4 marques animalières concurrentes trouvées",
+  "Learned your tone: warm, playful, expert":
+    "Ton appris : chaleureux, ludique, expert",
+  "Found 4 competing brands": "4 marques concurrentes trouvées",
   "Read 38 customer reviews": "38 avis clients lus",
   "Your Brand Brain is ready, every ad will follow it":
     "Votre Brand Brain est prêt, chaque pub le suivra",
@@ -579,8 +579,8 @@ const french: Record<string, string> = {
     "Rédaction de 3 nouvelles variantes de votre gagnante",
   "Your next angles will build on what worked":
     "Vos prochains angles s’appuieront sur ce qui a marché",
-  "Searching Meta ads for pet brands in your category":
-    "Recherche de pubs Meta de marques pour animaux dans votre catégorie",
+  "Searching Meta ads from the brands in your category":
+    "Recherche de pubs Meta des marques de votre catégorie",
   "Verified 8 relevant competitor ads from 3 advertisers":
     "8 pubs concurrentes pertinentes vérifiées chez 3 annonceurs",
   "Condensing research to fit the model's context":
@@ -673,22 +673,22 @@ const french: Record<string, string> = {
     "En vous connectant à Narrativee, vous acceptez notre",
   "By creating an account, you agree to our":
     "En créant un compte, vous acceptez notre",
-  "Create memorable ads for your pet brand":
-    "Créez des publicités mémorables pour votre marque pour animaux",
-  "On-brand ads built from the pet ads already winning in your category. No briefs, no chasing, no rounds of changes.":
-    "Des publicités à votre image, construites à partir des pubs pour animaux qui gagnent déjà dans votre catégorie. Sans brief, sans relances, sans allers-retours.",
-  "Your pet brand's ad workflow, run by AI agents":
-    "Tout le workflow publicitaire de votre marque pour animaux, géré par des agents IA",
-  "Drop your website. Your agents learn your products, from treats to toys, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.":
-    "Entrez votre site. Vos agents apprennent vos produits, des friandises aux jouets, ainsi que vos packshots, couleurs, polices et ton, dans un Brand Brain que chaque publicité respecte.",
-  "Know which pet ads already sell":
-    "Sachez quelles pubs pour animaux vendent déjà",
-  "Your agents study the pet brands in your category in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.":
-    "Vos agents étudient les marques pour animaux de votre catégorie dans la Meta Ad Library : les pubs qui touchent le plus de monde et tournent le plus longtemps, pour partir de ce qui marche déjà.",
-  "Your agents turn that research into 3 to 5 angles for your products, each linked to the pet ads it came from. Approve the ones you like in one tap.":
-    "Vos agents transforment cette recherche en 3 à 5 angles pour vos produits, chacun relié aux pubs pour animaux dont il vient. Validez ceux qui vous plaisent en un clic.",
-  "Pet ads in your brand, ready to launch":
-    "Des pubs pour animaux à votre image, prêtes à lancer",
+  "Stop guessing which ads will work":
+    "Arrêtez de deviner quelles pubs vont marcher",
+  "Your market is saturated and most ad tests lose money. Narrativee finds the ads your competitors keep running because they pay, shows you why they work, and builds the strategy for your version around your brand and voice.":
+    "Votre marché est saturé et la plupart des tests de pubs perdent de l’argent. Narrativee trouve les pubs que vos concurrents gardent parce qu’elles rapportent, vous montre pourquoi elles marchent et construit la stratégie de votre version autour de votre marque et de votre ton.",
+  "Your brand's ad workflow, run by AI agents":
+    "Tout le workflow publicitaire de votre marque, géré par des agents IA",
+  "Drop your website. Your agents learn your products, from bestsellers to new launches, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.":
+    "Entrez votre site. Vos agents apprennent vos produits, des best-sellers aux nouveautés, ainsi que vos packshots, couleurs, polices et ton, dans un Brand Brain que chaque publicité respecte.",
+  "Know which ads already sell in your market":
+    "Sachez quelles pubs vendent déjà dans votre marché",
+  "Your agents study the brands you compete with in the Meta Ad Library: the ads that reach the most people and run the longest, so you start from what already works.":
+    "Vos agents étudient vos concurrents dans la Meta Ad Library : les pubs qui touchent le plus de monde et tournent le plus longtemps, pour partir de ce qui marche déjà.",
+  "Your agents turn that research into 3 to 5 angles for your products, each linked to the competitor ads it came from. Approve the ones you like in one tap.":
+    "Vos agents transforment cette recherche en 3 à 5 angles pour vos produits, chacun relié aux pubs concurrentes dont il vient. Validez ceux qui vous plaisent en un clic.",
+  "Ads in your brand, ready to launch":
+    "Des pubs à votre image, prêtes à lancer",
   "Every approved angle becomes static ads in your colors, fonts and tone, in every Meta format, with the ad copy written.":
     "Chaque angle validé devient des publicités statiques à vos couleurs, avec vos polices et votre ton, dans tous les formats Meta, avec le texte rédigé.",
   "Built on the pet ads already winning":
