@@ -59,6 +59,7 @@ export default function OnboardingPage() {
   const params = useSearchParams();
   const websiteParam = params.get("website") ?? "";
   const restartOnboarding = params.get("restart") === "true";
+  const isAddingBrand = params.get("new") === "true";
   const [step, setStep] = useState(1);
   const [workspaceType, setWorkspaceType] = useState<WorkspaceType | null>(
     null,
@@ -99,8 +100,9 @@ export default function OnboardingPage() {
             brands.length > 0 && !websiteParam && !restartOnboarding ? 4 : 3,
           );
         }
+        // Adding another brand starts from an empty brand step instead of the first brand.
         setItems((current) =>
-          brands.slice(0, 1).map((brand) => {
+          (isAddingBrand ? [] : brands.slice(0, 1)).map((brand) => {
             const existing = current.find(
               (item) =>
                 item.brand.id === brand.id &&
@@ -121,7 +123,7 @@ export default function OnboardingPage() {
     return () => {
       mounted = false;
     };
-  }, [router, websiteParam, restartOnboarding]);
+  }, [router, websiteParam, restartOnboarding, isAddingBrand]);
 
   const analysisKey = items
     .map(({ brand }) => `${brand.id}:${brand.analysisId ?? ""}`)

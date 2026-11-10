@@ -257,6 +257,13 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
                     </button>
                   </div>
                 ))}
+                <Link
+                  href="/workspace/onboarding?restart=true&new=true"
+                  onClick={() => setOpen(false)}
+                  className="mt-1 block rounded-lg px-2 py-2 text-sm text-ink hover:bg-hover-2"
+                >
+                  {t("+ Add a brand")}
+                </Link>
               </>
             )}
           </div>,
