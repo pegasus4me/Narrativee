@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import localFont from "next/font/local";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import { Toaster } from "sonner";
@@ -7,6 +8,11 @@ import { PostHogProvider } from "./components/providers/PostHogProvider";
 import { QueryProvider } from "./components/providers/QueryProvider";
 import { LanguageProvider } from "./components/providers/LanguageProvider";
 import StructuredData from "./components/commons/StructuredData";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+});
 
 const geistMono = localFont({
   src: "./fonts/GeistMonoVF.woff",
@@ -83,7 +89,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body
-        className={`${geistMono.variable} ${sfPro.variable}`}
+        className={`${geist.variable} ${geistMono.variable} ${sfPro.variable}`}
         suppressHydrationWarning
       >
         <StructuredData />

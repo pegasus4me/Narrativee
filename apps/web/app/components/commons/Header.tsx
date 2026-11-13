@@ -10,6 +10,12 @@ import { usePostHog } from "posthog-js/react";
 import { buttonVariants } from "@/components/ui/button";
 import { useLanguage } from "../providers/language-context";
 
+const HEADER_LINKS = [
+  { label: "Pricing", href: "/pricing" },
+  { label: "Meta ad sizes", href: "/meta-ad-sizes" },
+  { label: "How it works", href: "/#how-it-works" },
+] as const;
+
 // Matches the header's rendered height, so the style switches when the dark section leaves the area under it.
 const HEADER_HEIGHT_PX = 76;
 
@@ -51,9 +57,24 @@ export default function Header({
         className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/80 to-white/0 dark:from-[#0a0a0b]/80 dark:to-[#0a0a0b]/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${stuck ? "opacity-100" : "opacity-0"}`}
       />
       <div
-        className={`mx-auto grid w-full max-w-[1504px] grid-cols-[1fr_auto] items-center gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] dark:text-zinc-200 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}
+        className={`mx-auto grid w-full max-w-[1504px] grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr] gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] dark:text-zinc-200 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}
       >
         <BrandLogo className="ml-2 lg:ml-0" />
+
+        <nav
+          aria-label={t("Main")}
+          className="hidden items-center gap-8 font-semibold md:flex"
+        >
+          {HEADER_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="transition-colors hover:text-black/60 dark:hover:text-white/70"
+            >
+              {t(link.label)}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex h-10 items-center justify-self-end gap-3">
           <label

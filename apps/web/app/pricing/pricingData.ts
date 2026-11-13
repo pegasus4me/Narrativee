@@ -17,8 +17,6 @@ export const pricingPlans = [
       "1 seat included",
       "A Brand Brain built from your website",
       "AI creative team in the Studio",
-      "Ads and posts in square, portrait and landscape",
-      "Meta ad copy written with every visual",
       "Competitor ad research from the Meta Ad Library",
       "Learns from the top-performing ads in your market",
       "Meta ad results tracked per creative",

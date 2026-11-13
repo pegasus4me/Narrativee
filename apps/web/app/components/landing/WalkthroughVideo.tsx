@@ -1,5 +1,4 @@
 import { useLanguage } from "../providers/language-context";
-import SectionHeading from "./SectionHeading";
 import { WIDE_BLOCK_CLASS } from "./wide-block";
 
 const VIDEO_SRC = "/landing/walkthrough.mp4";
@@ -11,11 +10,12 @@ export default function WalkthroughVideo(): React.ReactNode {
 
   return (
     <section aria-labelledby="walkthrough-title" className="py-20 md:py-28">
-      <SectionHeading
+      <h2
         id="walkthrough-title"
-        title="Set the goal. Your agents do the rest."
-        subtitle="Create a campaign, then launch your agents to research, plan and make the ads."
-      />
+        className={`m-0 mb-14 text-center text-[48px] font-medium leading-[1.05] tracking-[-0.04em] md:mb-20 md:text-[88px] ${WIDE_BLOCK_CLASS}`}
+      >
+        {t("Set the goal. Your agents do the rest.")}
+      </h2>
       <video
         controls
         playsInline
@@ -24,7 +24,7 @@ export default function WalkthroughVideo(): React.ReactNode {
         aria-label={t(
           "Walkthrough: creating a campaign and launching your agents",
         )}
-        className={`mt-14 aspect-[1600/956] rounded-3xl bg-black md:mt-20 ${WIDE_BLOCK_CLASS}`}
+        className={`aspect-[1600/956] rounded-3xl bg-black ${WIDE_BLOCK_CLASS}`}
       >
         <source src={VIDEO_SRC} type="video/mp4" />
       </video>

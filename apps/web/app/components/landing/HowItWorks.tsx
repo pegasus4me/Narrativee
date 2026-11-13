@@ -1,6 +1,5 @@
 import { useLanguage } from "../providers/language-context";
 import StepVisualView from "./StepVisualView";
-import SectionHeading from "./SectionHeading";
 import { WIDE_BLOCK_CLASS } from "./wide-block";
 import { WORKFLOW_STEPS } from "./landing-content";
 import { Sticker } from "./stickers/Sticker";
@@ -23,16 +22,11 @@ export default function HowItWorks(): React.ReactNode {
   return (
     <section
       id="how-it-works"
-      aria-labelledby="how-it-works-title"
-      className="scroll-mt-24 py-20 md:py-28"
+      aria-label={t("Your brand's ad workflow, run by AI agents")}
+      className="scroll-mt-24 pb-20 md:pb-28"
     >
-      <SectionHeading
-        id="how-it-works-title"
-        title="Your brand's ad workflow, run by AI agents"
-        subtitle="From the first competitor ad to the last ROAS number, in one place."
-      />
       <ol
-        className={`m-0 mt-14 grid list-none grid-cols-1 gap-4 p-0 md:mt-20 md:grid-cols-6 md:gap-5 ${WIDE_BLOCK_CLASS}`}
+        className={`m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-6 md:gap-5 ${WIDE_BLOCK_CLASS}`}
       >
         {WORKFLOW_STEPS.map((step, index) => (
           <li

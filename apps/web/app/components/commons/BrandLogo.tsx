@@ -17,7 +17,7 @@ export default function BrandLogo({
     >
       <span
         aria-hidden="true"
-        className={`aspect-[623/408] shrink-0 bg-tertiary ${compact ? "w-7" : "w-8 lg:w-10"}`}
+        className={`aspect-[623/408] shrink-0 bg-current ${compact ? "w-7" : "w-8 lg:w-10"}`}
         style={{
           mask: "url(/narrativee-mark.svg) center / contain no-repeat",
         }}

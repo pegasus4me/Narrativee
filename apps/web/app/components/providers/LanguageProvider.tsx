@@ -7,6 +7,7 @@ import { LanguageContext, type AppLanguage } from "./language-context";
 const french: Record<string, string> = {
   "Pet ad examples": "Exemples de pubs pour animaux",
   "Meta ad sizes": "Formats des pubs Meta",
+  "Main": "Principal",
   "Where will you run this campaign?":
     "Où souhaitez-vous diffuser cette campagne ?",
   "Select one platform.": "Sélectionnez une plateforme.",
@@ -675,8 +676,10 @@ const french: Record<string, string> = {
     "En créant un compte, vous acceptez notre",
   "Stop guessing which ads will work":
     "Arrêtez de deviner quelles pubs vont marcher",
-  "Your market is saturated and most ad tests lose money. Narrativee finds the ads your competitors keep running because they pay, shows you why they work, and builds the strategy for your version around your brand and voice.":
-    "Votre marché est saturé et la plupart des tests de pubs perdent de l’argent. Narrativee trouve les pubs que vos concurrents gardent parce qu’elles rapportent, vous montre pourquoi elles marchent et construit la stratégie de votre version autour de votre marque et de votre ton.",
+  "Most ad tests lose money. Narrativee finds the ads your competitors keep running, shows why they work, and builds your version around your brand.":
+    "La plupart des tests de pubs perdent de l’argent. Narrativee trouve les pubs que vos concurrents gardent, montre pourquoi elles marchent et construit votre version autour de votre marque.",
+  "Narrativee keeps watching your competitors’ Meta ads, spots the ones that stay live because they pay, and makes your version of them, each with the reason it should work.":
+    "Narrativee surveille en continu les pubs Meta de vos concurrents, repère celles qui restent actives parce qu’elles rapportent, et crée votre version de chacune, avec la raison pour laquelle elle devrait marcher.",
   "Your brand's ad workflow, run by AI agents":
     "Tout le workflow publicitaire de votre marque, géré par des agents IA",
   "Drop your website. Your agents learn your products, from bestsellers to new launches, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.":
@@ -930,10 +933,6 @@ const french: Record<string, string> = {
   "A Brand Brain built from your website":
     "Un Brand Brain construit à partir de votre site",
   "AI creative team in the Studio": "Une équipe créative IA dans le Studio",
-  "Ads and posts in square, portrait and landscape":
-    "Publicités et publications en carré, portrait et paysage",
-  "Meta ad copy written with every visual":
-    "Textes d’annonce Meta rédigés avec chaque visuel",
   "Competitor ad research from the Meta Ad Library":
     "Recherche des publicités concurrentes dans la bibliothèque Meta",
   "Learns from the top-performing ads in your market":
