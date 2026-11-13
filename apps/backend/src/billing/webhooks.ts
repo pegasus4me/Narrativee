@@ -156,7 +156,7 @@ export async function syncSubscriptionForCustomer(
     }
   }
 
-  // Handle active 7-day Stripe trial
+  // Handle active Stripe trial
   if (
     subscription.status === "trialing" &&
     subscription.trial_end &&

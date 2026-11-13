@@ -2,6 +2,7 @@
 
 import Header from "./components/commons/Header";
 import { WIDE_BLOCK_CLASS } from "./components/landing/wide-block";
+import PricingComparison from "./pricing/PricingComparison";
 import { useLanguage } from "./components/providers/language-context";
 import {
   HeroDots,
@@ -44,6 +45,7 @@ export default function Home(): React.ReactNode {
           </div>
         </section>
         <HowItWorks />
+        <PricingComparison className={WIDE_BLOCK_CLASS} isLarge />
         <WalkthroughVideo />
       </main>
     </div>

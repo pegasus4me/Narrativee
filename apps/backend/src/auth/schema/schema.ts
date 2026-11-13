@@ -44,7 +44,7 @@ export const user = pgTable(
       .default(400)
       .notNull(),
     trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }).default(
-      sql`now() + interval '168 hours'`,
+      sql`now() + interval '336 hours'`,
     ),
   },
   (table) => [
@@ -124,6 +124,23 @@ export const waitlistEntry = pgTable("waitlist_entry", {
   surveyFounderConversation: boolean("survey_founder_conversation"),
   surveyCompletedAt: timestamp("survey_completed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+/** The email of an account that ran the full competitor ad check, with what it last checked. */
+export const adCheckLead = pgTable("ad_check_lead", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  email: text("email").notNull().unique(),
+  /** The brand site the account last checked. */
+  url: text("url").notNull().default(""),
+  competitors: jsonb("competitors").$type<string[]>().notNull(),
+  country: text("country").notNull(),
+  runs: integer("runs").notNull().default(1),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  lastRunAt: timestamp("last_run_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
 });

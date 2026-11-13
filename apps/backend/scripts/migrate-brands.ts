@@ -75,6 +75,7 @@ async function main() {
       "0040_studio_asset_source.sql",
       "0041_competitor_spying.sql",
       "0042_social_spying.sql",
+      "0043_ad_check_lead.sql",
     ]) {
       await connection.query(await readFile(`drizzle/${name}`, "utf8"));
     }

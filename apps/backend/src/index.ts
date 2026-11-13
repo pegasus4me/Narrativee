@@ -21,6 +21,7 @@ import { health } from "./health";
 import { metaRouter } from "./meta/meta.routes";
 import { adminRouter } from "./admin/admin.routes";
 import { petAdGalleryRouter } from "./pet-ad-gallery";
+import { adCheckRouter } from "./ad-check";
 import { recoverInterruptedScans } from "./analysis/analysis.recovery";
 
 const app = express();
@@ -61,6 +62,7 @@ app.use("/api/billing", billingRouter);
 app.use("/api/meta", metaRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/public/pet-ads", petAdGalleryRouter);
+app.use("/api/public/ad-check", adCheckRouter);
 let recovering = false;
 const recovery = setInterval(async () => {
   if (recovering) return;

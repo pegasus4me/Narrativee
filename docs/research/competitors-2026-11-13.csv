@@ -1,0 +1,25 @@
+Catégorie,Concurrent,Site,Ce qu'il fait,Étape de ta boucle couverte,Menace,Prix (à remplir),Cible (à vérifier),Notes
+Alternative réelle,Freelance (Upwork / Fiverr),upwork.com,Crée les pubs à la demande,Créas,Haute,,,Point de comparaison du client ; lent et n'explique pas pourquoi
+Alternative réelle,Agence créa DTC,,Stratégie + créas,Veille + angles + créas,Haute,,,Même client avec un budget plus élevé
+Alternative réelle,Superside,superside.com,Créa à la demande,Créas,Moyenne,,,Volume sans stratégie
+Alternative réelle,Design Pickle,designpickle.com,Créa à la demande,Créas,Moyenne,,,Volume sans stratégie
+Alternative réelle,Kimp,kimp.io,Créa à la demande,Créas,Faible,,,Volume sans stratégie
+Alternative réelle,ChatGPT / Claude / Gemini,,Le fondateur génère lui-même,Créas,Haute,,,Ta valeur doit venir de la veille et de la justification
+Direct,Fastlane,usefastlane.ai,Même workflow que Narrativee,Veille + angles + créas,Haute,,,Devant toi selon ta note du 28 octobre ; vérifier prix et vidéo
+Direct,Atria,,Bibliothèque de pubs + assistant IA stratégie,Veille + angles,Haute,,,Plutôt un outil à piloter
+Direct,Foreplay,foreplay.co,Veille pubs concurrentes + briefs,Veille + briefs,Moyenne,,,Ne livre pas les créas
+Direct,Motion,motionapp.com,Analytics créatifs,Résultats,Moyenne,,Dépense plus haute que 5-50k$/mois ?,
+Veille seule,Meta Ad Library,facebook.com/ads/library,Base officielle gratuite,Veille,Faible,Gratuit,,Ton /competitor-ad-check s'appuie dessus
+Veille seule,Minea,minea.co,Base de pubs,Veille,Faible,,Dropshippers,
+Veille seule,BigSpy,bigspy.com,Base de pubs,Veille,Faible,,Dropshippers,
+Veille seule,AdSpy,adspy.com,Base de pubs,Veille,Faible,,,
+Générateur IA,AdCreative.ai,adcreative.ai,Pubs en volume,Créas,Moyenne,,,Génération devenue banale
+Générateur IA,Pencil,trypencil.com,Pubs IA + prédiction de perf,Créas,Moyenne,,,
+Générateur IA,Predis,predis.ai,Pubs et posts IA,Créas,Faible,,,
+Générateur IA,Arcads,arcads.ai,Vidéo UGC IA,Créas vidéo,Moyenne,,,Compte si tu passes à la vidéo
+Générateur IA,Creatify,creatify.ai,Vidéo pub IA,Créas vidéo,Moyenne,,,Compte si tu passes à la vidéo
+Générateur IA,Billo,billo.app,Marketplace créateurs UGC,Créas vidéo,Faible,,,Indirect
+Générateur IA,Insense,insense.pro,Marketplace créateurs UGC,Créas vidéo,Faible,,,Indirect
+Résultats,Segwise,segwise.ai,Analytics des pubs lancées,Résultats,Faible,,,Ta phase 2 n'est pas construite
+Résultats,Triple Whale,triplewhale.com,Analytics e-commerce,Résultats,Faible,,,
+Résultats,Madgicx,madgicx.com,Optimisation Meta,Résultats,Faible,,,

@@ -21,12 +21,12 @@ async function main() {
       const price = await stripe.prices.create(
         {
           product: product.id,
-          currency: "eur",
+          currency: "usd",
           unit_amount: plans[plan][interval],
           recurring: { interval: interval === "monthly" ? "month" : "year" },
           metadata: { narrativee_plan: plan, narrativee_interval: interval },
         },
-        { idempotencyKey: `narrativee-v1-price-${plan}-${interval}` },
+        { idempotencyKey: `narrativee-v2-price-${plan}-${interval}` },
       );
       settings[`STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`] =
         price.id;

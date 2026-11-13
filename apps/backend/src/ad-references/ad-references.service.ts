@@ -59,6 +59,7 @@ const resultsSchema = z.object({
 const companyResultsSchema = z.object({
   success: z.literal(true),
   results: z.array(z.unknown()),
+  cursor: z.string().nullish(),
 });
 // Catalog ads carry a "{{product.brand}}" placeholder as body; their real copy is on the cards.
 const TEMPLATE_TEXT = /\{\{[^}]*\}\}/;
@@ -127,13 +128,23 @@ export async function searchCompanyAds(
   pageId: string,
   apiKey: string,
 ): Promise<AdReference[]> {
+  return (await searchCompanyAdsPage(pageId, apiKey)).items;
+}
+
+/** One result page of a Meta page's active ads, with the cursor to the next page when there is one. */
+export async function searchCompanyAdsPage(
+  pageId: string,
+  apiKey: string,
+  options: { readonly country?: string; readonly cursor?: string } = {},
+): Promise<{ items: AdReference[]; cursor: string | null }> {
   const url = new URL(
     "https://api.scrapecreators.com/v1/facebook/adLibrary/company/ads",
   );
   url.search = new URLSearchParams({
     pageId,
-    country: "ALL",
+    country: options.country ?? "ALL",
     status: "ACTIVE",
+    ...(options.cursor ? { cursor: options.cursor } : {}),
   }).toString();
   const response = await fetch(url, {
     headers: { "x-api-key": apiKey },
@@ -145,7 +156,8 @@ export async function searchCompanyAds(
       `The ad library could not read page ${pageId} (HTTP ${response.status}).`,
     );
   try {
-    return normalizeCompanyAds(await response.json());
+    const data = companyResultsSchema.parse(await response.json());
+    return { items: uniqueAds(data.results), cursor: data.cursor || null };
   } catch {
     throw new AdReferenceError(
       502,

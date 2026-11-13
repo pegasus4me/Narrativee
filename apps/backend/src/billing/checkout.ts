@@ -3,7 +3,12 @@ import type { PoolClient } from "pg";
 import { randomUUID } from "node:crypto";
 import { pool } from "../auth/auth";
 import { lockAccount, transaction } from "../usage/ledger";
-import { AccessError, type PaidPlan, type BillingInterval } from "./catalog";
+import {
+  AccessError,
+  plans,
+  type PaidPlan,
+  type BillingInterval,
+} from "./catalog";
 import { priceId, stripeClient, verifyPrices, planForPrice } from "./stripe";
 
 // Session advisory lock serializes Stripe mutations without holding a SQL transaction open.
@@ -166,7 +171,7 @@ export async function checkout(
         line_items: [{ price: priceId(plan, interval), quantity: 1 }],
         allowed_payment_method_types: ["card"],
         subscription_data: {
-          trial_period_days: 7,
+          trial_period_days: plans.trial.days,
           metadata: { narrativee_user_id: userId },
         },
         success_url: returnUrl(checkoutPath, "confirming"),

@@ -1,6 +1,7 @@
 ---
 covers:
   - apps/backend/src/ad-references
+  - apps/backend/src/ad-check
 ---
 
 # Meta Ad Library
@@ -15,6 +16,8 @@ Meta requires Ad Library API authorization in addition to a valid token. Its cov
 
 The integration uses Graph API `v25.0`, requests active ads, returns public ad permalinks and text, and caches searches for five minutes. It does not extract image or video files from Meta's snapshot pages.
 
+The public competitor ad check (`apps/backend/src/ad-check`, page `/competitor-ad-check`, described in [web.md](web.md)) does not use Meta's official API: on 13 November 2026 it returned no active ads for US-only advertisers such as Flewd and Fabula Coffee. It reads each competitor's page ads through ScrapeCreators (`searchCompanyAdsPage`), at about one credit per 30 ads, so a check of four competitors costs up to about 12 credits plus the discovery agent's page searches through treg. It needs `SCRAPECREATORS_API_KEY`, `FIRECRAWL_API_KEY`, `OPENAI_API_KEY` and `TREG_TOKEN`; without the first three it answers 503.
+
 ## Reference
 
 <!-- docs-sync:start -->
@@ -24,14 +27,20 @@ The integration uses Graph API `v25.0`, requests active ads, returns public ad p
 
 | Method | Path (relative to mount) | Source |
 | --- | --- | --- |
+| GET | `/:id` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
 | POST | `/:id/ad-references/import` | [apps/backend/src/ad-references/ad-references.routes.ts](../apps/backend/src/ad-references/ad-references.routes.ts) |
 | POST | `/:id/ad-references/search` | [apps/backend/src/ad-references/ad-references.routes.ts](../apps/backend/src/ad-references/ad-references.routes.ts) |
+| POST | `/:id/import` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
+| POST | `/` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
 
 ### Environment variables
 
 | Variable | Read in |
 | --- | --- |
+| `FIRECRAWL_API_KEY` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
 | `META_ACCEESS_TOKEN` | [apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
 | `META_ACCESS_TOKEN` | [apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
-| `SCRAPECREATORS_API_KEY` | [apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
+| `OPENAI_API_KEY` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
+| `OPENAI_MODEL` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
+| `SCRAPECREATORS_API_KEY` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts)<br>[apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
 <!-- docs-sync:end -->

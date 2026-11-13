@@ -12,6 +12,7 @@ import { useLanguage } from "../providers/language-context";
 
 const HEADER_LINKS = [
   { label: "Pricing", href: "/pricing" },
+  { label: "Competitor ad check", href: "/competitor-ad-check" },
   { label: "Meta ad sizes", href: "/meta-ad-sizes" },
   { label: "How it works", href: "/#how-it-works" },
 ] as const;

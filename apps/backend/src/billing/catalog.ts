@@ -1,8 +1,8 @@
 export const CREDIT_MICRODOLLARS = 10_000;
 export const plans = {
-  trial: { name: "Free trial", credits: 400, days: 7, monthly: 0, yearly: 0 },
-  starter: { name: "Starter", credits: 2000, monthly: 2400, yearly: 23100 },
-  pro: { name: "Pro", credits: 7000, monthly: 4600, yearly: 43800 },
+  trial: { name: "Free trial", credits: 400, days: 14, monthly: 0, yearly: 0 },
+  starter: { name: "Starter", credits: 2000, monthly: 8000, yearly: 76800 },
+  pro: { name: "Pro", credits: 7000, monthly: 15000, yearly: 144000 },
   agency: { name: "Custom", credits: null, monthly: null, yearly: null },
 } as const;
 export type PaidPlan = "starter" | "pro";

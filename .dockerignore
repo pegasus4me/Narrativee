@@ -15,7 +15,6 @@ packages/typescript-config/node_modules
 **/.open-next
 **/.wrangler
 **/*.log
-research/
 .aws
 .codex
 .agents

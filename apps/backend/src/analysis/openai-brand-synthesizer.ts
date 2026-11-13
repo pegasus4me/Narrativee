@@ -19,11 +19,13 @@ import { COMPETITOR_COMPARISON_PROMPT } from "./prompts/competitor-research.prom
 export class OpenAIBrandSynthesizer {
   private readonly client: OpenAI;
 
+  /** `client` replaces the metered one for callers with no account to bill, such as the public ad check. */
   constructor(
     apiKey: string,
     private readonly model = "gpt-6-luna",
+    client?: OpenAI,
   ) {
-    this.client = meteredOpenAI({ apiKey });
+    this.client = client ?? meteredOpenAI({ apiKey });
   }
 
   async synthesize(

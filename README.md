@@ -2,6 +2,8 @@
 
 **A full-time creative strategist for small businesses, instead of an agency.**
 
+> The current audience, problem and promise are in [VISION.md](VISION.md), and distribution is in [PLAYBOOK.md](PLAYBOOK.md). Where this README disagrees with them, they are right.
+
 Narrativee is a workflow, not a single tool. Two agents work alongside the business owner: a strategist that studies the market and proposes creative angles, and a creative that turns the approved angles into ad creatives. Once those creatives run on the connected ad account, their results come back to Narrativee so the next campaign starts from what worked for that brand. The human remains the creative director at every step.
 
 This README describes the vision first, then what works today. Several parts of the loop are not built yet; see [Current status](#current-status) before treating any step as available.
@@ -61,7 +63,7 @@ For local setup, budgets, recovery behavior and verification, see [the creative 
 
 ## Creative production
 
-Studio retains the image-generation and canvas workflow: users provide a brief, product photos and references, generate static image creatives, request revisions and export. Brand Brain rules and product context guide production. Agent review can help check product fidelity, copy and brand fit, but it does not prove that a creative will convert. See the [creative quality benchmark](docs/research/creative-quality-benchmark.md) for the manual comparison plan.
+Studio retains the image-generation and canvas workflow: users provide a brief, product photos and references, generate static image creatives, request revisions and export. Brand Brain rules and product context guide production. Agent review can help check product fidelity, copy and brand fit, but it does not prove that a creative will convert.
 
 ## Brand Brain
 

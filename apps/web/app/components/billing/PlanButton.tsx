@@ -62,7 +62,7 @@ export default function PlanButton({
         disabled={busy}
         onClick={choose}
       >
-        {busy ? t("Opening billing…") : t("Start your 7 day trial")}{" "}
+        {busy ? t("Opening billing…") : t("Start your 14 day trial")}{" "}
         <span aria-hidden="true">→</span>
       </Button>
       {error && (

@@ -2,6 +2,8 @@
 
 Mise à jour du **25 octobre 2026**.
 
+> La cible, le problème et la promesse actuels sont dans [VISION.md](VISION.md). En cas de contradiction, VISION.md a raison ; le calendrier ci-dessous est antérieur au gel du code.
+
 ## La thèse
 
 Narrativee devient incontournable s'il est **le seul outil qui sait ce qui marche pour une marque précise, et pourquoi**, et si cette connaissance grandit à chaque campagne.
@@ -67,7 +69,7 @@ L'objectif de **1 000 $ de MRR au 1er janvier** reste valable. Mais un client ne
 
 ## Acquisition, au service des piliers
 
-L'outbound reste le moteur jusqu'en janvier (voir [docs/research/distribution-playbook.md](docs/research/distribution-playbook.md)). Ce qui change, c'est **qui** on cible et **ce qu'on mesure** :
+L'outbound reste le moteur jusqu'en janvier. Ce qui change, c'est **qui** on cible et **ce qu'on mesure** :
 
 - **Cible prioritaire :** marques e-commerce qui dépensent déjà en Meta Ads, idéalement multi-marques (offre 149 $/mois pour 5 Brand Brains). Ce sont elles qui peuvent fermer la boucle.
 - **Onboarding concierge :** pendant l'appel, on fait le premier run *et* on connecte le compte Meta. Le client repart avec des angles à tester cette semaine.

@@ -9,7 +9,7 @@ export const billingRouter = Router();
 billingRouter.get("/plans", (_request, response) => {
   response.setHeader("Cache-Control", "no-store");
   response.json({
-    currency: "EUR",
+    currency: "USD",
     creditCostUsd: 0.01,
     plans,
     billingAvailable: process.env.BILLING_ENABLED === "true",

@@ -56,11 +56,10 @@ export default function PricingPlans() {
         </span>
       </div>
 
-      <div className="mx-auto grid max-w-lg grid-cols-1 items-stretch gap-6 md:max-w-none md:grid-cols-3 lg:gap-8">
+      <div className="mx-auto grid max-w-lg grid-cols-1 items-stretch gap-6 md:max-w-none md:grid-cols-2 lg:gap-8">
         {pricingPlans.map((fallback) => {
-          const planKey =
-            fallback.name === "Custom" ? "agency" : fallback.name.toLowerCase();
-          const item = catalog?.plans[planKey as "starter" | "pro" | "agency"];
+          const planKey = fallback.name === "Starter" ? "starter" : "pro";
+          const item = catalog?.plans[planKey];
           const plan = {
             ...fallback,
             monthlyPrice: item
@@ -84,33 +83,24 @@ export default function PricingPlans() {
               <div className="flex flex-1 flex-col p-6 sm:p-8 lg:p-10">
                 <h2
                   id={`plan-${plan.name.toLowerCase()}`}
-                  className={`m-0 text-[29px] font-bold tracking-tight ${
-                    plan.name === "Starter" ? "text-tertiary" : "text-[#171717]"
-                  }`}
+                  className="m-0 text-[59px] font-bold tracking-tight text-black"
                 >
-                  {t(
-                    plan.name === "Custom" ? "Custom" : plan.name.toLowerCase(),
-                  )}
+                  {t(plan.name.toLowerCase())}
                 </h2>
-                {plan.description && (
-                  <p className="mt-2 text-[16px] leading-normal text-[#737373]">
-                    {t(plan.description)}
-                  </p>
-                )}
                 <div className="my-9" aria-live="polite">
                   <div className="flex min-h-[52px] items-baseline gap-2.5">
                     <span className="text-6xl font-bold leading-tight tracking-tight tabular-nums">
                       {plan.monthlyPrice === null
                         ? t("Let’s talk")
-                        : `€${yearly && plan.yearlyPrice ? (plan.yearlyPrice / 12).toFixed(2) : plan.monthlyPrice}`}
+                        : `$${yearly && plan.yearlyPrice ? (plan.yearlyPrice / 12).toFixed(2) : plan.monthlyPrice}`}
                     </span>
                   </div>
                   <p className="mt-1.5 min-h-5 text-sm text-[#737373]">
                     {plan.monthlyPrice === null
                       ? t("Custom pricing, made for your team")
                       : yearly
-                        ? `€${plan.yearlyPrice} ${t("billed yearly · per month")}`
-                        : `${t("per month")} · ~€${(plan.monthlyPrice / 30).toFixed(2)}/${t("day")}`}
+                        ? `$${plan.yearlyPrice} ${t("billed yearly · per month")}`
+                        : `${t("per month")} · ~$${(plan.monthlyPrice / 30).toFixed(2)}/${t("day")}`}
                   </p>
                   <p className="mt-2 text-xl font-bold text-black">
                     / {t("per business")}

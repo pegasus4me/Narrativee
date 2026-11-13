@@ -1,4 +1,4 @@
-// Copy for the /pets landing. Offer and reasoning: docs/research/pet-offer-2026-11-04.md.
+// Copy for the /pets landing.
 
 /** One cost a pet brand pays when its ads go stale. */
 export interface PainPoint {

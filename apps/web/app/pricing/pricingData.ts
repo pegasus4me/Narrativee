@@ -1,4 +1,4 @@
-export const trialDays = 7;
+export const trialDays = 14;
 
 export const PLAN_CREDITS: Record<string, number> = {
   starter: 2000,
@@ -10,8 +10,8 @@ export const pricingPlans = [
   {
     name: "Starter",
     description: "For your brand’s next chapter.",
-    monthlyPrice: 24,
-    yearlyPrice: 231,
+    monthlyPrice: 80,
+    yearlyPrice: 768,
     features: [
       "2,000 credits every month",
       "1 seat included",
@@ -27,8 +27,8 @@ export const pricingPlans = [
   {
     name: "Pro",
     description: "For brands finding their rhythm.",
-    monthlyPrice: 46,
-    yearlyPrice: 438,
+    monthlyPrice: 150,
+    yearlyPrice: 1440,
     features: [
       "7,000 credits every month",
       "4 seats included",
@@ -36,23 +36,6 @@ export const pricingPlans = [
       "3.5× the credits for recurring campaigns",
       "Priority support",
       "Early access to new features",
-    ],
-  },
-  {
-    name: "Custom",
-    description: "For a whole world of brands.",
-    monthlyPrice: null,
-    yearlyPrice: null,
-    features: [
-      "A plan built around your business",
-      "15 seats included",
-      "Creative workflows for your team",
-      "Brand context for every brief",
-      "Help getting your team started",
-      "A direct line to our team",
-      "Priority support",
-      "Access to new features",
-      "Let’s shape what you need together",
     ],
   },
 ] as const;

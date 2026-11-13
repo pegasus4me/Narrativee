@@ -11,6 +11,7 @@ export function authDestination(): string {
         target.origin === window.location.origin &&
         ([
           "/admin",
+          "/competitor-ad-check",
           "/workspace",
           "/workspace/studio",
           "/workspace/campaigns",

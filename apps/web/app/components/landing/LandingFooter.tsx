@@ -3,13 +3,20 @@ import { useLanguage } from "../providers/language-context";
 
 const LINK_CLASS = "hover:text-[#171717] dark:hover:text-white";
 
-/** Footer with a tagline, the links a visitor expects, and a oversized wordmark to close the page. */
+/** Footer that opens with an oversized wordmark, then a tagline and the links a visitor expects. */
 export default function LandingFooter(): React.ReactNode {
   const { t } = useLanguage();
   return (
     <footer className="overflow-x-clip pt-12 md:pt-16">
       <div className="mx-auto w-[calc(100%-48px)] max-w-[1504px]">
-        <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6 text-[15px] text-[#747474]">
+        {/* Decorative: the page already names the product everywhere else. */}
+        <p
+          aria-hidden="true"
+          className="m-0 select-none whitespace-nowrap bg-gradient-to-b from-[#171717]/25 to-transparent bg-clip-text text-center font-sf-rounded text-[clamp(3.5rem,25vw,24rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-transparent dark:from-white/30"
+        >
+          narrativee
+        </p>
+        <div className="mt-8 flex flex-wrap items-start justify-between gap-x-10 gap-y-6 text-[15px] text-[#747474]">
           <p className="m-0 max-w-[320px] text-[#525252] dark:text-zinc-400">
             {t("Ads built on what already works, made by AI agents.")}
           </p>
@@ -31,13 +38,6 @@ export default function LandingFooter(): React.ReactNode {
             </a>
           </nav>
         </div>
-        {/* Decorative: the page already names the product everywhere else. */}
-        <p
-          aria-hidden="true"
-          className="m-0 mt-12 select-none whitespace-nowrap bg-gradient-to-b from-[#171717]/25 to-transparent bg-clip-text text-center font-sf-rounded text-[clamp(3.5rem,25vw,24rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-transparent dark:from-white/30 md:mt-16"
-        >
-          narrativee
-        </p>
         <p className="m-0 py-6 text-sm text-[#747474]">
           © {new Date().getFullYear()} Narrativee
         </p>

@@ -43,6 +43,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | /api/fonts | `googleFontsRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/meta | `metaRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/onboarding | `onboardingRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
+| /api/public/ad-check | `adCheckRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/public/pet-ads | `petAdGalleryRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/share | `shareRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/site-analyses | `analysisRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
@@ -71,6 +72,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | Table | Source |
 | --- | --- |
 | `account` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `ad_check_lead` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `billable_operation` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `billing_account` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `billing_payment` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |

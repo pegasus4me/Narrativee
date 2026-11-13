@@ -10,7 +10,7 @@ import { navigateBilling } from "@/lib/api/billing";
 const reasons: Record<string, [string, string]> = {
   TRIAL_EXPIRED: [
     "Your next chapter starts here.",
-    "Your 7-day trial has ended. Choose a plan to keep creating.",
+    "Your 14-day trial has ended. Choose a plan to keep creating.",
   ],
   TRIAL_CREDITS_EXHAUSTED: [
     "A little more room to create.",
@@ -133,11 +133,11 @@ export default function UpgradeDialog({
                     (annual ? item?.yearly : item?.monthly) ??
                     (plan === "starter"
                       ? annual
-                        ? 23100
-                        : 2400
+                        ? 76800
+                        : 8000
                       : annual
-                        ? 43800
-                        : 4600);
+                        ? 144000
+                        : 15000);
                   const dailyPrice = (
                     amount /
                     100 /
@@ -170,8 +170,8 @@ export default function UpgradeDialog({
                         </p>
                         <p className="mt-1 text-xs text-zinc-400">
                           {annual
-                            ? `€${(amount / 100 / 12).toFixed(2)}/mo · ~€${dailyPrice}/day`
-                            : `~€${dailyPrice} / day`}
+                            ? `$${(amount / 100 / 12).toFixed(2)}/mo · ~$${dailyPrice}/day`
+                            : `~$${dailyPrice} / day`}
                         </p>
                         <p className="mt-3 flex items-center gap-1.5 text-sm font-medium">
                           <span>{credits.toLocaleString()}</span>
