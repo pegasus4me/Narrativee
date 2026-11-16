@@ -8,3 +8,13 @@
 - **Gallery:** no brand added (page ID lookup needs treg).
 - **Spent:** $0.00.
 - **Next week (odd week):** run the health check, pull Search Console data if available, improve titles and descriptions of flagged pages or deepen brand notes; add up to 2 brands if treg is set.
+
+## 2026-11-16 (ISO week 47, copy-improvement week)
+
+- **Health check: not run.** The proxy again returned 403 for narrativee.com and api.narrativee.com. No page or gallery endpoint was verified.
+- **Data:** none. `TREG_TOKEN` is still not set, so no keyword volumes, page lookups or Search Console data.
+- **Changed:** nothing in the site code. Without Search Console data there is no evidence of which titles to change, and brand notes cannot be deepened without inventing facts.
+- **Gallery:** no brand added (page ID lookup needs treg).
+- **Spent:** $0.00.
+- **Blocked on the founder:** set `TREG_TOKEN` for the routine and allow network access to narrativee.com and api.narrativee.com. Until then the routine can only ship log entries.
+- **Next week (even week):** health check, Search Console if available, one new guide (candidates: dog food ads, the farmer's dog ads, pet brand marketing), up to 2 brands if treg is set.
