@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${BASE_URL}/meta-ad-sizes`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/guides/pet-food-advertising`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE_URL}/guides/pet-brand-marketing`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

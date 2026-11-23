@@ -73,6 +73,10 @@ export default function PetAdsPage(): React.ReactNode {
           Selling dog or cat food? Read the{" "}
           <Link href="/guides/pet-food-advertising" className="font-semibold text-[#171717] underline">
             pet food advertising guide
+          </Link>{" "}
+          or the{" "}
+          <Link href="/guides/pet-brand-marketing" className="font-semibold text-[#171717] underline">
+            pet brand marketing guide
           </Link>
           .
         </p>
