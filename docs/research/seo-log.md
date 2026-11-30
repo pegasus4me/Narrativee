@@ -28,3 +28,13 @@
 - **Spent:** $0.00.
 - **Blocked on the founder:** set `TREG_TOKEN` and allow network access to narrativee.com and api.narrativee.com.
 - **Next week (odd week):** health check, Search Console if available, improve titles and descriptions of flagged pages or deepen brand notes; add up to 2 brands if treg is set.
+
+## 2026-11-30 (ISO week 49, copy-improvement week)
+
+- **Health check: not run.** narrativee.com and api.narrativee.com are still unreachable from the routine (connection fails), fourth week in a row. No page or gallery endpoint was verified.
+- **Data:** none. `TREG_TOKEN` is still not set, so no keyword volumes, page lookups or Search Console data.
+- **Changed:** nothing in the site code. Title and description edits need Search Console evidence, and deeper brand notes would mean inventing facts. Log entry only.
+- **Gallery:** no brand added (page ID lookup needs treg).
+- **Spent:** $0.00.
+- **Blocked on the founder:** set `TREG_TOKEN` and allow network access to narrativee.com and api.narrativee.com. Review and merge the open SEO weekly PR with the two guides.
+- **Next week (even week):** health check, Search Console if available, one new guide (candidates: dog food ads, the farmer's dog ads), up to 2 brands if treg is set.
