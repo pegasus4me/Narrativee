@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     template: "%s | Narrativee",
   },
   description:
-    "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
+    "Narrativee finds the Meta ads your competitors keep running the longest, shows you the patterns behind them, and makes your version from your website.",
   alternates: { canonical: "/" },
   icons: {
     icon: { url: "/icon.png?v=eb971cce", type: "image/png" },
@@ -71,13 +71,13 @@ export const metadata: Metadata = {
     ],
     title: "Narrativee | Stop guessing which ads will work",
     description:
-      "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
+      "Narrativee finds the Meta ads your competitors keep running the longest, shows you the patterns behind them, and makes your version from your website.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Narrativee | Stop guessing which ads will work",
     description:
-      "Narrativee finds the Meta ads your competitors keep running because they pay, shows you why they work, and makes your version from your website.",
+      "Narrativee finds the Meta ads your competitors keep running the longest, shows you the patterns behind them, and makes your version from your website.",
     images: ["/social-preview.png"],
   },
 };

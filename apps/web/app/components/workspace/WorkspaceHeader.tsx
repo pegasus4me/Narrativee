@@ -7,7 +7,7 @@ import Button from "@/components/ui/button";
 import { CreditStatus, useUsage } from "../billing/UsageProvider";
 import { useLanguage } from "../providers/language-context";
 import { useBrands } from "./BrandProvider";
-import CompetitorSpyingToggle from "./CompetitorSpyingToggle";
+import { authClient } from "@/lib/auth-client";
 import { listStudioCampaigns, listStudioProjects } from "@/lib/api/studio";
 import {
   Breadcrumb,
@@ -23,6 +23,11 @@ export default function WorkspaceHeader({ title }: { title: string }) {
   const { openUpgrade } = useUsage();
   const pathname = usePathname() ?? "";
   const { active } = useBrands();
+  const { data: session } = authClient.useSession();
+  const firstName = session?.user.name?.trim().split(/\s+/)[0];
+  const greeting = firstName
+    ? `${t("Welcome back")}, ${firstName}`
+    : t("Welcome back");
   const campaignRoute = pathname.match(
     /^\/workspace\/campaigns\/([^/]+)(?:\/creatives\/([^/]+))?$/,
   );
@@ -61,7 +66,7 @@ export default function WorkspaceHeader({ title }: { title: string }) {
 
   const items =
     pathname === "/workspace/campaigns"
-      ? [{ label: t("") }]
+      ? [{ label: greeting }]
       : campaignId
         ? [
             {
@@ -85,9 +90,6 @@ export default function WorkspaceHeader({ title }: { title: string }) {
 
   return (
     <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 bg-background px-4 sm:px-6">
-      <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block">
-        <CompetitorSpyingToggle />
-      </div>
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList className="flex-nowrap overflow-hidden text-sm">
           {items.map((item, index) => (

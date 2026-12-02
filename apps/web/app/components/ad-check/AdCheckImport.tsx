@@ -84,7 +84,7 @@ export default function AdCheckImport({
             {result.ads} {result.ads === 1 ? "ad" : "ads"}.
           </p>
           <Link
-            href={`/workspace/spy?brandId=${encodeURIComponent(brandId)}`}
+            href={`/workspace/brand-brain?brandId=${encodeURIComponent(brandId)}`}
             className={`${BUTTON} mt-3`}
           >
             See them in your workspace

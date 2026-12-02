@@ -33,7 +33,7 @@ export interface ButtonProps
 }
 
 const primaryButtonStyle =
-  "bg-tertiary text-white [--btn-contrast:#cc48b5] hover:bg-tertiary/90";
+  "bg-[#ff00c8] text-white [--btn-contrast:#b3008c] hover:bg-[#ff00c8]/90";
 
 const variantStyles: Record<ButtonVariant, string> = {
   default: primaryButtonStyle,

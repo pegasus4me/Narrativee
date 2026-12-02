@@ -197,6 +197,13 @@ const french: Record<string, string> = {
   "No campaigns found": "Aucune campagne trouvée",
   "No campaigns yet": "Aucune campagne pour le moment",
   "Loading campaigns…": "Chargement des campagnes…",
+  "No campaigns yet. Start your first one from the bar above.":
+    "Aucune campagne pour l’instant. Lancez la première depuis la barre ci-dessus.",
+  "What campaign should your strategist start?":
+    "Quelle campagne votre stratège doit-il lancer ?",
+  "Brief your strategist": "Briefez votre stratège",
+  "Campaign brief": "Brief de campagne",
+  "Could not start the campaign": "Impossible de lancer la campagne",
   "Could not load campaigns": "Impossible de charger les campagnes",
   "Could not create the campaign": "Impossible de créer la campagne",
   "Delete campaign": "Supprimer la campagne",
@@ -693,8 +700,8 @@ const french: Record<string, string> = {
     "Arrêtez de deviner quelles pubs vont marcher",
   "Most ad tests lose money. Narrativee finds the ads your competitors keep running, shows why they work, and builds your version around your brand.":
     "La plupart des tests de pubs perdent de l’argent. Narrativee trouve les pubs que vos concurrents gardent, montre pourquoi elles marchent et construit votre version autour de votre marque.",
-  "Narrativee keeps watching your competitors’ Meta ads, spots the ones that stay live because they pay, and makes your version of them, each with the reason it should work.":
-    "Narrativee surveille en continu les pubs Meta de vos concurrents, repère celles qui restent actives parce qu’elles rapportent, et crée votre version de chacune, avec la raison pour laquelle elle devrait marcher.",
+  "Narrativee keeps watching your competitors’ Meta ads, spots the ones that stay live the longest, and makes your version of them, each with the evidence behind it.":
+    "Narrativee surveille en continu les pubs Meta de vos concurrents, repère celles qui restent actives le plus longtemps, et crée votre version de chacune, avec les preuves qui la justifient.",
   "Your brand's ad workflow, run by AI agents":
     "Tout le workflow publicitaire de votre marque, géré par des agents IA",
   "Drop your website. Your agents learn your products, from bestsellers to new launches, plus your packshots, colors, fonts and tone, in a Brand Brain every ad follows.":

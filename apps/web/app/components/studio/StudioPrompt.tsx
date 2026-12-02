@@ -96,7 +96,7 @@ export default function StudioPrompt({
           </button>
         </div>
       )}
-      <div className="flex items-end gap-2 rounded-2xl border border-border bg-background p-2 shadow-sm">
+      <div className="flex items-end gap-2 rounded-2xl bg-muted p-2">
         <label htmlFor="studio-prompt" className="sr-only">
           {t("Direction for the agents")}
         </label>

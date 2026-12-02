@@ -29,7 +29,7 @@ export default function Home(): React.ReactNode {
               </h1>
               <p className="m-0 max-w-[680px] text-[18px] font-medium leading-[1.45] tracking-[-0.02em] text-zinc-500 md:text-[21px]">
                 {t(
-                  "Narrativee keeps watching your competitors ads and metrics, spots the ones that stay live because they pay, and makes your version of them, each with the reason it should work and learns from your past performances",
+                  "Narrativee keeps watching your competitors’ Meta ads, spots the ones that stay live the longest, and makes your version of them, each with the evidence behind it.",
                 )}
               </p>
             </div>

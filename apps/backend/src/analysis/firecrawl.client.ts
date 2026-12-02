@@ -1,4 +1,9 @@
 import { meteredTool } from "../usage/tools";
+import {
+  type ContextDevClient,
+  contextDevFromEnv,
+  type ScrapeFormat,
+} from "./context-dev.client";
 
 /** Most products one product extraction imports, and the most asked from each scraped page. */
 export const MAX_EXTRACTED_PRODUCTS = 10;
@@ -37,7 +42,10 @@ interface FirecrawlSearchResponse {
 }
 
 export class FirecrawlClient {
-  constructor(private readonly apiKey: string) {}
+  constructor(
+    private readonly apiKey: string,
+    private readonly contextDev: ContextDevClient | null = contextDevFromEnv() ?? null,
+  ) {}
 
   // Initial onboarding scrape is an operating cost, not customer credit usage.
   async scrapeInitialHomepage(url: string): Promise<FirecrawlDocument> {
@@ -95,9 +103,23 @@ export class FirecrawlClient {
     ]);
   }
 
+  // context.dev goes first; Firecrawl is the fallback when it is not configured or fails.
   private async scrapeDocument(
     url: string,
-    formats: Array<string | Record<string, unknown>>,
+    formats: ScrapeFormat[],
+  ): Promise<FirecrawlDocument> {
+    if (!this.contextDev) return this.scrapeFirecrawl(url, formats);
+    try {
+      return await this.contextDev.scrape(url, formats);
+    } catch (error) {
+      console.warn("context.dev scrape failed, falling back to Firecrawl", error);
+      return this.scrapeFirecrawl(url, formats);
+    }
+  }
+
+  private async scrapeFirecrawl(
+    url: string,
+    formats: ScrapeFormat[],
   ): Promise<FirecrawlDocument> {
     const response = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST",

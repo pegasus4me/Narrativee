@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
   openGraph: {
     title: "Pricing | Narrativee",
-    description: "A creative strategist on autopilot: Meta ads built on what already works.",
+    description: "Know what creative angles to test next, based on what's already working in your market.",
     url: "/pricing",
   },
 };

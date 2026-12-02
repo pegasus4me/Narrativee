@@ -1,55 +1,47 @@
-# Vision Narrativee
+**One-liner:** Your creative strategist, without the hire.
 
-Mise à jour du 12 novembre 2026. Cette page fait foi : si le README, la roadmap, le playbook ou un document de recherche la contredit, c'est elle qui a raison et l'autre document qui est en retard.
+### What it is
+> **Narrativee is a creative strategist that works for your DTC brand 24/7.** It studies your market, your own ad results and your customer data to find the angles worth testing, then makes the ads and scales the ones that win.
 
-## En une phrase
+### The value
+You get the work of a creative strategist without hiring one. Every ad you launch has a real reason behind it, and you don't have to make it yourself.
 
-Narrativee est un creative strategist en pilote automatique pour les marques DTC : il surveille en continu leurs concurrents et leur marché, et livre les pubs qui en découlent, chacune avec la raison qui la justifie.
+- Less budget burned on random tests.
+- No more hours digging through the Ad Library.
+- Ads ready to launch, without a creative team.
 
-## Pour qui
+### Who it's for
+The person at a DTC brand who runs creative tests on Meta. They pick the next angle, brief or make the creatives, and read the results, with no creative strategist beside them.
 
-Les marques DTC qui dépensent entre 5 000 et 50 000 $ par mois sur Meta, sans équipe créative interne. Le fondateur ou un seul media buyer gère les pubs, et la création est confiée à un freelance ou à une agence.
+- **Brand:** DTC, with Meta as the main acquisition channel, and no agency doing this work. The budget is big enough to need constant testing, but too small to pay for a creative team.
+- **Filter:** $6–20K a month on Meta, which is roughly 25–200 active ads in the Ad Library.
+- **Title:** the founder or CMO at small brands. At mid-size brands, a Performance Marketing, Growth or Paid Social Manager. The role matters more than the title: if they don't choose the tests, it's not them.
 
-Narrativee ne s'adresse pas, pour l'instant, aux agences, aux marques qui ont déjà un creative strategist, aux petits commerces sans budget publicitaire, ni aux créateurs de contenu.
+### Signals they feel the pain
 
-## Le problème
+- They already pay for Foreplay, Brandsearch, Motion, Atria or something similar, and still do the thinking themselves.
+- Their Ad Library shows constant testing, or the same angle repeated everywhere.
+- They're hiring a creative strategist or a "performance creative" role.
+- They post about creative testing, creative fatigue or hook rate.
+- Something just changed: they're new in the role, CPA is rising, the brand just raised money, or creatives are worn out after Black Friday.
 
-Ces fondateurs ne savent pas quelle pub faire ensuite. Le freelance ou l'agence est lent, coûte cher et n'explique jamais pourquoi une pub devrait marcher. Les outils d'IA règlent la quantité et pas le choix : on peut produire des centaines de créas qui sont toutes la même idée.
+### The problem
+They need new creatives to test all the time, but their ideas come from gut feeling and long hours in the Ad Library. When a test fails they don't know why, so the next one is random again. The result is wasted budget, lost time, and testing that stops as soon as they get busy.
 
-## Ce que le client reçoit
+**Qualifying question:** "How did you choose your last creative test?" If the answer is "I looked at competitors" or "we felt that…", they're the target.
 
-Un travail fait, en continu, et non un outil à piloter. Narrativee surveille les concurrents de la marque, repère ce qu'ils viennent de lancer et ce qui dure, comprend les tendances du marché, en tire les angles à tester, puis produit les créas qui correspondent.
+### Why us
 
-Chaque créa est rattachée à la recherche qui la justifie : quelle tendance, quelle pub concurrente, pourquoi cet angle pour cette marque. Le fondateur valide les angles et choisit les créas. Il ne fait ni la veille, ni l'analyse, ni le brief.
+- **Hiring a strategist:** $5–8K a month, plus months to find and train them. We cost a fraction of that and start right away.
+- **An agency:** expensive, slow, and they run everything their way. We focus only on your Meta creative, and you keep control.
+- **Tools (Foreplay, Motion, Atria):** they give you data and features, but you still do the work. We do the work.
+- **Doing it yourself:** hours in the Ad Library and a guess at the end. We give you the ad, with the evidence behind it.
 
-## Ce que Narrativee n'est pas
+### Not for
 
-Ce n'est pas un générateur d'images. Générer est devenu banal et n'importe quel outil le fait. La valeur est dans la recherche et la veille qui précèdent : une créa sans sa justification n'est pas un livrable Narrativee.
+- Brands with an in-house creative strategy team.
+- Brands whose agency decides the creatives.
+- Brands where Meta is a secondary channel.
 
-Ce n'est pas non plus un outil pour produire du volume, ni une simple bibliothèque de pubs à consulter.
-
-## La boucle
-
-Ce que Narrativee vend est une boucle : veille, analyse, angles, créas, puis de nouveau la veille. Elle tourne sans que le client la relance. La veille planifiée des concurrents existe déjà dans le code ; l'enchaînement automatique jusqu'aux créas n'a pas été vérifié de bout en bout.
-
-L'étape suivante fermera la boucle sur les résultats : les performances réelles des pubs lancées reviendront nourrir les angles suivants, et Narrativee apprendra ce qui marche pour cette marque. Du code existe pour lire les résultats Meta, mais aucun client ne l'a utilisé.
-
-Cette seconde partie n'a de valeur qu'avec des clients qui lancent de vraies campagnes. La première livraison doit valoir son prix à elle seule.
-
-## Ce qui est vrai aujourd'hui
-
-Narrativee n'a aucun client. La cible, le problème et le prix sont des hypothèses que personne n'a encore confirmées. La qualité des angles et des créas produits n'a pas été jugée par un vrai fondateur.
-
-Le prix n'est pas décidé. Le catalogue affiche 19 $ et 49 $ par mois ; le point de comparaison du client est ce qu'il paie à son freelance. Les conversations trancheront.
-
-## Les règles en cours
-
-Jusqu'au 26 novembre, le code est gelé, sauf pour un bug rencontré par une vraie personne. Chaque jour commence par dix prises de contact avant toute autre chose. Chaque conversation est notée sur une seule feuille.
-
-Un changement de cible ou de problème n'est permis qu'après 30 conversations, et seulement si moins d'un tiers décrivent cette douleur.
-
-Quand le code reprendra, une fonctionnalité qui n'améliore pas cette boucle attend.
-
-## Le test de réussite
-
-Trois clients sur cinq reviennent avec un nouveau besoin et paient. Un fondateur qui trouve la démo intéressante mais ne lance aucune pub à partir d'un angle ne compte pas.
+### What we sell
+Your creative strategist, without the hire. We decide what to test next, show you why, and deliver the ads ready to launch.

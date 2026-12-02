@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronUp, Globe, Shapes, X } from "lucide-react";
+import { ChevronDown, Globe, Shapes, X } from "lucide-react";
 import { useBrands } from "./BrandProvider";
 import BrandFavicon from "./BrandFavicon";
 import RemoveBrandConfirmation from "./RemoveBrandConfirmation";
@@ -37,7 +37,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
       : active?.name;
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState<Brand | null>(null);
-  const [position, setPosition] = useState({ bottom: 0, left: 0 });
+  const [position, setPosition] = useState({ top: 0, left: 0 });
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const href = active?.id
@@ -92,7 +92,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
     const rect = trigger.current?.getBoundingClientRect();
     if (rect)
       setPosition({
-        bottom: window.innerHeight - rect.top + 6,
+        top: rect.bottom + 6,
         left: Math.min(rect.left, window.innerWidth - 300),
       });
     setRemoving(null);
@@ -102,7 +102,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="mx-2">
       <div
-        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md px-4 ${active ? "min-h-2 py-2 text-black dark:text-white" : "h-10 text-black dark:text-white"}`}
+        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md border border-line px-3 ${active ? "min-h-2 py-2 text-black dark:text-white" : "h-10 text-black dark:text-white"}`}
       >
         {active && (
           <span
@@ -143,7 +143,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
             aria-expanded={open}
             className="sidebar-copy relative z-10 flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/15"
           >
-            <ChevronUp size={15} />
+            <ChevronDown size={15} />
           </button>
         ) : (
           <Link
@@ -192,7 +192,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
             aria-modal="true"
             aria-label="Business menu"
             style={{
-              bottom: position.bottom,
+              top: position.top,
               left: Math.max(8, position.left),
             }}
             className="fixed z-50 max-h-[70vh] w-[288px] overflow-y-auto rounded-xl border border-line bg-surface p-2 shadow-overlay"

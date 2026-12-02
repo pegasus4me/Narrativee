@@ -1,6 +1,6 @@
 # Narrativee
 
-**A full-time creative strategist for small businesses, instead of an agency.**
+**Narrativee is an intelligence system that tells performance marketers what creative angles to test next, based on what's already working in their market.**
 
 > The current audience, problem and promise are in [VISION.md](VISION.md), and distribution is in [PLAYBOOK.md](PLAYBOOK.md). Where this README disagrees with them, they are right.
 
@@ -10,7 +10,7 @@ This README describes the vision first, then what works today. Several parts of 
 
 ## Who it is for
 
-Small businesses, starting with e-commerce brands that have a website, products and an ongoing need for ad creatives. Meta (Facebook and Instagram) ads come first; TikTok, Google, Threads and other platforms follow once the loop is proven on Meta.
+DTC brands spending about $6k–$15k a month on Meta with no in-house creative team; the exact profile is in [VISION.md](VISION.md). Meta (Facebook and Instagram) ads come first; TikTok, Google, Threads and other platforms follow once the loop is proven on Meta.
 
 They bring a brand, products and a campaign idea. They should not need a polished brief, prompting expertise or an agency.
 
@@ -73,7 +73,7 @@ Brand Brain holds rules, inspiration, feedback, and images. Approved rules guide
 
 **Products** is a separate Brand Brain category. Save a product name, description, and multiple PNG/JPEG/WebP photos (upload, drop, or paste, up to 8 MB per photo). Products and their photos persist per brand and can be edited or removed. Product descriptions and associated photo IDs reach agent context; campaign planning can inspect supplied photos and select relevant references. Product facts are not universal brand rules, and generation should not mix different products. Shopify catalog import is planned; it is not part of this release.
 
-The onboarding **Your brand** step includes **Extract products**. It uses the configured Firecrawl key to read the brand website and up to three linked product pages, then imports up to four products with titles, descriptions and up to three private photos each. Users can review, edit, add photos or add products manually before continuing. Repeated extraction preserves existing descriptions and does not restore archived products or photos; unreadable pages and photos produce warnings. This is a bounded starter import, not a full catalog sync.
+The onboarding **Your brand** step includes **Extract products**. It uses context.dev (or Firecrawl as the fallback) to read the brand website and up to three linked product pages, then imports up to four products with titles, descriptions and up to three private photos each. Users can review, edit, add photos or add products manually before continuing. Repeated extraction preserves existing descriptions and does not restore archived products or photos; unreadable pages and photos produce warnings. This is a bounded starter import, not a full catalog sync.
 
 Feedback applies to the current campaign first. Agents should suggest reusable preferences with a clear confirmation such as **“Remember this for this brand?”** A correction such as “use less text on this ad” should not silently become a rule for every future campaign. Confirmed preferences stay specific to the relevant brand. The suggested-preference confirmation flow remains to be implemented.
 

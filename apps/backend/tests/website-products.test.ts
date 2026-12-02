@@ -79,7 +79,7 @@ test("Firecrawl product extraction requests bounded JSON fields and preserves ho
       });
     },
   );
-  const client = new FirecrawlClient("test-key");
+  const client = new FirecrawlClient("test-key", null);
   await client.extractInitialProducts("https://shop.example/");
   await client.scrapeInitialHomepage("https://shop.example/");
   const formats = requests[0]!.formats as Array<

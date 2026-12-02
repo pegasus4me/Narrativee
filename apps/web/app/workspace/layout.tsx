@@ -4,12 +4,18 @@ import { UsageProvider } from "../components/billing/UsageProvider";
 import AuthGuard from "../components/commons/AuthGuard";
 import SidebarNav from "../components/commons/sideBar";
 import { Suspense } from "react";
+import { Funnel_Sans } from "next/font/google";
 import { usePathname } from "next/navigation";
 import { BrandProvider } from "../components/workspace/BrandProvider";
 import BrandScanDialog from "../components/workspace/BrandScanDialog";
 import WorkspaceHeader from "../components/workspace/WorkspaceHeader";
 import { useDarkTheme } from "../components/workspace/use-dark-theme";
 import { WORKSPACE_CONTENT_ID } from "../components/studio/StudioPanel";
+
+const funnelSans = Funnel_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-funnel-sans",
+});
 
 export default function WorkspaceLayout({
   children,
@@ -26,7 +32,9 @@ export default function WorkspaceLayout({
         <BrandScanDialog />
         <AuthGuard>
           <UsageProvider>
-            <div className="flex h-screen min-h-0 flex-col overflow-hidden">
+            <div
+              className={`${funnelSans.variable} flex h-screen min-h-0 flex-col overflow-hidden font-sans [--font-sans:var(--font-funnel-sans),ui-sans-serif,system-ui,sans-serif]`}
+            >
               <div className="min-h-0 flex-1">
                 {isStudioProject || isOnboarding ? (
                   <main className="h-full w-full overflow-y-auto bg-background">
@@ -34,7 +42,7 @@ export default function WorkspaceLayout({
                   </main>
                 ) : (
                   <div className="flex h-full w-full overflow-hidden bg-white text-foreground dark:bg-background">
-                    <div className="flex flex-col border-r border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-background">
+                    <div className="flex flex-col border-r border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#101010]">
                       <SidebarNav fill />
                     </div>
                     <div
@@ -43,14 +51,14 @@ export default function WorkspaceLayout({
                     >
                       <WorkspaceHeader
                         title={
-                          pathname.startsWith("/workspace/campaigns")
-                            ? "Campaigns"
-                            : pathname === "/workspace/brand-brain"
-                              ? "Brand brain"
-                              : pathname === "/workspace/ads"
-                                ? "Ads"
-                                : pathname === "/workspace/spy"
-                                  ? "Spy"
+                          pathname === "/workspace/campaigns"
+                            ? "Home"
+                            : pathname.startsWith("/workspace/campaigns")
+                              ? "Campaigns"
+                              : pathname === "/workspace/brand-brain"
+                                ? "Brand brain"
+                                : pathname === "/workspace/ads"
+                                  ? "Ads"
                                   : pathname === "/workspace"
                                     ? "Overview"
                                     : pathname === "/workspace/integrations"

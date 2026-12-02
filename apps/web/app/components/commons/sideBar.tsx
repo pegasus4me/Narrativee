@@ -25,7 +25,6 @@ import {
   Brain,
   Shapes,
   Blocks,
-  Flower,
   Shield,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -52,7 +51,6 @@ const NAV_ITEMS: NavItem[] = [
   { key: "campaigns", label: "Home", icon: <IconHome size={18} /> },
   { key: "studio", label: "Studio", icon: <Shapes size={18} /> },
   { key: "brand-brain", label: "Brand brain", icon: <Brain size={18} /> },
-  { key: "spy", label: "Spy", icon: <Flower size={18} /> },
   { key: "integrations", label: "Integrations", icon: <Blocks size={18} /> },
 ];
 
@@ -180,13 +178,11 @@ export default function SidebarNav({
         ? "studio"
         : pathname.startsWith("/workspace/ads")
           ? "ads"
-          : pathname.startsWith("/workspace/spy")
-            ? "spy"
-            : pathname.startsWith("/workspace/brand-brain")
-              ? "brand-brain"
-              : pathname.startsWith("/workspace/integrations")
-                ? "integrations"
-                : "chats",
+          : pathname.startsWith("/workspace/brand-brain")
+            ? "brand-brain"
+            : pathname.startsWith("/workspace/integrations")
+              ? "integrations"
+              : "chats",
   );
   useEffect(() => {
     setInternalNav(
@@ -196,13 +192,11 @@ export default function SidebarNav({
           ? "studio"
           : pathname.startsWith("/workspace/ads")
             ? "ads"
-            : pathname.startsWith("/workspace/spy")
-              ? "spy"
-              : pathname.startsWith("/workspace/brand-brain")
-                ? "brand-brain"
-                : pathname.startsWith("/workspace/integrations")
-                  ? "integrations"
-                  : "chats",
+            : pathname.startsWith("/workspace/brand-brain")
+              ? "brand-brain"
+              : pathname.startsWith("/workspace/integrations")
+                ? "integrations"
+                : "chats",
     );
   }, [pathname]);
   const currentNav = activeNav ?? internalNav;
@@ -212,7 +206,6 @@ export default function SidebarNav({
     if (key === "campaigns") router.push("/workspace/campaigns");
     if (key === "studio") router.push("/workspace/studio");
     if (key === "ads") router.push("/workspace/ads");
-    if (key === "spy") router.push("/workspace/spy");
     if (key === "brand-brain") router.push("/workspace/brand-brain");
     if (key === "integrations") router.push("/workspace/integrations");
     if (key === "admin") router.push("/admin");
@@ -265,7 +258,7 @@ export default function SidebarNav({
     <aside
       data-sidebar-collapsed={collapsed ? "true" : "false"}
       aria-label="Workspace navigation"
-      className={`relative flex shrink-0 overflow-hidden bg-white dark:bg-background transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
+      className={`relative flex shrink-0 overflow-hidden rounded-2xl bg-zinc-50 dark:bg-[#101010] transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
       style={
         {
           width: collapsed
@@ -287,7 +280,7 @@ export default function SidebarNav({
           className={`relative mb-2.5 flex shrink-0 items-start justify-between ${collapsed ? "h-[72px] px-3" : "h-8 px-6"}`}
         >
           <div className="flex h-8 items-center">
-            <BrandLogo compact iconOnly={collapsed} />
+            <BrandLogo compact wordmarkImage iconOnly={collapsed} />
           </div>
           <button
             type="button"
@@ -303,6 +296,10 @@ export default function SidebarNav({
               <IconSidebarLeftArrow size={18} />
             )}
           </button>
+        </div>
+
+        <div inert={collapsed} className="mb-2">
+          <BrandNavigation collapsed={collapsed} />
         </div>
 
         <GlideGroup>
@@ -446,9 +443,6 @@ export default function SidebarNav({
         </div>
 
         <div className="mt-auto flex shrink-0 flex-col gap-1.5 pt-2.5">
-          <div inert={collapsed}>
-            <BrandNavigation collapsed={collapsed} />
-          </div>
           {session?.user && (
             <SidebarProfile user={session.user} collapsed={collapsed} />
           )}

@@ -2,6 +2,8 @@
 
 Écrit le 12 novembre 2026. C'est le playbook de Postiz, le SaaS bootstrappé de Nevo David, recopié étape par étape et traduit pour Narrativee. La cible et la promesse sont dans [VISION.md](VISION.md).
 
+> Mise à jour du 19 novembre 2026 : le seul canal actif est LinkedIn. Les étapes ci-dessous (Reddit, communautés Skool/Whop, emails) restent des pistes et ne sont pas menées en ce moment.
+
 ## Les principes qu'on copie
 
 À zéro, on cherche d'abord un canal de distribution et on copie une startup qui a réussi ; la différence vient ensuite. On entre dans une catégorie qui existe déjà et on gagne sur l'audience et la distribution, pas sur une idée nouvelle.

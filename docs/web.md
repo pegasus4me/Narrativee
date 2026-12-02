@@ -47,7 +47,6 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `/workspace/discovery` | [apps/web/app/workspace/discovery/page.tsx](../apps/web/app/workspace/discovery/page.tsx) |
 | `/workspace/integrations` | [apps/web/app/workspace/integrations/page.tsx](../apps/web/app/workspace/integrations/page.tsx) |
 | `/workspace/onboarding` | [apps/web/app/workspace/onboarding/page.tsx](../apps/web/app/workspace/onboarding/page.tsx) |
-| `/workspace/spy` | [apps/web/app/workspace/spy/page.tsx](../apps/web/app/workspace/spy/page.tsx) |
 | `/workspace/studio/[projectId]` | [apps/web/app/workspace/studio/[projectId]/page.tsx](../apps/web/app/workspace/studio/[projectId]/page.tsx) |
 | `/workspace/studio` | [apps/web/app/workspace/studio/page.tsx](../apps/web/app/workspace/studio/page.tsx) |
 | `/workspace` | [apps/web/app/workspace/page.tsx](../apps/web/app/workspace/page.tsx) |
