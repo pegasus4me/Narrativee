@@ -38,3 +38,13 @@
 - **Spent:** $0.00.
 - **Blocked on the founder:** set `TREG_TOKEN` and allow network access to narrativee.com and api.narrativee.com. Review and merge the open SEO weekly PR with the two guides.
 - **Next week (even week):** health check, Search Console if available, one new guide (candidates: dog food ads, the farmer's dog ads), up to 2 brands if treg is set.
+
+## 2026-12-07 (ISO week 50, guide week)
+
+- **Health check: not run.** narrativee.com and api.narrativee.com are still unreachable from the routine (connection fails), fifth week in a row. No page or gallery endpoint was verified.
+- **Data:** none. `TREG_TOKEN` is still not set, so no keyword volumes, page lookups or Search Console data.
+- **Changed:** new guide `/guides/dog-food-ads` (targets "dog food ads" and "cat food ads", about 950 words, no invented statistics, no claims about specific brands' ads), linked from the footer and `/pet-ads`, added to the sitemap, French footer label added, `docs/web.md` updated. Added to the existing SEO weekly PR.
+- **Gallery:** no brand added (page ID lookup needs treg).
+- **Spent:** $0.00.
+- **Blocked on the founder:** set `TREG_TOKEN`, allow network access to narrativee.com and api.narrativee.com, review and merge the open SEO weekly PR (three guides now).
+- **Next week (odd week):** health check, Search Console if available, improve titles and descriptions of flagged pages or deepen brand notes; add up to 2 brands if treg is set.

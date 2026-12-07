@@ -9,6 +9,7 @@ const french: Record<string, string> = {
   "Meta ad sizes": "Formats des pubs Meta",
   "Pet food advertising guide": "Guide de la publicité pour marques de nourriture animale",
   "Pet brand marketing guide": "Guide du marketing pour marques pour animaux",
+  "Dog food ads guide": "Guide des pubs pour nourriture pour chiens et chats",
   "Where will you run this campaign?":
     "Où souhaitez-vous diffuser cette campagne ?",
   "Select one platform.": "Sélectionnez une plateforme.",
