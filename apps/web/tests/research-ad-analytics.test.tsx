@@ -63,11 +63,32 @@ test("competitor analytics chart each signal as a share of the selected ads with
   const markup = render("en", (text) => text);
   assert.match(markup, /What competitors keep funding/);
   assert.match(markup, /Not conversions or spend/);
-  assert.match(markup, /width:50%/);
-  assert.match(markup, /2\/4 · best #1/);
-  assert.match(markup, /avg\. rank #1\.5 · 90K reach · 50 days · 3 variants/);
+  // keyword column and top-signal column each reach 2 of 4 ads
+  assert.equal(markup.match(/height:50%/g)?.length, 2);
+  assert.match(markup, /rituel: 2\/4 · best #1/);
   assert.match(markup, /“Ton rituel du matin”/);
   assert.match(markup, /Morning ritual/);
+  assert.match(markup, /Rival Greens: 2\/4/);
+  assert.match(markup, /2\/4 · best #1 · video/);
+});
+
+test("advertisers past the fixed colour slots fold into Other", () => {
+  const advertisers = ["A", "B", "C", "D", "E", "F"].map((name) => ({
+    advertiser: name,
+    adCount: 1,
+    bestRank: 1,
+    formats: [],
+    themes: [],
+  }));
+  const markup = renderToStaticMarkup(
+    <LanguageContext.Provider
+      value={{ language: "en", setLanguage: () => {}, t: (text) => text }}
+    >
+      <AdAnalyticsSection analytics={{ ...analytics, adCount: 6, advertisers }} />
+    </LanguageContext.Provider>,
+  );
+  assert.match(markup, /Other: 2\/6/);
+  assert.doesNotMatch(markup, /E: 1\/6/);
 });
 
 test("only harness-named signals are translated, ad keywords stay in the ad's language", () => {

@@ -598,7 +598,7 @@ const french: Record<string, string> = {
   Themes: "Thèmes",
   "By advertiser": "Par annonceur",
   best: "meilleur",
-  "avg. rank": "rang moyen",
+  Other: "Autre",
   keyword: "mot-clé",
   phrase: "expression",
   format: "format",
