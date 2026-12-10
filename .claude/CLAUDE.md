@@ -61,3 +61,10 @@
 - Internal technical docs live in `docs/` (index: `docs/README.md`); each doc lists the code it describes under `covers:`
 - When a change alters behavior, a flow or a decision described in a covered doc, update that doc's prose in the same change
 - After touching routes, env vars, tables, Trigger tasks or web pages, run `pnpm docs:sync`; never edit between `docs-sync` markers by hand
+
+## Branches
+
+- Only `main` and `narrativee-dev` live long. `main` is what is deployed; `narrativee-dev` is the latest build.
+- Each feature gets `narrativee-feature-<feature_name>`, cut from `narrativee-dev`. Finished features merge into `narrativee-dev`.
+- Check `narrativee-dev` (tests, type checks, a look at the app), then it goes to `main`. Never merge a feature straight into `main`.
+- Delete a feature branch once it is merged. Old branches are kept as `archive/<name>` tags.
