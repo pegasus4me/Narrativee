@@ -1,5 +1,5 @@
-import { contrastRatio } from "../../brand-board/render";
-import type { BrandBrainContext } from "../../brand-brain/context";
+import { contrastRatio } from "../../Brand/brand-board/render";
+import type { BrandBrainContext } from "../../Brand/brand-brain/context";
 import type { CampaignDocument, CampaignLayer } from "./campaign.types";
 
 type Frame = CampaignDocument["frames"][number];

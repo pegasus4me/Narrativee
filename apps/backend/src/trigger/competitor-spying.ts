@@ -4,16 +4,20 @@ import { db } from "../auth/auth";
 import { brand } from "../auth/schema/schema";
 import { searchCompanyAds } from "../ad-references/ad-references.service";
 import { spyOnCompetitors } from "../competitors";
+import {
+  COMPETITOR_ADS_HOURS_UTC,
+  hourlyCron,
+} from "../Brand/brand-listening/research-schedule";
 
 /** Twice a day: stores the Meta ads competitors launched for every brand with spying turned on. */
 export const competitorSpyingTask = schedules.task({
   id: "competitor-spying",
-  cron: "0 6,18 * * *",
+  cron: hourlyCron(COMPETITOR_ADS_HOURS_UTC),
   maxDuration: 1800,
   run: async () => {
     // Meta's own API only lists ads shown in the EU, so US competitors would always come back empty.
-    const apiKey = process.env.SCRAPECREATORS_API_KEY;
-    if (!apiKey) return { skipped: "SCRAPECREATORS_API_KEY is not configured" };
+    const tregToken = process.env.TREG_TOKEN;
+    if (!tregToken) return { skipped: "TREG_TOKEN is not configured" };
     const brands = await db
       .select({ id: brand.id })
       .from(brand)
@@ -22,7 +26,7 @@ export const competitorSpyingTask = schedules.task({
     let failed = 0;
     for (const { id } of brands) {
       const result = await spyOnCompetitors(id, (pageId) =>
-        searchCompanyAds(pageId, apiKey),
+        searchCompanyAds(pageId, tregToken),
       ).catch((error: unknown) => {
         // One brand's database or Meta failure must not block the others.
         console.error("Competitor spying failed", id, error);

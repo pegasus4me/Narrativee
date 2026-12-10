@@ -34,21 +34,38 @@ async function allPages(
 }
 
 const hashHolder = z.object({ image_hash: z.string().optional() });
+const texts = z.array(z.object({ text: z.string().optional() })).optional();
 const creativeSchema = z.object({
   thumbnail_url: z.string().optional(),
   image_hash: z.string().optional(),
   url_tags: z.string().optional(),
+  body: z.string().optional(),
+  title: z.string().optional(),
+  object_type: z.string().optional(),
   asset_feed_spec: z
     .object({
       images: z.array(z.object({ hash: z.string().optional() })).optional(),
+      videos: z.array(z.unknown()).optional(),
+      bodies: texts,
+      titles: texts,
     })
     .optional(),
   object_story_spec: z
     .object({
       link_data: hashHolder
-        .extend({ child_attachments: z.array(hashHolder).optional() })
+        .extend({
+          child_attachments: z.array(hashHolder).optional(),
+          message: z.string().optional(),
+          name: z.string().optional(),
+        })
         .optional(),
       photo_data: hashHolder.optional(),
+      video_data: z
+        .object({
+          message: z.string().optional(),
+          title: z.string().optional(),
+        })
+        .optional(),
     })
     .optional(),
 });
@@ -59,9 +76,12 @@ const adSchema = z.object({
   creative: creativeSchema.optional(),
 });
 const adFields =
-  "id,name,account_id,creative{thumbnail_url,image_hash,url_tags,asset_feed_spec,object_story_spec}";
+  "id,name,account_id,creative{thumbnail_url,image_hash,url_tags,body,title,object_type,asset_feed_spec,object_story_spec}";
 
-/** An ad from the brand's Meta account, reduced to what creative linking needs. */
+/** How an ad is built; dynamic creative with any video counts as video. */
+export type AdFormat = "image" | "video" | "carousel";
+
+/** An ad from the brand's Meta account: what creative linking and the strategist need. */
 export interface MetaAd {
   readonly id: string;
   readonly name: string;
@@ -69,6 +89,23 @@ export interface MetaAd {
   readonly thumbnailUrl: string | null;
   readonly imageHashes: readonly string[];
   readonly urlTags: string;
+  readonly format: AdFormat;
+  /** Primary text; for dynamic creative, its first variant. */
+  readonly body: string;
+  readonly headline: string;
+}
+
+function adFormat(creative: z.infer<typeof creativeSchema> | undefined) {
+  const story = creative?.object_story_spec;
+  if (
+    creative?.object_type === "VIDEO" ||
+    story?.video_data ||
+    creative?.asset_feed_spec?.videos?.length
+  )
+    return "video";
+  return (story?.link_data?.child_attachments?.length ?? 0) > 1
+    ? "carousel"
+    : "image";
 }
 
 function toMetaAd(raw: unknown): MetaAd {
@@ -90,6 +127,19 @@ function toMetaAd(raw: unknown): MetaAd {
     thumbnailUrl: creative?.thumbnail_url ?? null,
     imageHashes: [...new Set(hashes.map((hash) => hash.toLowerCase()))],
     urlTags: creative?.url_tags ?? "",
+    format: adFormat(creative),
+    body:
+      creative?.body ??
+      story?.link_data?.message ??
+      story?.video_data?.message ??
+      creative?.asset_feed_spec?.bodies?.[0]?.text ??
+      "",
+    headline:
+      creative?.title ??
+      story?.link_data?.name ??
+      story?.video_data?.title ??
+      creative?.asset_feed_spec?.titles?.[0]?.text ??
+      "",
   };
 }
 
@@ -112,6 +162,33 @@ export async function fetchAd(token: string, adId: string): Promise<MetaAd> {
   return toMetaAd(
     await graphRequest(adId, new URLSearchParams({ fields: adFields }), token),
   );
+}
+
+// Meta answers at most 50 ids in one request.
+const IDS_PER_REQUEST = 50;
+
+/** Reads the named ads, 50 per request; an ad Meta no longer returns is left out. */
+export async function fetchAdsByIds(
+  token: string,
+  adIds: readonly string[],
+): Promise<MetaAd[]> {
+  const ads: MetaAd[] = [];
+  for (let start = 0; start < adIds.length; start += IDS_PER_REQUEST) {
+    const ids = adIds.slice(start, start + IDS_PER_REQUEST);
+    if (ids.some((id) => !/^\d+$/.test(id)))
+      throw new MetaError(400, "Invalid Meta ad id.");
+    const result = z
+      .record(z.string(), z.unknown())
+      .parse(
+        await graphRequest(
+          "",
+          new URLSearchParams({ ids: ids.join(","), fields: adFields }),
+          token,
+        ),
+      );
+    ads.push(...Object.values(result).map(toMetaAd));
+  }
+  return ads;
 }
 
 const imageSchema = z.object({
@@ -178,6 +255,8 @@ function purchaseActionValue(
 }
 
 const RESULT_FIELDS = "spend,impressions,clicks,actions,action_values";
+// Meta's 3-second video play: the hook rate's numerator.
+const VIDEO_VIEW_ACTION = "video_view";
 
 function adInsightRows(
   token: string,
@@ -222,6 +301,69 @@ export async function fetchAdInsights(
       purchases: purchaseActionValue(row.actions),
       purchaseValue: purchaseActionValue(row.action_values),
       attributionSetting: row.attribution_setting ?? null,
+    };
+  });
+}
+
+const totalSchema = insightSchema
+  .pick({
+    ad_id: true,
+    account_currency: true,
+    spend: true,
+    impressions: true,
+    actions: true,
+    action_values: true,
+  })
+  .extend({ inline_link_clicks: z.string().default("0") });
+
+/** One ad's results added up over a period. */
+export interface AdTotal {
+  readonly adId: string;
+  readonly currency: string;
+  readonly spend: number;
+  readonly impressions: number;
+  readonly linkClicks: number;
+  /** 3-second plays; zero for an image ad. */
+  readonly videoViews: number;
+  readonly purchases: number;
+  readonly purchaseValue: number;
+}
+
+/**
+ * Each ad's results over a period, one row per ad that spent, using the account's attribution setting.
+ * shortcut: one synchronous insights request; switch to an async report job if large accounts time out.
+ */
+export async function fetchAdTotals(
+  token: string,
+  accountId: string,
+  since: string,
+  until: string,
+): Promise<AdTotal[]> {
+  const rows = await allPages(
+    `${accountId}/insights`,
+    new URLSearchParams({
+      level: "ad",
+      time_range: JSON.stringify({ since, until }),
+      fields: `ad_id,account_currency,inline_link_clicks,${RESULT_FIELDS}`,
+      limit: "500",
+    }),
+    token,
+  );
+  return rows.map((raw) => {
+    const row = totalSchema.parse(raw);
+    return {
+      adId: row.ad_id,
+      currency: row.account_currency,
+      spend: Number(row.spend),
+      impressions: Number(row.impressions),
+      linkClicks: Number(row.inline_link_clicks),
+      videoViews: Number(
+        row.actions?.find(
+          ({ action_type }) => action_type === VIDEO_VIEW_ACTION,
+        )?.value ?? 0,
+      ),
+      purchases: Number(purchaseActionValue(row.actions)),
+      purchaseValue: Number(purchaseActionValue(row.action_values)),
     };
   });
 }

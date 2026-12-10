@@ -1,4 +1,4 @@
-import type { BrandBrainContext } from "../../brand-brain/context";
+import type { BrandBrainContext } from "../../Brand/brand-brain/context";
 import type { getGoogleFonts } from "../../fonts/google-fonts.routes";
 
 export function resolveCampaignFonts(

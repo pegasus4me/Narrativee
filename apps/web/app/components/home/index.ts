@@ -2,3 +2,8 @@ export { default as GettingStartedChecklist } from "./GettingStartedChecklist";
 export { default as HomePerformanceOverview } from "./HomePerformanceOverview";
 export { default as HomeBrandSummary } from "./HomeBrandSummary";
 export { default as HomePromptBar } from "./HomePromptBar";
+export { default as PerformanceSummary } from "./PerformanceSummary";
+export { default as TrendLines } from "./TrendLines";
+export { default as HomeCampaignList } from "./HomeCampaignList";
+export { default as StrategistBlock } from "./StrategistBlock";
+export { default as WeeklyHeadline } from "./WeeklyHeadline";

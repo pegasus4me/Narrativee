@@ -1,6 +1,7 @@
 import type { CampaignContext } from "./campaign-context";
 import type { CampaignGoal } from "./campaign-goal";
-import { and, desc, eq } from "drizzle-orm";
+import type { CampaignProgress } from "./campaign-progress.types";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../auth/auth";
 import {
   brand,
@@ -8,6 +9,22 @@ import {
   studioCampaign,
   studioProject,
 } from "../auth/schema/schema";
+
+const campaignProjects = sql`SELECT id FROM studio_project WHERE campaign_id = ${studioCampaign.id}`;
+
+/** One query per column, read alongside the campaign list; a brand has few campaigns. */
+const campaignProgress = {
+  runStatus: sql<CampaignProgress["runStatus"]>`(
+    SELECT status FROM creative_run WHERE project_id IN (${campaignProjects})
+    ORDER BY created_at DESC LIMIT 1)`,
+  adsMade: sql<number>`(
+    SELECT count(*)::int FROM studio_asset
+    WHERE source = 'generated' AND project_id IN (${campaignProjects}))`,
+  adsLive: sql<number>`(
+    SELECT count(DISTINCT link.meta_ad_id)::int FROM creative_ad_link link
+    JOIN studio_asset asset ON asset.id = link.asset_id
+    WHERE asset.project_id IN (${campaignProjects}))`,
+};
 
 export async function listStudioCampaigns(brandId: string, userId: string) {
   const [ownedBrand] = await db
@@ -25,6 +42,7 @@ export async function listStudioCampaigns(brandId: string, userId: string) {
       context: studioCampaign.context,
       shareToken: studioCampaign.shareToken,
       createdAt: studioCampaign.createdAt,
+      progress: campaignProgress,
     })
     .from(studioCampaign)
     .where(

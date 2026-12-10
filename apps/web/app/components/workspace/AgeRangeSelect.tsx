@@ -40,7 +40,7 @@ export default function AgeRangeSelect({
             type="button"
             aria-label={t("Age ranges")}
             disabled={disabled}
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-sm font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-background dark:border-transparent dark:bg-[#1e1f23] px-3 text-sm font-normal focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
           >
             <span className="truncate" title={summary}>
               {summary}

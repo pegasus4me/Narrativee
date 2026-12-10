@@ -11,7 +11,7 @@ interface ResearchFindingsProps {
   readonly isActive: boolean;
 }
 
-/** Atlas's conclusion in plain words, with the numbers behind it. */
+/** The research conclusion in plain words, with the numbers behind it. */
 export default function ResearchFindings({
   run,
   brands,
@@ -28,7 +28,7 @@ export default function ResearchFindings({
   return (
     <section aria-labelledby="research-findings" className="space-y-4">
       <h2 id="research-findings" className="text-base font-semibold">
-        {t("What Atlas found")}
+        {t("What research found")}
       </h2>
       {run.competitiveAnalysis ? (
         <ExpandableText
@@ -40,7 +40,7 @@ export default function ResearchFindings({
         <p className="text-sm text-muted-foreground">
           {t(
             isActive
-              ? "Atlas is still researching. The findings will appear here once the competitive review is ready."
+              ? "Research is still running. The findings will appear here once the competitive review is ready."
               : "No competitive review yet.",
           )}
         </p>

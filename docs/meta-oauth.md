@@ -6,7 +6,7 @@ covers:
 
 # Meta ad account connection
 
-Open **Workspace → Integrations** with a saved brand selected, connect Meta, and choose an ad account. Each brand has its own connection. Access is read-only; performance reporting and linking creatives to ads are separate work.
+Connect Meta from the optional **Ad account** step of onboarding (step 4, after the brand) or later from **Workspace → Integrations** with a saved brand selected, then choose an ad account. Each brand has its own connection. Access is read-only; performance reporting and linking creatives to ads are separate work.
 
 ## Setup
 
@@ -24,7 +24,9 @@ Use an app administrator/developer/tester and an accessible ad account for devel
 - Tokens stay on the API, encrypted with AES-256-GCM and authenticated against the brand ID. The browser receives only connection metadata and sanitized account fields. Graph calls use bearer authentication, app-secret proof, fixed Meta endpoints, and timeouts. Token exchange secrets are sent in POST bodies.
 - The account picker supports pagination and verifies the selected account through Meta before saving. Expired tokens require reconnecting; revoked tokens produce a reconnect message when Meta is queried. There is no background refresh or performance sync.
 - Disconnect removes this brand's stored credentials and pending authorization attempts. It does not revoke the Meta app's permissions globally, since the same Meta account may serve another brand. Users can remove the app in Meta Business Integrations to revoke all access.
+- `POST /connect` accepts an optional `returnTo` (`integrations` by default, or `onboarding`). It is kept in a second HttpOnly cookie scoped to the callback, and the callback redirects to that page with `?meta=connected|cancelled|failed`. Onboarding reopens at the Ad account step when it sees `meta`.
 - Reconnecting clears the selected account so it can be chosen from the newly authorized account. Cancellation or a failed exchange preserves the previous connection.
+- Each research run reads the connected account's last 12 months once (`account-history.service.ts`): one ad-level insights request for each ad's totals (spend, impressions, link clicks, 3-second video plays, purchases and their value, on the account's attribution setting), then the copy and format of every ad that spent, 50 ids per request. `account-history.ts` digests it without AI: the account's ROAS, cost per purchase, link CTR and video hook rate; ads judged only after twice the cost per purchase in spend ($50 floor); winners at 1.2× the account's ROAS or more and losers at 0.6× or less (link CTR when the account tracks no purchases), up to eight each by spend; and results per format. No connected account or no spend gives null.
 - This OAuth connection is independent of the server-level `META_ACCESS_TOKEN` used for public Ad Library searches.
 
 ## Verification

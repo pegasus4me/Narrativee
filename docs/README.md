@@ -8,9 +8,11 @@ Start with [architecture](architecture.md), then the doc for the area you are ch
 | Web app (pages, API client) | [web.md](web.md) |
 | Brands, site analysis, Brand Brain, onboarding | [brand-brain.md](brand-brain.md) |
 | Studio: projects, canvas, campaigns, agents | [studio.md](studio.md) |
+| Autopilot strategist: daily review, test proposals | [strategist.md](strategist.md) |
 | Creative research harness | [creative-harness.md](creative-harness.md) |
 | Meta account connection and performance | [meta-oauth.md](meta-oauth.md) |
 | Ad Library search | [meta-ad-library.md](meta-ad-library.md) |
+| MCP server for Claude: OAuth, tools, credits | [mcp.md](mcp.md) |
 | Credits, Stripe, usage ledger | [launch/billing.md](launch/billing.md) |
 | Production deployment | [launch/deployment.md](launch/deployment.md) |
 

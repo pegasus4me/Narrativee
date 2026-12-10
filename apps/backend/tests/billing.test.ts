@@ -90,7 +90,12 @@ test(
       "drizzle/0024_trial_allowance.sql",
       "utf8",
     );
+    const twentyDollarTrial = await readFile(
+      "drizzle/0052_trial_twenty_dollars.sql",
+      "utf8",
+    );
     await pool.query(trialMigration);
+    await pool.query(twentyDollarTrial);
     async function user(id: string) {
       await pool.query(
         `INSERT INTO "user"(id,name,email,"emailVerified",trial_credits_remaining) VALUES($1,$1,$2,false,80)`,
@@ -142,22 +147,24 @@ test(
         },
       );
       await t.test(
-        "new 400-credit trials survive startup replay without refills",
+        "new 2,000-credit trials survive startup replay without refills",
         async () => {
           await pool.query(
             `INSERT INTO "user"(id,name,email,"emailVerified") VALUES('new-trial','New trial','new-trial@billing.test',false)`,
           );
           await pool.query(sql);
           await pool.query(trialMigration);
+          await pool.query(twentyDollarTrial);
           const initial = await ledger.getUsage("new-trial");
-          assert.equal(initial.availableCredits, 400);
+          assert.equal(initial.availableCredits, 2000);
           await pool.query(
             "UPDATE credit_bucket SET spent=10000 WHERE id='trial:new-trial'",
           );
           await pool.query(sql);
           await pool.query(trialMigration);
+          await pool.query(twentyDollarTrial);
           const replayed = await ledger.getUsage("new-trial");
-          assert.equal(replayed.availableCredits, 399);
+          assert.equal(replayed.availableCredits, 1999);
           assert.equal(replayed.trialEndsAt, initial.trialEndsAt);
         },
       );
@@ -170,7 +177,7 @@ test(
           const before = await ledger.getUsage("trial");
           assert.equal(await grantLegacyTrials(), 1);
           assert.equal(await grantLegacyTrials(), 0);
-          assert.equal((await ledger.getUsage("legacy")).availableCredits, 400);
+          assert.equal((await ledger.getUsage("legacy")).availableCredits, 2000);
           assert.equal(
             (await ledger.getUsage("trial")).availableCredits,
             before.availableCredits,
@@ -329,7 +336,7 @@ test(
           );
           const StripeSdk = (await import("stripe")).default;
           const sdk = new StripeSdk("sk_test_mock");
-          process.env.STRIPE_WEBHOOK_SECRET = "whsec_billing_test";
+          process.env.STRIPE_TEST_WEBHOOK_SECRET = "whsec_billing_test";
           const app = express();
           app.post(
             "/webhook",
@@ -361,7 +368,7 @@ test(
             assert.equal(forged.status, 400);
             const signature = sdk.webhooks.generateTestHeaderString({
               payload,
-              secret: process.env.STRIPE_WEBHOOK_SECRET,
+              secret: process.env.STRIPE_TEST_WEBHOOK_SECRET,
             });
             const valid = await fetch(url, {
               method: "POST",
@@ -822,7 +829,7 @@ test(
           );
           for (const plan of ["STARTER", "PRO"])
             for (const interval of ["MONTHLY", "YEARLY"])
-              process.env[`STRIPE_PRICE_${plan}_${interval}`] =
+              process.env[`STRIPE_TEST_PRICE_${plan}_${interval}`] =
                 `price_${plan.toLowerCase()}_${interval.toLowerCase()}`;
           const now = Math.floor(Date.now() / 1000),
             start = now - 86400,
@@ -998,7 +1005,7 @@ test(
           for (const plan of ["starter", "pro"] as const)
             for (const interval of ["monthly", "yearly"] as const)
               process.env[
-                `STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`
+                `STRIPE_TEST_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`
               ] = `price_${plan}_${interval}`;
           await user("checkout");
           let calls = 0;

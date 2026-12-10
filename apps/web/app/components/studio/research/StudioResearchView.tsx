@@ -9,7 +9,6 @@ import {
   researchSteps,
 } from "@/lib/research-run";
 import { useLanguage } from "../../providers/language-context";
-import CreativeAgentTeam from "../CreativeAgentTeam";
 import type { useAngleCreatives } from "../useAngleCreatives";
 import ActivityFeed from "./ActivityFeed";
 import AdAnalyticsSection from "./AdAnalyticsSection";
@@ -21,6 +20,7 @@ import CompetitorsSection from "./CompetitorsSection";
 import EvidencePanel from "./EvidencePanel";
 import InsightsSection from "./InsightsSection";
 import ResearchFindings from "./ResearchFindings";
+import AudienceInsights from "./AudienceInsights";
 import ResearchProgress from "./ResearchProgress";
 import ResearchStatusBar from "./ResearchStatusBar";
 import ReferenceSelection, {
@@ -34,7 +34,6 @@ export interface StudioResearchViewProps {
   readonly canResume: boolean;
   readonly error: string | null;
   readonly timer: ReactNode;
-  readonly startedAt: number | undefined;
   readonly angleCreatives: ReturnType<typeof useAngleCreatives>;
   readonly picking: ReferencePicking;
   readonly referenceSelection: ReferenceSelectionProps;
@@ -46,6 +45,7 @@ export interface StudioResearchViewProps {
     decision: "approved" | "rejected",
     feedback: string,
   ) => void;
+  readonly onRetryAds: () => void;
   readonly children?: ReactNode;
 }
 
@@ -57,6 +57,7 @@ type RunBodyProps = Pick<
   | "referenceSelection"
   | "onGenerate"
   | "onDecide"
+  | "onRetryAds"
 > & { readonly run: CreativeRun };
 
 function RunBody({
@@ -67,6 +68,7 @@ function RunBody({
   referenceSelection,
   onGenerate,
   onDecide,
+  onRetryAds,
 }: RunBodyProps): React.ReactNode {
   const { t } = useLanguage();
   const isActive = run.status === "queued" || run.status === "running";
@@ -81,6 +83,7 @@ function RunBody({
         picking={run.proposals ? picking : undefined}
       />
       {run.adAnalytics && <AdAnalyticsSection analytics={run.adAnalytics} />}
+      <AudienceInsights insights={run.audienceInsights ?? []} />
       {run.competitiveAnalysis && (
         <InsightsSection analysis={run.competitiveAnalysis} />
       )}
@@ -93,6 +96,7 @@ function RunBody({
           angleCreatives={angleCreatives}
           onGenerate={onGenerate}
           onDecide={onDecide}
+          onRetryAds={onRetryAds}
         />
       ) : (
         <p role="status" className="text-sm text-muted-foreground">
@@ -108,7 +112,7 @@ function RunBody({
 }
 
 /**
- * The research behind one creative, read top to bottom: status and progress, what Atlas
+ * The research behind one creative, read top to bottom: status and progress, what research
  * found, the competitors and their ads, the angles to review, then the creatives made.
  */
 export default function StudioResearchView(
@@ -150,6 +154,7 @@ export default function StudioResearchView(
               referenceSelection={props.referenceSelection}
               onGenerate={props.onGenerate}
               onDecide={props.onDecide}
+              onRetryAds={props.onRetryAds}
             />
           ) : (
             <p className="text-sm text-muted-foreground">
@@ -161,17 +166,6 @@ export default function StudioResearchView(
           {props.children}
         </div>
         <aside className="min-w-0 space-y-8 border-t border-border pt-10 2xl:border-t-0 2xl:pt-0 2xl:sticky 2xl:top-6 2xl:max-h-[calc(100dvh-3rem)] 2xl:self-start 2xl:overflow-y-auto 2xl:pr-1">
-          <section aria-labelledby="research-team" className="space-y-3">
-            <h2 id="research-team" className="text-sm font-semibold">
-              {t("Research team")}
-            </h2>
-            <div className="[&>div]:grid-cols-1">
-              <CreativeAgentTeam
-                activeAgent={run?.status === "running" ? run.activeAgent : null}
-                startedAt={props.startedAt}
-              />
-            </div>
-          </section>
           {run && <ActivityFeed items={researchActivity(run)} />}
           {run && <EvidencePanel run={run} />}
         </aside>

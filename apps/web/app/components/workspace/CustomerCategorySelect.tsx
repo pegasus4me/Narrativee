@@ -50,11 +50,6 @@ export default function CustomerCategorySelect({
   return (
     <label className="block text-sm font-medium">
       {t("Customer category")}
-      <span className="mt-1 block text-sm font-normal text-muted-foreground">
-        {t(
-          "Choose the audience group you want to reach, then describe your specific segment below.",
-        )}
-      </span>
       <select
         aria-label={t("Customer category")}
         required

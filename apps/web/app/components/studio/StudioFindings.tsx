@@ -2,13 +2,14 @@
 
 import type { CreativeRun } from "@/lib/api/harness";
 import { useLanguage } from "../providers/language-context";
+import { rankedAdSignal, topAdPerAdvertiser } from "./research/ranked-ads";
+import AudienceInsights from "./research/AudienceInsights";
 
 type Analysis = NonNullable<CreativeRun["competitiveAnalysis"]>;
-type RankedAd = NonNullable<CreativeRun["adRanking"]>["ads"][number];
-type Translate = (key: string) => string;
 
 // The few ads competitors back hardest say more than the full ranking.
 const TOP_ADS_SHOWN = 3;
+
 // Enough of an ad's opening line to recognise it.
 const AD_EXCERPT_CHARS = 110;
 
@@ -49,21 +50,8 @@ function keyPoints(summary: string): Finding[] {
     .map((sentence) => ({ key: sentence, body: sentence }));
 }
 
-/** Why one ad ranks high, in the signals the research measured. */
-function rankedAdSignal(ad: RankedAd, t: Translate): string {
-  return [
-    ad.signal.basis === "eu_reach"
-      ? `${ad.signal.euReach.toLocaleString()} ${t("people reached in the EU")}`
-      : null,
-    ad.daysRunning != null ? `${ad.daysRunning} ${t("days running")}` : null,
-    ad.variantCount > 1 ? `${ad.variantCount} ${t("live versions")}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 /**
- * What the research found, always open and point by point: Atlas's key points, each
+ * What the research found, always open and point by point: the key points, each
  * competitor's position, what they keep running, where they invest most and the openings left.
  */
 export default function StudioFindings({
@@ -77,7 +65,10 @@ export default function StudioFindings({
   const ads = run.competitorAds ?? [];
   const adText = new Map(ads.map(({ id, text }) => [id, text]));
   const advertisers = new Set(ads.map(({ advertiser }) => advertiser)).size;
-  const topAds = (run.adRanking?.ads ?? []).slice(0, TOP_ADS_SHOWN);
+  const topAds = topAdPerAdvertiser(run.adRanking?.ads ?? []).slice(
+    0,
+    TOP_ADS_SHOWN,
+  );
   return (
     <section aria-labelledby="studio-findings" className="space-y-6">
       <div className="space-y-1">
@@ -90,6 +81,7 @@ export default function StudioFindings({
             .replace("{brands}", String(advertisers))}
         </p>
       </div>
+      <AudienceInsights insights={run.audienceInsights ?? []} />
       <FindingList
         title={t("Key points")}
         items={keyPoints(analysis.summary)}

@@ -7,6 +7,7 @@ import { pool } from "../auth/auth";
 import { stripeClient } from "../billing/stripe";
 import { customerLock } from "../billing/checkout";
 import { syncSubscriptionForCustomer } from "../billing/webhooks";
+import { stripeSetting } from "../billing/stripe-env";
 
 // Retain the middleware name and trial error codes for existing API clients.
 export async function requireTrialAccess(
@@ -39,7 +40,7 @@ export const usageRouter = Router();
 usageRouter.get("/", verifyAuth, async (request: AuthRequest, response) => {
   try {
     const userId = request.user!.id;
-    if (process.env.STRIPE_SECRET_KEY) {
+    if (stripeSetting("SECRET_KEY")) {
       try {
         const {
           rows: [acc],

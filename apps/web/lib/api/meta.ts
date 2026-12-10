@@ -45,8 +45,15 @@ async function request<T>(
 
 export const getMetaConnection = (brandId: string, signal?: AbortSignal) =>
   request<MetaConnectionStatus>(brandId, "", { signal });
-export const connectMeta = (brandId: string) =>
-  request<{ url: string }>(brandId, "/connect", { method: "POST" });
+/** Starts Meta OAuth; `returnTo` picks the workspace page the callback lands on. */
+export const connectMeta = (
+  brandId: string,
+  returnTo: "integrations" | "onboarding" = "integrations",
+) =>
+  request<{ url: string }>(brandId, "/connect", {
+    method: "POST",
+    body: JSON.stringify({ returnTo }),
+  });
 export const disconnectMeta = (brandId: string) =>
   request<{ disconnected: boolean }>(brandId, "", { method: "DELETE" });
 export const getMetaAdAccounts = (brandId: string, cursor?: string) =>

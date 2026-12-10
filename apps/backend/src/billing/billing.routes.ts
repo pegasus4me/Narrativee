@@ -5,6 +5,7 @@ import { plans, AccessError, billingError } from "./catalog";
 import { checkout, upgrade, portal } from "./checkout";
 import { stripeClient } from "./stripe";
 import { processStripeEvent } from "./webhooks";
+import { stripeSetting } from "./stripe-env";
 export const billingRouter = Router();
 billingRouter.get("/plans", (_request, response) => {
   response.setHeader("Cache-Control", "no-store");
@@ -92,7 +93,7 @@ for (const kind of ["checkout", "upgrade", "portal"] as const)
     }
   });
 export async function stripeWebhook(request: Request, response: Response) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const secret = stripeSetting("WEBHOOK_SECRET");
   if (!secret) {
     response.status(503).json({ error: "Webhook is not configured" });
     return;

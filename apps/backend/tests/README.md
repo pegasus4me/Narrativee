@@ -108,3 +108,12 @@ Run `pnpm test:billing` for isolated Postgres tests with mocked provider and Str
 `campaign-generation.test.ts` verifies explicit product/reference selection, style roles, prompt preparation without mandatory research, followed by explicit approval before generation, clarification without an image call, source-image edits and version metadata, and conservative credit bounds. The disposable `campaign` HTTP suite also exercises authenticated composer requests, saved reference selections through approval, cost estimates, private source selection, original-image preservation after retouching, and rejection of an image from another project. These tests use mocked image providers and establish workflow behavior, not live visual quality. `tests/studio-brief.test.tsx` in the web app checks the one composer, visible product photos, direct request payload, retouch selection and missing-product-photo gate.
 
 Campaign folders (migration 0026) group Studio projects within a brand. Existing projects remain unfiled. The Studio HTTP test checks campaign creation and validation, saved membership, moving projects, owner and brand isolation, migration replay, and cascading brand deletion.
+
+## Research timeline
+
+Run `node --import tsx scripts/run-billing-tests.ts timeline` against a configured local Postgres connection. The runner creates and drops its disposable `research_timeline_test_*` database. The test checks that `GET /api/brands/:brandId/brain/listening` is owner-only, groups relevant mentions and competitor ads into events and leaves irrelevant mentions out, and that turning monitoring on with `PATCH /api/brands/:id` answers at once and starts a billed listening run in the background, while turning it off starts nothing. Scraping goes through a faked treg and the model call fails on purpose, so nothing leaves the machine.
+
+## Strategist
+
+- `strategist.test.ts` (no database): finding labels and logo sources, what the model reads, the checks on its answer (evidence it was shown, real products, free slots), quiet days that skip the model, and the research brief of a started test.
+- `strategist-flow.test.ts` (suite `strategist`, disposable database): owner-only access, the latest review and waiting proposals, starting a proposal into one campaign and creative with its product (a second click starts nothing), dismissing, and the campaign list's progress (research status, ads made, ads live).

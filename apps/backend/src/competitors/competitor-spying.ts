@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "../auth/auth";
 import { brandCompetitor, competitorAd } from "../auth/schema/schema";
 import type { AdReference } from "../ad-references/ad-references.types";
@@ -47,7 +47,10 @@ export async function readCompetitorAds(
   return { found, failed };
 }
 
-/** Stores the brand's competitor ads not seen before; ads already stored keep their first-seen date. */
+/**
+ * Stores the brand's competitor ads not seen before and refreshes the ones seen again: Ad Library
+ * image links expire within days, and research reuses these ads. Stored ads keep their first-seen date.
+ */
 export async function spyOnCompetitors(
   brandId: string,
   searchPage: SearchPageAds,
@@ -67,11 +70,17 @@ export async function spyOnCompetitors(
         ad,
       })),
     )
-    .onConflictDoNothing({
+    .onConflictDoUpdate({
       target: [competitorAd.competitorId, competitorAd.metaAdId],
+      set: { ad: sql`excluded.ad`, lastSeenAt: sql`now()` },
     })
-    .returning({ id: competitorAd.id });
-  return { read: found.length, added: added.length, failed };
+    // xmax is 0 only for a row this statement inserted, not one it updated.
+    .returning({ isNew: sql<boolean>`(xmax = 0)` });
+  return {
+    read: found.length,
+    added: added.filter(({ isNew }) => isNew).length,
+    failed,
+  };
 }
 
 /** A stored competitor ad as the workspace shows it. */

@@ -3,7 +3,7 @@
 import type { ResearchedBrand } from "@/lib/research-run";
 import { useLanguage } from "../../providers/language-context";
 
-/** The brands Atlas compared against, and the ones it checked without finding ads. */
+/** The brands the research compared against, and the ones it checked without finding ads. */
 export default function CompetitorsSection({
   brands,
   isActive,

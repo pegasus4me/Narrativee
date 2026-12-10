@@ -24,15 +24,18 @@ export default function OnboardingBrandStep({
 }) {
   const { t } = useLanguage();
   if (hasBrand)
+    // Products and competitors make this step long: pin Continue so it never scrolls out of view.
     return (
-      <Button
-        size="lg"
-        onClick={onContinue}
-        disabled={saving}
-        className="mx-auto flex w-full max-w-sm"
-      >
-        {t("Continue")} <ArrowRight size={17} aria-hidden="true" />
-      </Button>
+      <div className="sticky bottom-0 z-10 -mx-6 bg-gradient-to-t from-background from-70% to-transparent px-6 pb-6 pt-10">
+        <Button
+          size="lg"
+          onClick={onContinue}
+          disabled={saving}
+          className="mx-auto flex w-full max-w-sm"
+        >
+          {t("Continue")} <ArrowRight size={17} aria-hidden="true" />
+        </Button>
+      </div>
     );
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-md">

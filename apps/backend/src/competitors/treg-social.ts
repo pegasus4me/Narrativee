@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { callTreg } from "../treg/treg-call";
 import type {
   SocialComment,
   SocialPost,
@@ -15,7 +16,6 @@ const ENDPOINTS = {
 } as const;
 /** Each endpoint costs one ScrapeCreators credit ($0.00188); the ceiling only stops a mispriced call. */
 const MAX_COST_PER_CALL_USD = 0.01;
-const CALL_TIMEOUT_MS = 45_000;
 const MILLISECONDS_PER_SECOND = 1000;
 
 const countSchema = z.number().nonnegative().catch(0);
@@ -115,28 +115,6 @@ export function normalizeComments(value: unknown): SocialComment[] {
     .filter(({ text }) => text.length > 0);
 }
 
-/** Calls one treg catalog endpoint with the server's token and returns the provider's JSON. */
-async function callTreg(
-  token: string,
-  endpointId: string,
-  query: Record<string, string>,
-): Promise<unknown> {
-  const url = new URL(`https://treg.to/call/${endpointId}`);
-  for (const [key, value] of Object.entries(query))
-    url.searchParams.set(key, value);
-  const response = await fetch(url, {
-    redirect: "error",
-    signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
-    headers: {
-      "X-Treg-Token": token,
-      "X-Treg-Route-Max-Cost": String(MAX_COST_PER_CALL_USD),
-    },
-  });
-  if (!response.ok)
-    throw new Error(`${endpointId} failed (HTTP ${response.status}).`);
-  return response.json();
-}
-
 /** A TikTok reader that goes through treg, or null when the server has no TREG_TOKEN. */
 export function tregSocialReader(): SocialReader | null {
   const token = process.env.TREG_TOKEN;
@@ -144,25 +122,39 @@ export function tregSocialReader(): SocialReader | null {
   return {
     profileVideos: async (handle) =>
       normalizeProfileVideos(
-        await callTreg(token, ENDPOINTS.profileVideos, {
-          handle,
-          sort_by: "popular",
-          trim: "true",
-        }),
+        await callTreg(
+          token,
+          ENDPOINTS.profileVideos,
+          { query: { handle, sort_by: "popular", trim: "true" } },
+          MAX_COST_PER_CALL_USD,
+        ),
       ),
     searchVideos: async (query) =>
       normalizeSearchVideos(
-        await callTreg(token, ENDPOINTS.searchVideos, {
-          query,
-          date_posted: "this-week",
-          trim: "true",
-        }),
+        await callTreg(
+          token,
+          ENDPOINTS.searchVideos,
+          { query: { query, date_posted: "this-week", trim: "true" } },
+          MAX_COST_PER_CALL_USD,
+        ),
       ),
     transcript: async (url) =>
       normalizeTranscript(
-        await callTreg(token, ENDPOINTS.transcript, { url }),
+        await callTreg(
+          token,
+          ENDPOINTS.transcript,
+          { query: { url } },
+          MAX_COST_PER_CALL_USD,
+        ),
       ),
     comments: async (url) =>
-      normalizeComments(await callTreg(token, ENDPOINTS.comments, { url })),
+      normalizeComments(
+        await callTreg(
+          token,
+          ENDPOINTS.comments,
+          { query: { url } },
+          MAX_COST_PER_CALL_USD,
+        ),
+      ),
   };
 }

@@ -1,3 +1,8 @@
+import type { AngleAds } from "../../../backend/src/studio/harness/angle-ads.types";
+export type {
+  AngleAds,
+  AngleAdStatus,
+} from "../../../backend/src/studio/harness/angle-ads.types";
 import type { CampaignContext, CampaignGoal } from "./studio";
 import { API_URL } from "../api-config";
 import { billingFetch } from "./billing";
@@ -13,7 +18,30 @@ export type CreativeAngle = {
   rationale: string;
   hypothesis: string;
   sourceUrls: string[];
+  /** Every hook considered, scored 1–5 with why; the angle's hook is the best. Older runs have none. */
+  hookOptions?: Array<{ text: string; score: number; reason: string }>;
+  /** Customer themes and rising searches the angle rests on; runs before them have none. */
+  signals?: AngleSignal[];
+  /** The static ad format the strategist chose for it; older runs have none. */
+  format?: string;
+  /** The doubt the angle removes for its buyer (a missing-belief id); older runs have none. */
+  missingBelief?: string;
 };
+/** A customer theme, a buyer's review or comment, or a rising search, copied from the research. */
+export interface AngleSignal {
+  kind: "customer" | "voice" | "trend";
+  /** The theme's topic, where a buyer said it ("Amazon · ZIWI Peak Beef"), or the search. */
+  label: string;
+  /** A customer or buyer quote, or the search's growth. */
+  detail: string;
+  url: string | null;
+}
+/** A pain, desire, objection or buying trigger the research read from customers and searches. */
+export interface AudienceInsight {
+  kind: "pain" | "desire" | "objection" | "trigger";
+  insight: string;
+  evidence: AngleSignal[];
+}
 /** A keyword, phrase, format, offer, CTA or theme shared by selected competitor ads. */
 export interface AdSignalStat {
   kind: "keyword" | "phrase" | "format" | "offer" | "cta" | "theme";
@@ -53,11 +81,57 @@ export interface AdAnalytics {
   topSignals: AdSignalStat[];
   method: string[];
 }
+/** How an angle's ad did against the brand's own average; unjudged: it spent enough but the account had no ROAS to compare with. */
+export type AngleVerdict =
+  | "not_launched"
+  | "too_early"
+  | "winning"
+  | "flat"
+  | "losing"
+  | "unjudged";
+
+/** One angle's Meta results since its ad went live. */
+export interface AngleResult {
+  angleId: string;
+  verdict: AngleVerdict;
+  spend: number;
+  purchases: number;
+  roas: number | null;
+}
+
+/** A round's results per angle, in the ad account's currency. */
+export interface RoundResults {
+  currency: string | null;
+  angles: AngleResult[];
+}
+
+/** One of the brand's past Meta ads with what it returned. */
+export interface HistoryAd {
+  adId: string;
+  name: string;
+  spend: number;
+  roas: number | null;
+  linkCtr: number | null;
+}
+
+/** What the brand's own Meta account says worked, judged against its own average. */
+export interface AccountHistory {
+  currency: string;
+  ads: number;
+  spend: number;
+  roas: number | null;
+  judgedBy: "roas" | "linkCtr";
+  winners: HistoryAd[];
+  losers: HistoryAd[];
+}
+
 export type CreativeRun = {
   id: string;
   activeAgent: "sage" | "pixel" | null;
   executionStartedAt?: number | null;
   createdAt?: string;
+  /** When the run last changed; for a completed run, when research finished. */
+  updatedAt?: string;
   status:
     | "queued"
     | "running"
@@ -71,6 +145,18 @@ export type CreativeRun = {
   /** Directions the user sent from the Studio panel, oldest first. */
   directions?: Array<{ at: string; text: string }>;
   sources: Array<{ url: string; title: string }>;
+  /** Runs before the audience step have none. */
+  audienceInsights?: AudienceInsight[];
+  /** How many reviews and comments the run read per source; runs before product research have none. */
+  productResearch?: {
+    query: string;
+    read: Record<"trustpilot" | "amazon" | "reddit" | "tiktok", number>;
+    failed: Array<"trustpilot" | "amazon" | "reddit" | "tiktok">;
+  };
+  /** The brand's last year of Meta ads as the strategist read it; null when no ad account was connected, absent on older runs. */
+  accountHistory?: AccountHistory | null;
+  /** Each angle's Meta verdict, once its ads recorded their creatives; null before that. */
+  roundResults?: RoundResults | null;
   competitorAds?: Array<{
     id: string;
     advertiser: string;
@@ -153,6 +239,8 @@ export type CreativeRun = {
     string,
     { decision: "approved" | "rejected"; feedback: string }
   >;
+  /** The ads the server makes from the approved angles once research finishes. */
+  angleAds?: AngleAds;
   spentMicro: number;
   budgetMicro: number;
   error: string | null;
@@ -192,10 +280,14 @@ export const launchCreativeHarness = (id: string) =>
     body: "{}",
   });
 /** Sends a direction to the research: it starts, steers, resumes or reopens the run. */
-export const steerCreativeHarness = (id: string, text: string) =>
+export const steerCreativeHarness = (
+  id: string,
+  text: string,
+  revise = false,
+) =>
   request<{ run: CreativeRun }>(id, "/message", {
     method: "POST",
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(revise ? { text, revise } : { text }),
   });
 export const controlCreativeHarness = (
   id: string,
@@ -203,6 +295,18 @@ export const controlCreativeHarness = (
   action: "stop" | "resume",
 ) =>
   request<{ run: CreativeRun }>(id, `/${encodeURIComponent(runId)}/${action}`, {
+    method: "POST",
+    body: "{}",
+  });
+/** Queues the run's failed ads again. */
+/** Opens the next round of a judged round's campaign; the brief starts its research. */
+export const startNextRound = (id: string) =>
+  request<{ projectId: string; brief: string }>(id, "/next-round", {
+    method: "POST",
+    body: "{}",
+  });
+export const retryAngleAds = (id: string, runId: string) =>
+  request<{ run: CreativeRun }>(id, `/${encodeURIComponent(runId)}/ads/retry`, {
     method: "POST",
     body: "{}",
   });

@@ -41,7 +41,7 @@ export default function SignIn() {
     try {
       const res = await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${window.location.origin}${authDestination()}`,
+        callbackURL: new URL(authDestination(), window.location.origin).toString(),
       });
       if (res?.error) {
         console.error("Google sign-in error:", res.error);

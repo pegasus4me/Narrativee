@@ -16,7 +16,7 @@ import {
   MAX_GENERATION_REFERENCES,
   MISSING_PRODUCT_PHOTO,
   angleCreativeOutputs,
-  angleVariationOffset,
+  candidatesForAngle,
   buildAngleCreativeBrief,
   productPhotoReferenceIds,
   type AngleReference,
@@ -195,11 +195,10 @@ export function useAngleCreatives(
       try {
         const product = await productGeneration();
         // Each angle follows a different ranked ad, so they do not all copy the same layout.
-        const start = angleVariationOffset(angle.id) % (candidates.length || 1);
-        references = await attachReferences(picked, [
-          ...candidates.slice(start),
-          ...candidates.slice(0, start),
-        ]);
+        references = await attachReferences(
+          picked,
+          candidatesForAngle(angle.id, candidates),
+        );
         const styleReferenceIds = references.map(({ id }) => id);
         generation = {
           ...product,

@@ -163,6 +163,11 @@ test(
                   visualDirection: "Bright kitchen",
                   rationale: "Seasonal demand",
                   hypothesis: "Seasonal hooks lift CTR",
+                  signals: [],
+                  hookOptions: [
+                    { text: "Spring is here", score: 5, reason: "Specific and in the buyers' words." },
+                    { text: "Discover our product", score: 2, reason: "Only announces the product." },
+                  ],
                   sourceUrls: ["https://example.test/private-source"],
                 },
               ],

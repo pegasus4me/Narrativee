@@ -2,6 +2,7 @@ import { verifyBillingConfiguration } from "./billing/readiness";
 import { billingRouter, stripeWebhook } from "./billing/billing.routes";
 import { recoverAbandoned } from "./usage/ledger";
 import { retryStripeEvents } from "./billing/webhooks";
+import { stripeSetting } from "./billing/stripe-env";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -9,8 +10,8 @@ import cookieParser from "cookie-parser";
 import { toNodeHandler } from "better-auth/node";
 import { auth, pool } from "./auth/auth";
 import { analysisRouter } from "./analysis/analysis.routes";
-import { brandRouter } from "./brands/brand.routes";
-import { brandBrainRouter } from "./brand-brain/brand-brain.routes";
+import { brandRouter } from "./Brand/brands/brand.routes";
+import { brandBrainRouter } from "./Brand/brand-brain/brand-brain.routes";
 import { studioRouter } from "./studio/studio.routes";
 import { shareRouter } from "./studio/share.routes";
 import { waitlistRouter } from "./waitlist/waitlist.routes";
@@ -20,14 +21,16 @@ import { onboardingRouter } from "./onboarding/onboarding.routes";
 import { health } from "./health";
 import { metaRouter } from "./meta/meta.routes";
 import { adminRouter } from "./admin/admin.routes";
-import { petAdGalleryRouter } from "./pet-ad-gallery";
 import { adCheckRouter } from "./ad-check";
+import { mcpDiscoveryRouter, mcpRouter } from "./mcp";
 import { recoverInterruptedScans } from "./analysis/analysis.recovery";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3002);
 
-app.set("trust proxy", true);
+// Only the proxies we run may set the client IP: trusting every hop lets a caller pick its own
+// IP with X-Forwarded-For and dodge the per-IP limits. Render's proxy is one hop; raise it behind a CDN.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 1));
 app.use(
   cors({
     origin: [
@@ -61,8 +64,9 @@ app.use("/api/onboarding", onboardingRouter);
 app.use("/api/billing", billingRouter);
 app.use("/api/meta", metaRouter);
 app.use("/api/admin", adminRouter);
-app.use("/api/public/pet-ads", petAdGalleryRouter);
 app.use("/api/public/ad-check", adCheckRouter);
+app.use("/.well-known", mcpDiscoveryRouter);
+app.use("/mcp", mcpRouter);
 let recovering = false;
 const recovery = setInterval(async () => {
   if (recovering) return;
@@ -75,7 +79,7 @@ const recovery = setInterval(async () => {
       recoverInterruptedScans().catch((error) =>
         console.error("Brand scan recovery failed", error),
       ),
-      process.env.STRIPE_SECRET_KEY
+      stripeSetting("SECRET_KEY")
         ? retryStripeEvents().catch((error) =>
             console.error("Webhook recovery failed", error),
           )

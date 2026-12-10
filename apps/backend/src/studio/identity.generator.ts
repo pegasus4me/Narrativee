@@ -1,8 +1,8 @@
 import { meteredOpenAI } from "../usage/openai";
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
-import type { BoardResearch } from "../brand-board/research";
-import type { BrandBrainContext } from "../brand-brain/context";
+import type { BoardResearch } from "../Brand/brand-board/research";
+import type { BrandBrainContext } from "../Brand/brand-brain/context";
 import {
   identityPlanSchema,
   logoFontFamilies,

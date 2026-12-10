@@ -30,7 +30,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
         </select>
       </label>
       <div className="flex w-full max-w-[400px] flex-1 flex-col justify-center py-8">
-        <BrandLogo className="mx-auto mb-12" />
+        <BrandLogo className="mx-auto mb-12 w-max" wordmarkImage />
         {children}
       </div>
     </main>

@@ -7,7 +7,7 @@ import {
   studioCampaign,
   studioProject,
 } from "../auth/schema/schema";
-import { readAsset } from "../brand-brain/storage";
+import { readAsset } from "../Brand/brand-brain/storage";
 import { latestRun } from "./harness/harness.store";
 import { collectProjectCreatives } from "./studio.service";
 

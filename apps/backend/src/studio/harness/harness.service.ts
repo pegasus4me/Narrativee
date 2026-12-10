@@ -1,7 +1,7 @@
 import { campaignContextObjective } from "../campaign-context";
 import { campaignGoalObjective } from "../campaign-goal";
 import { tasks } from "@trigger.dev/sdk";
-import { loadBrandBrainContext } from "../../brand-brain/context";
+import { loadBrandBrainContext } from "../../Brand/brand-brain/context";
 import { listCompetitors } from "../../competitors";
 import { findStudioProject } from "../studio.service";
 import {
@@ -31,7 +31,12 @@ export async function loadSavedCompetitors(
   brandId: string,
 ): Promise<SavedCompetitor[]> {
   return (await listCompetitors(brandId)).map(
-    ({ name, type, domain, metaPageId }) => ({ name, type, domain, metaPageId }),
+    ({ name, type, domain, metaPageId }) => ({
+      name,
+      type,
+      domain,
+      metaPageId,
+    }),
   );
 }
 export async function startHarness(projectId: string, userId: string) {

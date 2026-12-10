@@ -14,7 +14,14 @@ import {
 } from "./harness.store";
 import { TregClient } from "./treg.client";
 import { loadSocialInsights } from "../../competitors";
+import { loadBrandVoice } from "../../Brand/brand-listening";
+import { loadMarketTrends } from "../../market-trends";
 import { loadSavedCompetitors } from "./harness.service";
+import { loadStoredCompetitorAds } from "./stored-competitor-ads";
+import { productResearchFor } from "./run-product-research";
+import { readAccountHistory } from "../../meta/account-history.service";
+import { loadPreviousRounds } from "./angle-results.service";
+import { startAngleAds } from "./angle-ads.worker";
 import { assertHarnessDatabase } from "./harness.database";
 import { asAccessError } from "../../billing/catalog";
 
@@ -43,17 +50,24 @@ export async function executeHarness(runId: string, finalAttempt = true) {
   }, 20_000);
   heartbeat.unref();
   try {
+    // Read fresh each execution, so resumed and older runs use Brand Brain as it is now.
+    const context = {
+      ...run.context,
+      competitors: await loadSavedCompetitors(run.context.brandId),
+      socialInsights: await loadSocialInsights(run.context.brandId),
+      brandVoice: await loadBrandVoice(run.context.brandId),
+      marketTrends: await loadMarketTrends(run.context.brandId),
+      storedCompetitorAds: await loadStoredCompetitorAds(run.context.brandId),
+      previousRounds: await loadPreviousRounds(run.project_id),
+    };
     await runHarnessEngine({
       runId,
       userId: run.user_id,
       objective: run.objective,
       budgetMicro: run.budget_micro,
-      // Read fresh each execution, so resumed and older runs use Brand Brain as it is now.
-      context: {
-        ...run.context,
-        competitors: await loadSavedCompetitors(run.context.brandId),
-        socialInsights: await loadSocialInsights(run.context.brandId),
-      },
+      context,
+      researchProduct: productResearchFor(run.user_id, context),
+      readAccountHistory: () => readAccountHistory(run.context.brandId),
       state: run.checkpoint,
       treg: new TregClient(),
       maxAdDetailLookups: MAX_AD_DETAIL_LOOKUPS_PER_RUN,
@@ -91,7 +105,8 @@ export async function executeHarness(runId: string, finalAttempt = true) {
           }
         }),
     });
-    await finishRun(runId, token, "awaiting_review");
+    await finishRun(runId, token, "completed");
+    await startAngleAds(runId);
   } catch (error) {
     if (finalAttempt || error instanceof HarnessLimitError) {
       await finishRun(

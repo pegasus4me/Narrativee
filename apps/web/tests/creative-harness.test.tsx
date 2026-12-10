@@ -68,15 +68,10 @@ test("research requires a product and preserves angle reviews after reopening", 
     t: (text: string) => text,
   };
   const onActiveChange = () => {};
-  let studioOpenings = 0;
-  const onOpenStudio = () => {
-    studioOpenings++;
-  };
   const render = (
     productId: string | null,
     key = "first",
     mode: "workspace" | "studio" = "workspace",
-    showTeam = false,
   ) =>
     root.render(
       <LanguageContext.Provider value={language}>
@@ -86,8 +81,6 @@ test("research requires a product and preserves angle reviews after reopening", 
           productId={productId}
           onActiveChange={onActiveChange}
           mode={mode}
-          showTeam={showTeam}
-          onOpenStudio={onOpenStudio}
         />
       </LanguageContext.Provider>,
     );
@@ -102,16 +95,12 @@ test("research requires a product and preserves angle reviews after reopening", 
       container.textContent!,
       /Research team|Research activity/,
     );
-    await act(async () => render(null, "campaign-file", "workspace", true));
-    assert.ok(container.querySelector('[aria-label="Milo: Sleeping"]'));
-    assert.equal(
-      container.querySelector("img")?.getAttribute("src"),
-      "/agents/sage-strategist.svg",
-    );
-    assert.equal(button("Launch research").disabled, true);
+    await act(async () => render(null, "campaign-file"));
+    // The campaign page shows no agent personas and no research launcher to learn.
+    assert.equal(container.querySelector("img"), null);
+    assert.doesNotMatch(container.textContent!, /Atlas|Milo|Launch research/);
+    assert.equal(button("Make ads").disabled, true);
     assert.equal(container.querySelector("textarea"), null);
-    assert.match(container.textContent!, /Campaign objective: Sell more/);
-    assert.match(container.textContent!, /Choose a product above/);
     run = {
       id: "run",
       activeAgent: null,
@@ -205,11 +194,10 @@ test("research requires a product and preserves angle reviews after reopening", 
       },
     };
     await act(async () =>
-      render("product", "campaign-file-with-run", "workspace", true),
+      render("product", "campaign-file-with-run"),
     );
-    // Studio opens as a side panel beside the campaign, not as a separate page.
-    await act(async () => button("Open Studio")!.click());
-    assert.equal(studioOpenings, 1);
+    // The campaign page reads as the strategist's report: no Studio button.
+    assert.equal(button("Open Studio"), undefined);
     await act(async () => render("product", "workspace-run"));
     assert.doesNotMatch(
       container.textContent!,
@@ -274,32 +262,16 @@ test("research requires a product and preserves angle reviews after reopening", 
       container.querySelector('[role="timer"]')?.textContent,
       "01:06",
     );
-    assert.ok(container.querySelector('[aria-label="Milo: Working"]'));
-    const agentTimer = container.querySelector(
-      '[aria-label="Milo: Working"] [role="timer"]',
-    );
-    assert.equal(agentTimer?.textContent, "01:06");
-    assert.ok(
-      agentTimer?.previousElementSibling?.classList.contains(
-        "lucide-loader-circle",
-      ),
-    );
-    assert.ok(
-      container.querySelector('[aria-label="Atlas: Waiting for Milo"]'),
-    );
-    assert.ok(container.querySelector('img[src="/agents/pixel-creative.svg"]'));
+    assert.doesNotMatch(container.textContent!, /Atlas|Milo/);
+    assert.equal(container.querySelector('img[src^="/agents/"]'), null);
     run = { ...run!, status: "running", activeAgent: "sage" };
     await act(async () => render("product", "sage-working", "studio"));
     assert.equal(
       container.querySelector('[role="timer"]')?.textContent,
       "01:06",
     );
-    assert.ok(container.querySelector('[aria-label="Atlas: Working"]'));
-    assert.ok(container.querySelector('[aria-label="Milo: Sleeping"]'));
     run = { ...run!, status: "stopped", activeAgent: "pixel" };
     await act(async () => render("product", "stopped", "studio"));
-    assert.ok(container.querySelector('[aria-label="Milo: Sleeping"]'));
-    assert.ok(container.querySelector('img[src="/agents/pixel-sleeping.svg"]'));
     assert.equal(container.querySelector('[role="timer"]'), null);
     run = { ...run!, status: "queued" };
     await act(async () => render("product", "queued", "workspace"));
@@ -326,17 +298,11 @@ test("research requires a product and preserves angle reviews after reopening", 
         },
       ],
     };
-    await act(async () =>
-      render("product", "legacy-running", "workspace", true),
-    );
-    const legacyTimer = container.querySelector(
-      '[aria-label="Atlas: Working"] [role="timer"]',
-    );
-    assert.equal(legacyTimer?.textContent, "01:30");
-    assert.ok(
-      legacyTimer?.previousElementSibling?.classList.contains(
-        "lucide-loader-circle",
-      ),
+    await act(async () => render("product", "legacy-running"));
+    // Older runs without a saved start time count from their first event.
+    assert.equal(
+      container.querySelector('[role="timer"]')?.textContent,
+      "01:30",
     );
   } finally {
     await act(async () => root.unmount());

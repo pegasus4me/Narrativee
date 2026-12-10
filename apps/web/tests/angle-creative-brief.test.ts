@@ -38,7 +38,7 @@ test("an angle asks for one 4:5 image and passes the Studio output rules", () =>
 test("each angle gets its own composition so angles do not share one layout", () => {
   const compositions = new Set(
     ["a", "b", "c", "d", "e", "f"].map((id) =>
-      buildAngleCreativeBrief({ ...angle, id }).match(/Composition imposée : ([^.]*)\./)?.[1],
+      buildAngleCreativeBrief({ ...angle, id }).match(/Required composition: ([^.]*)\./)?.[1],
     ),
   );
   assert.ok(compositions.size > 1);
@@ -53,7 +53,7 @@ test("the creation brief carries the approved angle and forbids invented offers"
     angle.visualDirection,
   ])
     assert.ok(brief.includes(field), field);
-  assert.match(brief, /N'invente ni promotion/);
+  assert.match(brief, /Never invent an offer/);
 });
 
 const competitorAd = {
@@ -113,7 +113,7 @@ test("reference candidates keep ads with an image, in ranking order", () => {
       ["unranked", "https://scontent.fbcdn.net/unranked.jpg"],
     ],
   );
-  assert.match(candidates[0]!.signal, /350 jours de diffusion/);
+  assert.match(candidates[0]!.signal, /running 350 days/);
   assert.equal(candidates[1]!.signal, "");
 });
 
@@ -127,16 +127,16 @@ test("a video ad without a preview image cannot be a reference", () => {
 
 test("the brief asks to follow the attached references, never their brand", () => {
   const brief = buildAngleCreativeBrief(angle, [
-    { advertiser: "Fruggies", signal: "350 jours de diffusion", text: "" },
+    { advertiser: "Fruggies", signal: "running 350 days", text: "" },
   ]);
-  assert.match(brief, /reprends leur composition/);
-  assert.match(brief, /Ne reprends jamais leur marque, leur logo, leur monogramme/);
-  assert.match(brief, /1\. Fruggies \(350 jours de diffusion\)/);
-  assert.doesNotMatch(brief, /à ne pas copier/);
+  assert.match(brief, /follow their composition/);
+  assert.match(brief, /Never copy their brand, logo, monogram/);
+  assert.match(brief, /1\. Fruggies \(running 350 days\)/);
+  assert.doesNotMatch(brief, /do not copy/);
 });
 
 test("without references the brief names no competitor ad", () => {
-  assert.doesNotMatch(buildAngleCreativeBrief(angle), /Pubs de référence/);
+  assert.doesNotMatch(buildAngleCreativeBrief(angle), /Reference ads/);
 });
 
 test("a long angle still fits the Studio message limit", () => {
@@ -152,12 +152,12 @@ test("a long angle still fits the Studio message limit", () => {
     },
     Array.from({ length: 3 }, () => ({
       advertiser: "Brand",
-      signal: "reach UE 1",
+      signal: "EU reach 1",
       text: long,
     })),
   );
   assert.ok(brief.length <= 4000, String(brief.length));
-  assert.match(brief, /N'invente ni promotion/);
+  assert.match(brief, /Never invent an offer/);
 });
 
 test("only the selected product's Brand Brain photos are sent, at most five", () => {

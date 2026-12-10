@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contrastRatio } from "../brand-board/render";
+import { contrastRatio } from "../Brand/brand-board/render";
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 

@@ -25,6 +25,7 @@ import WorkspaceDetailsStep from "./WorkspaceDetailsStep";
 import OnboardingBrandStep from "./OnboardingBrandStep";
 import OnboardingCompetitors from "./OnboardingCompetitors";
 import OnboardingProducts from "./OnboardingProducts";
+import OnboardingMetaStep from "./OnboardingMetaStep";
 import OnboardingBrandStatus, {
   activeStatuses,
   type OnboardingBrand,
@@ -44,6 +45,10 @@ const headings = [
     "Add your business website or name. We’ll research its brand as soon as you continue.",
   ],
   [
+    "Connect your Meta ad account",
+    "We read your ad results to learn what works for your brand. Read-only, and you can skip it for now.",
+  ],
+  [
     "What do you want to achieve with Narrativee?",
     "Select one or more goals. We’ll use them to guide your designer.",
   ],
@@ -60,6 +65,8 @@ export default function OnboardingPage() {
   const websiteParam = params.get("website") ?? "";
   const restartOnboarding = params.get("restart") === "true";
   const isAddingBrand = params.get("new") === "true";
+  // Set when the Meta OAuth callback sends the user back here.
+  const metaResult = params.get("meta");
   const [step, setStep] = useState(1);
   const [workspaceType, setWorkspaceType] = useState<WorkspaceType | null>(
     null,
@@ -97,7 +104,11 @@ export default function OnboardingPage() {
           }
           // Finished accounts reopen setup at the business step, not workspace type.
           setStep(
-            brands.length > 0 && !websiteParam && !restartOnboarding ? 4 : 3,
+            metaResult && brands.length > 0
+              ? 4
+              : brands.length > 0 && !websiteParam && !restartOnboarding
+                ? 5
+                : 3,
           );
         }
         // Adding another brand starts from an empty brand step instead of the first brand.
@@ -123,7 +134,7 @@ export default function OnboardingPage() {
     return () => {
       mounted = false;
     };
-  }, [router, websiteParam, restartOnboarding, isAddingBrand]);
+  }, [router, websiteParam, restartOnboarding, isAddingBrand, metaResult]);
 
   const analysisKey = items
     .map(({ brand }) => `${brand.id}:${brand.analysisId ?? ""}`)
@@ -354,8 +365,18 @@ export default function OnboardingPage() {
             />
           </div>
         )}
+        {step === 4 && first && (
+          <OnboardingMetaStep
+            brandId={first.brand.id}
+            result={metaResult}
+            onContinue={() => {
+              setError(null);
+              setStep(5);
+            }}
+          />
+        )}
         {first && (
-          <div hidden={step < 4}>
+          <div hidden={step < 5}>
             {scansRunning && (
               <details className="mb-8 rounded-xl  p-4">
                 <summary className="cursor-pointer text-sm text-muted-foreground">
@@ -371,11 +392,11 @@ export default function OnboardingPage() {
             <BrandBusinessContext
               key={first.brand.id}
               brandId={first.brand.id}
-              onboardingStep={step === 4 ? "goals" : "audience"}
-              canSuggestAudience={step >= 4 && !scansRunning}
+              onboardingStep={step === 5 ? "goals" : "audience"}
+              canSuggestAudience={step >= 5 && !scansRunning}
               onContinue={() => {
                 setError(null);
-                setStep(5);
+                setStep(6);
               }}
               submitLabel={
                 saving

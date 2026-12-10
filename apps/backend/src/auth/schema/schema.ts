@@ -6,6 +6,20 @@ import type {
   SocialInsight,
   SocialPost,
 } from "../../competitors/social-spying.types";
+import type {
+  MentionAnalysis,
+  SocialHandles,
+} from "../../Brand/brand-listening/brand-listening.types";
+import type {
+  TrendAnalysis,
+  TrendTerms,
+} from "../../market-trends/market-trends.types";
+import type {
+  CampaignSetup,
+  ProposalEvidence,
+  ProposalStatus,
+  StrategyMemo,
+} from "../../strategist/strategist.types";
 import { relations, sql } from "drizzle-orm";
 import type {
   VisualApproval,
@@ -28,6 +42,7 @@ import {
   timestamp,
   uuid,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable(
@@ -41,7 +56,7 @@ export const user = pgTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().notNull(),
     trialCreditsRemaining: integer("trial_credits_remaining")
-      .default(400)
+      .default(2000)
       .notNull(),
     trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }).default(
       sql`now() + interval '336 hours'`,
@@ -156,6 +171,10 @@ export const brand = pgTable(
     guestTokenHash: text("guest_token_hash"),
     // Opted in from the workspace header; the daily competitor-spying task reads competitors' new ads.
     competitorSpying: boolean("competitor_spying").default(false).notNull(),
+    // Null until brand listening first reads them from the scanned homepage's links.
+    socialHandles: jsonb("social_handles").$type<SocialHandles>(),
+    // Category searches market trends watch; chosen once by the model, null until then.
+    trendTerms: jsonb("trend_terms").$type<TrendTerms>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
@@ -297,6 +316,10 @@ export const competitorAd = pgTable(
     firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
+    /** The last monitoring pass that still found the ad running; its stored image link is that fresh. */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     uniqueIndex("competitor_ad_competitor_meta_idx").on(
@@ -335,6 +358,67 @@ export const socialFind = pgTable(
       table.postId,
     ),
     index("social_find_brand_seen_idx").on(table.brandId, table.firstSeenAt),
+  ],
+);
+
+/** Something said about the brand on its own socials, Trustpilot or Reddit, stored the first time brand listening reads it. */
+export const brandMention = pgTable(
+  "brand_mention",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    source: text("source", {
+      enum: ["instagram", "tiktok", "trustpilot", "reddit"],
+    }).notNull(),
+    externalId: text("external_id").notNull(),
+    url: text("url").notNull(),
+    text: text("text").notNull(),
+    rating: integer("rating"),
+    likes: integer("likes").default(0).notNull(),
+    // The post a comment answers, or a Reddit thread's subreddit and title.
+    context: text("context"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    // Null until the model has read the mention.
+    analysis: jsonb("analysis").$type<MentionAnalysis>(),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("brand_mention_source_idx").on(
+      table.brandId,
+      table.source,
+      table.externalId,
+    ),
+    index("brand_mention_brand_seen_idx").on(table.brandId, table.firstSeenAt),
+  ],
+);
+
+/** A search rising in the brand's category on Google Trends, stored the first time it is seen. */
+export const marketTrend = pgTable(
+  "market_trend",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    term: text("term").notNull(),
+    query: text("query").notNull(),
+    growth: integer("growth").notNull(),
+    isBreakout: boolean("is_breakout").default(false).notNull(),
+    geo: text("geo").notNull(),
+    url: text("url").notNull(),
+    // Null until the model has read the search.
+    analysis: jsonb("analysis").$type<TrendAnalysis>(),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("market_trend_query_idx").on(table.brandId, table.query),
+    index("market_trend_brand_seen_idx").on(table.brandId, table.firstSeenAt),
   ],
 );
 
@@ -580,9 +664,17 @@ export const studioAsset = pgTable(
     // Meta primary text, headline and button written with a generated creative.
     adCopy: jsonb("ad_copy").$type<CampaignAdCopy>(),
     // "upload": added by the owner or imported as an ad reference, never a generated creative.
-    source: text("source").$type<"generated" | "upload">().notNull().default("generated"),
+    source: text("source")
+      .$type<"generated" | "upload">()
+      .notNull()
+      .default("generated"),
     // Set when the owner keeps this creative in their favorites.
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),
+    // Set on a video animated from this project's generated static creative.
+    animatedFrom: uuid("animated_from").references(
+      (): AnyPgColumn => studioAsset.id,
+      { onDelete: "cascade" },
+    ),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -679,6 +771,51 @@ export const sessionRelations = relations(session, ({ one }) => ({
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, { fields: [account.userId], references: [user.id] }),
 }));
+
+// OAuth clients and tokens for the MCP server; field names follow Better Auth's mcp plugin.
+export const oauthApplication = pgTable("oauth_application", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  icon: text("icon"),
+  metadata: text("metadata"),
+  clientId: text("clientId").notNull().unique(),
+  clientSecret: text("clientSecret"),
+  redirectUrls: text("redirectUrls").notNull(),
+  type: text("type").notNull(),
+  disabled: boolean("disabled").default(false),
+  userId: text("userId").references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+});
+
+export const oauthAccessToken = pgTable("oauth_access_token", {
+  id: text("id").primaryKey(),
+  accessToken: text("accessToken").notNull().unique(),
+  refreshToken: text("refreshToken").notNull().unique(),
+  accessTokenExpiresAt: timestamp("accessTokenExpiresAt").notNull(),
+  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt").notNull(),
+  clientId: text("clientId")
+    .notNull()
+    .references(() => oauthApplication.clientId, { onDelete: "cascade" }),
+  userId: text("userId").references(() => user.id, { onDelete: "cascade" }),
+  scopes: text("scopes").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+});
+
+export const oauthConsent = pgTable("oauth_consent", {
+  id: text("id").primaryKey(),
+  clientId: text("clientId")
+    .notNull()
+    .references(() => oauthApplication.clientId, { onDelete: "cascade" }),
+  userId: text("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  scopes: text("scopes").notNull(),
+  consentGiven: boolean("consentGiven").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+});
 
 // Billing tables use the same database as auth. Ledger mutations are short, account-locked SQL transactions.
 export const billingAccount = pgTable("billing_account", {
@@ -817,4 +954,85 @@ export const billingPayment = pgTable(
     revoked: boolean("revoked").notNull().default(false),
   },
   (table) => [index("billing_payment_user").on(table.userId, table.periodEnd)],
+);
+
+/** One autopilot strategist review of a brand: what changed and the running strategy after it. */
+export const strategistReview = pgTable(
+  "strategist_review",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    note: text("note").notNull(),
+    strategy: jsonb("strategy").$type<StrategyMemo>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("strategist_review_brand_idx").on(table.brandId, table.createdAt)],
+);
+
+/** A test the strategist proposed; the brand starts or dismisses it. */
+export const strategistProposal = pgTable(
+  "strategist_proposal",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    // Null for a test proposed in the conversation rather than by a daily review.
+    reviewId: uuid("review_id").references(() => strategistReview.id, {
+      onDelete: "cascade",
+    }),
+    productId: uuid("product_id").references(() => brandProduct.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    angle: text("angle").notNull(),
+    whyNow: text("why_now").notNull(),
+    hypothesis: text("hypothesis").notNull(),
+    winSignal: text("win_signal").notNull(),
+    evidence: jsonb("evidence").$type<ProposalEvidence[]>().notNull(),
+    // Set for a test set up in the conversation; a daily proposal has none.
+    campaign: jsonb("campaign").$type<CampaignSetup>(),
+    status: text("status").$type<ProposalStatus>().default("open").notNull(),
+    campaignId: uuid("campaign_id").references(() => studioCampaign.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("strategist_proposal_brand_idx").on(
+      table.brandId,
+      table.status,
+      table.createdAt,
+    ),
+  ],
+);
+
+/** One message of the brand's conversation with its strategist. */
+export const strategistMessage = pgTable(
+  "strategist_message",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    brandId: uuid("brand_id")
+      .notNull()
+      .references(() => brand.id, { onDelete: "cascade" }),
+    role: text("role").$type<"brand" | "strategist">().notNull(),
+    content: text("content").notNull(),
+    choices: text("choices").array().default([]).notNull(),
+    proposalId: uuid("proposal_id").references(() => strategistProposal.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("strategist_message_brand_idx").on(table.brandId, table.createdAt),
+  ],
 );

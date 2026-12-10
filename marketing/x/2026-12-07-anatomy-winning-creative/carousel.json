@@ -1,0 +1,47 @@
+{
+  "handle": "@narrativee",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "Anatomy of a winning ad",
+      "title": "No creator. No video. Still running after *77 days*."
+    },
+    {
+      "type": "anatomy",
+      "title": "It wins on *4 moves*, not design",
+      "image": "ad.jpg",
+      "pins": [
+        {
+          "x": 9,
+          "y": 12,
+          "label": "Names the fear without saying it"
+        },
+        {
+          "x": 83,
+          "y": 22,
+          "label": "Hands the claim to the dog"
+        },
+        {
+          "x": 7,
+          "y": 56,
+          "label": "Facts you can check, no \"premium\""
+        },
+        {
+          "x": 95,
+          "y": 74,
+          "label": "Shows how to check them"
+        }
+      ]
+    },
+    {
+      "type": "point",
+      "title": "Steal the *structure*, not the ad",
+      "body": "1. The fear they won't say out loud\n2. Flip it to who they buy for\n3. Facts, not adjectives\n4. A way to check it tonight"
+    },
+    {
+      "type": "cta",
+      "title": "Want this teardown on your competitor's top ad?",
+      "keyword": "ANATOMY"
+    }
+  ]
+}

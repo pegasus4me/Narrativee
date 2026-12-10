@@ -7,6 +7,26 @@ import { recordCall, reserve } from "./ledger";
 import sharp from "sharp";
 import { imageOutputBound } from "./image-format";
 
+// The provider accepts 32,000 characters for GPT Image; a campaign prompt with brand rules and references runs past 8,000.
+const MAX_EDIT_PROMPT_BYTES = 16_000;
+const MAX_CAUSE_DEPTH = 5;
+
+/** An image request the billing guard refuses as built; sending it again fails the same way. */
+export class RejectedImageRequest extends Error {}
+
+/** The guard's refusal behind an error; the OpenAI client wraps it as "Connection error.". */
+export function asRejectedImageRequest(
+  error: unknown,
+): RejectedImageRequest | undefined {
+  for (let depth = 0; depth < MAX_CAUSE_DEPTH; depth++) {
+    if (error instanceof RejectedImageRequest) return error;
+    if (!error || typeof error !== "object" || !("cause" in error))
+      return undefined;
+    error = error.cause;
+  }
+  return undefined;
+}
+
 // Trace locally only: hosted environments must not send customer prompts to Braintrust.
 const isTraced = !(
   process.env.NODE_ENV === "production" || process.env.RENDER === "true"
@@ -66,27 +86,29 @@ export async function meteredFetch(
     searchBound = 0;
   if (image) {
     if (body.n !== 1 || body.quality !== "high" || body.stream)
-      throw new Error("Only a single high-quality image is available per call");
+      throw new RejectedImageRequest("Only a single high-quality image is available per call");
     outputBound = imageOutputBound(body.model, body.size, rate.maxOutputTokens);
     inputBound = Buffer.byteLength(body.prompt, "utf8");
     if (inputBound > rate.maxInputTokens)
-      throw new Error("Image prompt exceeds the configured token bound");
+      throw new RejectedImageRequest("Image prompt exceeds the configured token bound");
     if (url.endsWith("/images/edits")) {
       if (!multipart || multipart.has("mask"))
-        throw new Error(
+        throw new RejectedImageRequest(
           "Only reference-image creation is available for metered edits",
         );
       const images = [
         ...multipart.getAll("image[]"),
         ...multipart.getAll("image"),
       ];
-      if (!images.length || images.length > 6 || inputBound > 8000)
-        throw new Error(
-          "Use up to six image references and a concise creative prompt",
+      if (!images.length || images.length > 6)
+        throw new RejectedImageRequest("Use one to six image references");
+      if (inputBound > MAX_EDIT_PROMPT_BYTES)
+        throw new RejectedImageRequest(
+          `The image prompt is ${inputBound} bytes; the limit is ${MAX_EDIT_PROMPT_BYTES}`,
         );
       for (const reference of images) {
         if (typeof reference === "string")
-          throw new Error("Image references must be uploaded files");
+          throw new RejectedImageRequest("Image references must be uploaded files");
         const metadata = await sharp(
           Buffer.from(await reference.arrayBuffer()),
           { limitInputPixels: 768 * 768 },
@@ -98,7 +120,7 @@ export async function meteredFetch(
           metadata.width > 768 ||
           metadata.height > 768
         )
-          throw new Error(
+          throw new RejectedImageRequest(
             "Image references must be PNG thumbnails up to 768 pixels",
           );
       }

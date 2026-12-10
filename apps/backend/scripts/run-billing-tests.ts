@@ -22,7 +22,12 @@ async function main() {
       prefix: "brand_products_test",
     },
     campaign: { file: "campaign-flow.test.ts", prefix: "campaign_flow_test" },
+    timeline: {
+      file: "research-timeline-flow.test.ts",
+      prefix: "research_timeline_test",
+    },
     brands: { file: "brand-flow.test.ts", prefix: "brand_flow_test" },
+    strategist: { file: "strategist-flow.test.ts", prefix: "strategist_flow_test" },
     studio: { file: "studio-flow.test.ts", prefix: "studio_flow_test" },
     schema: {
       file: "deployment-schema.test.ts",
@@ -47,6 +52,8 @@ async function main() {
           "analysis-recovery",
           "brands",
           "products",
+          "timeline",
+          "strategist",
           "studio",
           "campaign",
           "trial",
@@ -74,7 +81,7 @@ async function main() {
                 TEST_DATABASE_URL: url.toString(),
                 LOCAL_DATABASE_URL: url.toString(),
                 NODE_ENV: "test",
-                STRIPE_SECRET_KEY: "sk_test_mock_only",
+                STRIPE_TEST_SECRET_KEY: "sk_test_mock_only",
                 OPENAI_API_KEY: "test-no-network",
                 BETTER_AUTH_SECRET:
                   "disposable-ci-auth-secret-not-for-production",

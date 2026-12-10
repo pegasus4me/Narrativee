@@ -190,16 +190,19 @@ export default function BrandBusinessContext({
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-5">
-      <div>
-        <h2 className="text-lg font-medium">
-          {t(onboarding ? "Your audience" : "Customers & expectations")}
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t(
-            "Saved in Brand Brain so your agents understand who you serve and what you want to achieve. You can update this anytime.",
-          )}
-        </p>
-      </div>
+      {/* Onboarding already titles this step in the page heading. */}
+      {!onboarding && (
+        <div>
+          <h2 className="text-lg font-medium">
+            {t("Customers & expectations")}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t(
+              "Saved in Brand Brain so your agents understand who you serve and what you want to achieve. You can update this anytime.",
+            )}
+          </p>
+        </div>
+      )}
       <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
         <CustomerCategorySelect
           value={context.customerCategory ?? ""}
@@ -271,22 +274,32 @@ export default function BrandBusinessContext({
       </label>
       {loadState}
       {(loaded || !error) && (
-        <Button
-          type="submit"
-          disabled={
-            !loaded ||
-            busy ||
-            submitDisabled ||
-            !context.customerCategory?.trim() ||
-            !customerProfile ||
-            customerProfile.length > 4000 ||
-            !expectations.trim() ||
-            expectations.length > 4000 ||
-            (onboarding && !goals.length)
+        <div
+          className={
+            onboarding
+              ? "sticky bottom-0 z-10 -mx-6 bg-gradient-to-t from-background from-70% to-transparent px-6 pb-6 pt-10"
+              : undefined
           }
         >
-          {t(busy ? "Saving…" : submitLabel)}
-        </Button>
+          <Button
+            type="submit"
+            size={onboarding ? "lg" : undefined}
+            className={onboarding ? "mx-auto flex w-full max-w-sm" : undefined}
+            disabled={
+              !loaded ||
+              busy ||
+              submitDisabled ||
+              !context.customerCategory?.trim() ||
+              !customerProfile ||
+              customerProfile.length > 4000 ||
+              !expectations.trim() ||
+              expectations.length > 4000 ||
+              (onboarding && !goals.length)
+            }
+          >
+            {t(busy ? "Saving…" : submitLabel)}
+          </Button>
+        </div>
       )}
       {saved && (
         <p role="status" className="text-sm text-muted-foreground">

@@ -10,18 +10,15 @@ import {
 } from "react";
 import BrandNavigation from "../workspace/BrandNavigation";
 import { useBrands } from "../workspace/BrandProvider";
-import BrandLogo from "./BrandLogo";
-import SidebarProfile from "../workspace/SidebarProfile";
+import IconRail from "./IconRail";
 import NewCampaignDialog from "../studio/NewCampaignDialog";
 import CampaignFolders from "../studio/CampaignFolders";
 import {
-  ChevronDown as IconChevronDownSmall,
   X as IconCrossSmall,
-  FolderPlus,
+  Clock,
+  Plus,
   Home as IconHome,
   Search as IconMagnifyingGlass,
-  PanelLeftClose as IconSidebarLeftArrow,
-  PanelLeftOpen,
   Brain,
   Shapes,
   Blocks,
@@ -51,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: "campaigns", label: "Home", icon: <IconHome size={18} /> },
   { key: "studio", label: "Studio", icon: <Shapes size={18} /> },
   { key: "brand-brain", label: "Brand brain", icon: <Brain size={18} /> },
-  { key: "integrations", label: "Integrations", icon: <Blocks size={18} /> },
+  { key: "integrations", label: "Connections", icon: <Blocks size={18} /> },
 ];
 
 export type SidebarRecent = {
@@ -73,8 +70,8 @@ type SidebarNavProps = {
 };
 
 const SIDEBAR_MOTION = {
-  expandedWidth: 272,
-  collapsedWidth: 52,
+  expandedWidth: 264,
+  collapsedWidth: 0,
   duration: 280,
   copyDuration: 180,
   copyOffset: 8,
@@ -103,55 +100,6 @@ function GlideGroup({ children }: { children: ReactNode }) {
     >
       {children}
     </GlideMenu>
-  );
-}
-
-function RailButton({
-  icon,
-  label,
-  active = false,
-  count,
-  onClick,
-  disabled = false,
-  title,
-}: {
-  icon: ReactNode;
-  label: string;
-  active?: boolean;
-  count?: string;
-  onClick?: () => void;
-  disabled?: boolean;
-  title?: string;
-}) {
-  const tone = active ? "text-ink" : "text-ink-2";
-  return (
-    <button
-      data-row
-      type="button"
-      title={title ?? label}
-      aria-label={label}
-      onClick={onClick}
-      disabled={disabled}
-      className={`sidebar-row relative z-10 mx-2 flex h-10 items-center rounded-[8px] px-4 text-left
-        transition-[width,background-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-wait disabled:opacity-50
-        ${active ? "bg-hover-2 group-hover/glide:bg-transparent" : ""}`}
-    >
-      <span
-        className={`flex size-5 shrink-0 items-center justify-center ${tone}`}
-      >
-        {icon}
-      </span>
-      <span
-        className={`sidebar-copy ml-2.5 min-w-0 flex-1 truncate text-[15px] font-medium ${tone}`}
-      >
-        {label}
-      </span>
-      {count && (
-        <span className="sidebar-copy mr-2 shrink-0 text-[13px] font-medium tabular-nums text-ink-3">
-          {count}
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -258,194 +206,183 @@ export default function SidebarNav({
     <aside
       data-sidebar-collapsed={collapsed ? "true" : "false"}
       aria-label="Workspace navigation"
-      className={`relative flex shrink-0 overflow-hidden rounded-2xl bg-zinc-50 dark:bg-[#101010] transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
-      style={
-        {
-          width: collapsed
-            ? SIDEBAR_MOTION.collapsedWidth
-            : SIDEBAR_MOTION.expandedWidth,
-          transitionDuration: `${SIDEBAR_MOTION.duration}ms`,
-          transitionTimingFunction: SIDEBAR_MOTION.easing,
-          "--sidebar-copy-duration": `${SIDEBAR_MOTION.copyDuration}ms`,
-          "--sidebar-copy-offset": `${SIDEBAR_MOTION.copyOffset}px`,
-          "--sidebar-easing": SIDEBAR_MOTION.easing,
-        } as CSSProperties
-      }
+      className={`relative flex shrink-0 ${fill ? "h-full" : "h-[600px]"} ${className}`}
     >
+      <IconRail
+        items={navItems}
+        activeKey={currentNav}
+        onSelect={selectNav}
+        isPanelOpen={!collapsed}
+        onTogglePanel={toggleSidebar}
+        togglePanelLabel={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
+        user={session?.user}
+      />
       <div
-        className="flex min-h-0 shrink-0 flex-col h-full py-4"
-        style={{ width: SIDEBAR_MOTION.expandedWidth }}
+        inert={collapsed}
+        className="my-2 shrink-0 overflow-hidden rounded-l-2xl border-y border-l border-line bg-background transition-[width,border-color]"
+        style={
+          {
+            width: collapsed
+              ? SIDEBAR_MOTION.collapsedWidth
+              : SIDEBAR_MOTION.expandedWidth,
+            borderColor: collapsed ? "transparent" : undefined,
+            transitionDuration: `${SIDEBAR_MOTION.duration}ms`,
+            transitionTimingFunction: SIDEBAR_MOTION.easing,
+            "--sidebar-copy-duration": `${SIDEBAR_MOTION.copyDuration}ms`,
+            "--sidebar-copy-offset": `${SIDEBAR_MOTION.copyOffset}px`,
+            "--sidebar-easing": SIDEBAR_MOTION.easing,
+          } as CSSProperties
+        }
       >
         <div
-          className={`relative mb-2.5 flex shrink-0 items-start justify-between ${collapsed ? "h-[72px] px-3" : "h-8 px-6"}`}
+          className="flex min-h-0 shrink-0 flex-col h-full py-4"
+          style={{ width: SIDEBAR_MOTION.expandedWidth }}
         >
-          <div className="flex h-8 items-center">
-            <BrandLogo compact wordmarkImage iconOnly={collapsed} />
+          <div className="mb-3 flex h-8 shrink-0 items-center px-5">
+            <h2 className="m-0 text-[15px] font-medium text-ink">
+              {t("Campaigns")}
+            </h2>
           </div>
+
           <button
             type="button"
-            onClick={toggleSidebar}
-            aria-label={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
-            title={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
-            aria-expanded={!collapsed}
-            className={`absolute flex size-8 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-hover-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring ${collapsed ? "left-2.5 top-10" : "right-3 top-0"}`}
-          >
-            {collapsed ? (
-              <PanelLeftOpen size={18} />
-            ) : (
-              <IconSidebarLeftArrow size={18} />
-            )}
-          </button>
-        </div>
-
-        <div inert={collapsed} className="mb-2">
-          <BrandNavigation collapsed={collapsed} />
-        </div>
-
-        <GlideGroup>
-          <RailButton
-            icon={<FolderPlus size={18} />}
-            label={t("New Campaign")}
             onClick={newCampaign}
-          />
-          {navItems.map((item) => (
-            <RailButton
-              key={item.key}
-              icon={item.icon}
-              label={t(item.label)}
-              count={item.count}
-              active={currentNav === item.key}
-              onClick={() => selectNav(item.key)}
-            />
-          ))}
-        </GlideGroup>
-        {creationError && (
-          <p
-            role="alert"
-            className="sidebar-copy mx-4 mt-2 text-xs leading-4 text-red-600 dark:text-red-400"
+            className="mx-3 mb-3 flex h-10 shrink-0 items-center gap-2.5 rounded-lg bg-hover-2 px-3 text-[14px] font-medium text-ink transition-colors hover:bg-line focus-visible:outline-2 focus-visible:outline-ring"
           >
-            {creationError}
-          </p>
-        )}
-        <div inert={collapsed} className="mt-3 min-h-0 flex-1 overflow-y-auto">
-          <div className="sidebar-copy relative mx-2 mb-1 h-8">
-            <div
-              aria-hidden={searchOpen}
-              className={`absolute inset-0 flex items-center gap-2.5 px-4 text-[13.5px] font-medium text-ink-3 transition-[opacity,transform] ${searchOpen ? "pointer-events-none -translate-x-1 opacity-0" : "translate-x-0 opacity-100"}`}
-              style={{
-                transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
-                transitionTimingFunction: CHAT_SEARCH_MOTION.easing,
-              }}
-            >
-              <IconChevronDownSmall size={16} />
-              <span>{t("Campaigns")}</span>
-            </div>
+            <Plus size={16} />
+            {t("New Campaign")}
+          </button>
 
-            <button
-              type="button"
-              aria-label={t("Search campaigns")}
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen(true)}
-              className={`absolute right-0 top-0 z-10 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
-              style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms` }}
+          {creationError && (
+            <p
+              role="alert"
+              className="sidebar-copy mx-4 mt-2 text-xs leading-4 text-red-600 dark:text-red-400"
             >
-              <IconMagnifyingGlass size={16} />
-            </button>
-
-            <div
-              className={`absolute right-0 top-0 z-20 flex h-8 items-center overflow-hidden rounded-[8px] bg-field text-ink-3 shadow-hairline transition-[width,opacity] focus-within:text-ink-2 ${searchOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
-              style={{
-                width: searchOpen ? "100%" : CHAT_SEARCH_MOTION.closedWidth,
-                transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
-                transitionTimingFunction: CHAT_SEARCH_MOTION.easing,
-              }}
-            >
-              <span className="ml-2 flex shrink-0 items-center justify-center">
-                <IconMagnifyingGlass size={15} />
-              </span>
-              <input
-                ref={searchRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    setSearchOpen(false);
-                    setQuery("");
-                  }
+              {creationError}
+            </p>
+          )}
+          <div
+            inert={collapsed}
+            className="mt-3 min-h-0 flex-1 overflow-y-auto"
+          >
+            <div className="sidebar-copy relative mx-2 mb-1 h-8">
+              <div
+                aria-hidden={searchOpen}
+                className={`absolute inset-0 flex items-center gap-2.5 px-4 text-[13.5px] font-medium text-ink-3 transition-[opacity,transform] ${searchOpen ? "pointer-events-none -translate-x-1 opacity-0" : "translate-x-0 opacity-100"}`}
+                style={{
+                  transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
+                  transitionTimingFunction: CHAT_SEARCH_MOTION.easing,
                 }}
-                placeholder={t("Search campaigns")}
-                aria-label={t("Search campaigns and projects")}
-                className="ml-1.5 min-w-0 flex-1 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-ink-3"
-              />
+              >
+                <Clock size={15} />
+                <span>{t("Recent")}</span>
+              </div>
+
               <button
                 type="button"
-                aria-label={t("Close search")}
-                onClick={() => {
-                  setSearchOpen(false);
-                  setQuery("");
+                aria-label={t("Search campaigns")}
+                aria-expanded={searchOpen}
+                onClick={() => setSearchOpen(true)}
+                className={`absolute right-0 top-0 z-10 flex size-8 items-center justify-center rounded-[8px] text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
+                style={{
+                  transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
                 }}
-                className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
               >
-                <IconCrossSmall size={16} />
+                <IconMagnifyingGlass size={16} />
               </button>
+
+              <div
+                className={`absolute right-0 top-0 z-20 flex h-8 items-center overflow-hidden rounded-[8px] bg-field text-ink-3 shadow-hairline transition-[width,opacity] focus-within:text-ink-2 ${searchOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
+                style={{
+                  width: searchOpen ? "100%" : CHAT_SEARCH_MOTION.closedWidth,
+                  transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
+                  transitionTimingFunction: CHAT_SEARCH_MOTION.easing,
+                }}
+              >
+                <span className="ml-2 flex shrink-0 items-center justify-center">
+                  <IconMagnifyingGlass size={15} />
+                </span>
+                <input
+                  ref={searchRef}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setSearchOpen(false);
+                      setQuery("");
+                    }
+                  }}
+                  placeholder={t("Search campaigns")}
+                  aria-label={t("Search campaigns and projects")}
+                  className="ml-1.5 min-w-0 flex-1 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-ink-3"
+                />
+                <button
+                  type="button"
+                  aria-label={t("Close search")}
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setQuery("");
+                  }}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
+                >
+                  <IconCrossSmall size={16} />
+                </button>
+              </div>
             </div>
-          </div>
 
-          {recents ? (
-            <GlideGroup>
-              {visibleRecents?.map((item) => {
-                const isActive =
-                  item.label === selectedTitle ||
-                  pathname === `/workspace/studio/${item.id}`;
-                return (
-                  <button
-                    key={item.id}
-                    data-row
-                    type="button"
-                    title={item.label}
-                    onClick={() => {
-                      setInternalNav("studio");
-                      if (activeTitle === undefined)
-                        setDemoActiveTitle(item.label);
-                      if (onPick) {
-                        onPick(item.id, item.label, item.prompt);
-                      } else {
-                        router.push(`/workspace/studio/${item.id}`);
-                      }
-                    }}
-                    className={`sidebar-row relative z-10 mx-2 flex h-10 items-center rounded-[8px] px-4 text-left transition-[width,background-color,color,transform] duration-150 active:scale-[0.98] ${
-                      isActive
-                        ? "bg-hover-2 group-hover/glide:bg-transparent"
-                        : ""
-                    }`}
-                  >
-                    <span
-                      className={`sidebar-copy min-w-0 flex-1 truncate text-[15px] font-medium ${isActive ? "text-ink" : "text-ink-2"}`}
+            {recents ? (
+              <GlideGroup>
+                {visibleRecents?.map((item) => {
+                  const isActive =
+                    item.label === selectedTitle ||
+                    pathname === `/workspace/studio/${item.id}`;
+                  return (
+                    <button
+                      key={item.id}
+                      data-row
+                      type="button"
+                      title={item.label}
+                      onClick={() => {
+                        setInternalNav("studio");
+                        if (activeTitle === undefined)
+                          setDemoActiveTitle(item.label);
+                        if (onPick) {
+                          onPick(item.id, item.label, item.prompt);
+                        } else {
+                          router.push(`/workspace/studio/${item.id}`);
+                        }
+                      }}
+                      className={`sidebar-row relative z-10 mx-2 flex h-10 items-center rounded-[8px] px-4 text-left transition-[width,background-color,color,transform] duration-150 active:scale-[0.98] ${
+                        isActive
+                          ? "bg-hover-2 group-hover/glide:bg-transparent"
+                          : ""
+                      }`}
                     >
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
-              {query && visibleRecents?.length === 0 && (
-                <div className="sidebar-copy mx-2 px-4 py-2 text-[13.5px] text-ink-3">
-                  {t("No chats found")}
-                </div>
-              )}
-            </GlideGroup>
-          ) : activeBrand?.id ? (
-            <CampaignFolders
-              key={activeBrand.id}
-              brandId={activeBrand.id}
-              query={query}
-            />
-          ) : null}
-        </div>
-
-        <div className="mt-auto flex shrink-0 flex-col gap-1.5 pt-2.5">
-          {session?.user && (
-            <SidebarProfile user={session.user} collapsed={collapsed} />
-          )}
+                      <span
+                        className={`sidebar-copy min-w-0 flex-1 truncate text-[15px] font-medium ${isActive ? "text-ink" : "text-ink-2"}`}
+                      >
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+                {query && visibleRecents?.length === 0 && (
+                  <div className="sidebar-copy mx-2 px-4 py-2 text-[13.5px] text-ink-3">
+                    {t("No chats found")}
+                  </div>
+                )}
+              </GlideGroup>
+            ) : activeBrand?.id ? (
+              <CampaignFolders
+                key={activeBrand.id}
+                brandId={activeBrand.id}
+                query={query}
+              />
+            ) : null}
+          </div>
+          <div inert={collapsed} className="mt-auto shrink-0 pt-2">
+            <BrandNavigation collapsed={collapsed} />
+          </div>
         </div>
       </div>
       {activeBrand?.id && (

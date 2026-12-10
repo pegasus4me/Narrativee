@@ -105,12 +105,9 @@ export function researchedBrands(run: CreativeRun): ResearchedBrand[] {
   );
 }
 
-export type ResearchAgent = "Atlas" | "Milo";
-
 /** An activity event rewritten for people, newest first in `researchActivity`. */
 export interface ResearchActivity {
   readonly at: string;
-  readonly agent: ResearchAgent;
   readonly title: string;
   readonly detail: string | null;
   readonly isIssue: boolean;
@@ -119,7 +116,6 @@ export interface ResearchActivity {
 interface ActivityRule {
   readonly prefix: string;
   readonly title: string;
-  readonly agent?: ResearchAgent;
   readonly keepDetail?: boolean;
   readonly isIssue?: boolean;
 }
@@ -148,7 +144,6 @@ const ACTIVITY_RULES: readonly ActivityRule[] = [
   {
     prefix: "The creative specialist is developing angle proposals",
     title: "Developing angle proposals",
-    agent: "Milo",
   },
 ];
 
@@ -158,9 +153,8 @@ const HIDDEN_ACTIVITY = ["Condensing saved research", "Your direction: "];
 function describeEvent(message: string): Omit<ResearchActivity, "at"> {
   const rule = ACTIVITY_RULES.find(({ prefix }) => message.startsWith(prefix));
   if (!rule)
-    return { agent: "Atlas", title: message, detail: null, isIssue: false };
+    return { title: message, detail: null, isIssue: false };
   return {
-    agent: rule.agent ?? "Atlas",
     title: rule.title,
     detail: rule.keepDetail ? message.slice(rule.prefix.length).trim() : null,
     isIssue: rule.isIssue ?? false,

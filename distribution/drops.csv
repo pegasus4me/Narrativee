@@ -1,0 +1,393 @@
+date,seed,domain,step,reason
+2026-11-21,esther-mall.com,gorocket.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,poiret.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,myherb.app,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,eundan.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,naturalize.co.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,jolse.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,codibook.net,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,cellborn.co.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,elishacoy.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,neworigin.co.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,breezytail.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,tiamglobal.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,ownist.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,koreafillerexperts.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,troiareuke.co.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,yadah.co.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,romand.co.kr,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,shangpree.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,bemusedkorea.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,urangnatural.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,nutrione.jp,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,srbiotek.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,dermafirm.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,phytoway.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,esther-mall.com,beigic.com,hard_filters,"country KR, ICP is US only (seed is a Korean brand, lookalikes filtered to KR)"
+2026-11-21,catakor.com,novoslabs.com,hard_filters,"headcount 3, below 5"
+2026-11-21,catakor.com,omre.co,hard_filters,country GB
+2026-11-21,catakor.com,avea-life.com,hard_filters,country CH
+2026-11-21,catakor.com,wellnessextract.com,hard_filters,"headcount 1, below 5"
+2026-11-21,catakor.com,velovita.com,hard_filters,"network marketing / direct sales, not DTC"
+2026-11-21,catakor.com,healthletic.io,hard_filters,country GB
+2026-11-21,catakor.com,econugenics.com,hard_filters,"headcount 2, below 5"
+2026-11-21,catakor.com,juvenon.com,hard_filters,"headcount 2, below 5"
+2026-11-21,catakor.com,stemregen.co,hard_filters,"headcount 1, below 5"
+2026-11-21,catakor.com,innosupps.com,hard_filters,"headcount 53, above 50"
+2026-11-21,mayuwater.com,hidratespark.com,hard_filters,"headcount 1, below 5"
+2026-11-21,mayuwater.com,susosuwater.com,hard_filters,"headcount 1, below 5"
+2026-11-21,mayuwater.com,dyln.co,hard_filters,"headcount 2, below 5"
+2026-11-21,mayuwater.com,nalgene.com,hard_filters,"headcount 1 per enrichment, below 5 (likely wrong data: large brand)"
+2026-11-21,mayuwater.com,kopuwater.com,hard_filters,"headcount 1, below 5"
+2026-11-21,mayuwater.com,qualitywatertreatment.com,hard_filters,"headcount 2, residential/commercial water service"
+2026-11-21,mayuwater.com,oraliv.com,hard_filters,"headcount 1, below 5"
+2026-11-21,mayuwater.com,aerflo.co,hard_filters,"headcount 2, below 5"
+2026-11-21,mayuwater.com,waterdefense.org,hard_filters,"headcount 4, review/comparison site, not a brand"
+2026-11-21,mayuwater.com,saintssolutions.com,hard_filters,"headcount 2, below 5"
+2026-11-21,mayuwater.com,organize.com,hard_filters,"headcount 4, China-based retailer"
+2026-11-21,mayuwater.com,drinkndo.com,hard_filters,"headcount 4, below 5"
+2026-11-21,mayuwater.com,waterulove.com,hard_filters,no Meta page found by name; likely local water delivery
+2026-11-21,mayuwater.com,hydratewithcore.com,hard_filters,no Meta page found by name (CORE is a retail CPG brand)
+2026-11-21,catakor.com,im8health.com,ads_check,"1,387 active US ads, above 250"
+2026-11-21,catakor.com,rhonutrition.com,ads_check,"721 active US ads, above 250"
+2026-11-21,catakor.com,happyaging.com,ads_check,"329 active US ads, above 250"
+2026-11-21,catakor.com,renuebyscience.com,ads_check,"343 active US ads, above 250"
+2026-11-21,mayuwater.com,owalalife.com,ads_check,"304 active US ads, above 250"
+2026-11-21,catakor.com,neurobiologix.com,ads_check,"12 active US ads, below 25"
+2026-11-21,catakor.com,vibranthealth.com,ads_check,"24 active US ads, below 25"
+2026-11-21,catakor.com,moonjuice.com,ads_check,"23 active US ads, below 25"
+2026-11-21,mayuwater.com,chlorophyllwater.com,ads_check,"8 active US ads, below 25"
+2026-11-21,catakor.com,profound-health.com,ads_check,"1 active US ad, below 25"
+2026-11-21,catakor.com,therootbrands.com,ads_check,"0 active US ads on matched page, below 25"
+2026-11-21,catakor.com,naturalstacks.com,ads_check,"0 active US ads, below 25"
+2026-11-21,mayuwater.com,we-o.com,ads_check,"0 active US ads, below 25"
+2026-11-21,mayuwater.com,waterandwellness.com,ads_check,"0 active US ads on best-guess page, below 25"
+2026-11-21,mayuwater.com,thealkalinewaterco.com,ads_check,"0 active US ads (Alkaline88 page), below 25"
+2026-11-21,mayuwater.com,thewellnessenterprise.com,ads_check,"0 active US ads, below 25"
+2026-11-21,mayuwater.com,drinkjove.com,ads_check,"0 active US ads, below 25"
+2026-11-21,mayuwater.com,alkalife.com,ads_check,"0 active US ads on both candidate pages, below 25"
+2026-11-21,mayuwater.com,tryevolv.com,ads_check,page match uncertain and ad lookup returned nothing
+2026-11-21,mayuwater.com,mybkr.com,ads_check,"0 active US ads, below 25"
+2026-11-21,catakor.com,qualialife.com,icp_check,"fit 0.33: in-house performance marketing AND in-house creative team (Sr Director Performance Creative, Sr Creative Director); 20/30 distinct ad copy"
+2026-11-21,catakor.com,gleefullsupps.com,icp_check,"fit 0.33: in-house creative team incl. two creative strategists, creative director, video editor; 24/30 distinct ad copy"
+2026-11-21,mayuwater.com,ophorawater.com,icp_check,"fit 0: two in-house designers (creative team), no marketing roles visible, 24/28 distinct ad copy"
+2026-11-21,icypeas-search,https://www.invenits.com,list_score,"fit 0.5: description reads B2B/service (""software""); excluded industry: Information Technology & Services"
+2026-11-21,icypeas-search,https://firstmovr.com,list_score,"fit 0.5: description reads B2B/service (""marketplace""); excluded industry: Education"
+2026-11-21,icypeas-search,http://www.resurgefulfillment.com,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://okayventures.com/index.html,list_score,"fit 0.75: description reads B2B/service (""Venture"")"
+2026-11-21,icypeas-search,https://www.undefined.ai,list_score,fit 0.75: excluded industry: Venture Capital and Private Equity Principals
+2026-11-21,icypeas-search,https://www.videowise.com,list_score,"fit 0.5: description reads B2B/service (""for ecommerce brands""); excluded industry: Software Development"
+2026-11-21,icypeas-search,https://business.adobe.com/in/products/primetime/adobe-primetime.html,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Software Development"
+2026-11-21,icypeas-search,https://www.aptoglobal.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: E-learning"
+2026-11-21,icypeas-search,http://dtcapitalgroup.com/,list_score,fit 0.67: excluded industry: Leasing Non-residential Real Estate
+2026-11-21,icypeas-search,https://staytuned.digital/,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://realizethera.com,list_score,"fit 1.0: manual review: life-sciences R&D, no product sold DTC yet"
+2026-11-21,icypeas-search,http://www.prtnrrecruiting.com,list_score,"fit 0.75: description reads B2B/service (""Recruit"")"
+2026-11-21,icypeas-search,http://homestead-brands.com,list_score,fit 1.0: manual review: holding company building several brands
+2026-11-21,icypeas-search,https://ware-pak.com/free-quote/,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Warehousing and Storage"
+2026-11-21,icypeas-search,http://www.drtomsclassroom.com,list_score,fit 0.67: excluded industry: Professional Training and Coaching
+2026-11-21,icypeas-search,http://www.allyengage.com,list_score,"fit 0.5: description reads B2B/service (""Software""); excluded industry: Venture Capital and Private Equity Principals"
+2026-11-21,icypeas-search,http://equi.life/,list_score,fit 1.0: manual review: functional-medicine supplier to practitioners
+2026-11-21,icypeas-search,https://www.printique.com/,list_score,fit 0.75: excluded industry: Photography
+2026-11-21,icypeas-search,https://www.cloudsmarthr.com/,list_score,"fit 0.5: description reads B2B/service (""consulting""); excluded industry: IT Services and IT Consulting"
+2026-11-21,icypeas-search,https://www.wanhub.com,list_score,"fit 0.5: description reads B2B/service (""Logistics""); excluded industry: Freight and Package Transportation"
+2026-11-21,icypeas-search,https://www.charismediacapital.com/,list_score,fit 0.75: excluded industry: Financial Services
+2026-11-21,icypeas-search,http://getprotectly.com,list_score,"fit 0.5: description reads B2B/service (""fund""); excluded industry: Software Development"
+2026-11-21,icypeas-search,Nature’s Herbs and Wellness - DTC,list_score,fit 0.67: excluded industry: Medical Practices
+2026-11-21,icypeas-search,https://poiro.com,list_score,"fit 0.75: excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,https://www.icaromediagroup.com/,list_score,fit 0.75: excluded industry: Software Development
+2026-11-21,icypeas-search,http://accumula.com,list_score,"fit 0.5: description reads B2B/service (""software""); excluded industry: Software Development"
+2026-11-21,icypeas-search,https://www.rexd.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://www.worldpantry.com,list_score,"fit 0.5: description reads B2B/service (""logistics""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,https://www.heartyprovisions.com/,list_score,"fit 0.67: excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,https://GenNext.Mortgage,list_score,fit 0.67: excluded industry: Financial Services
+2026-11-21,icypeas-search,http://www.westernpulp.com,list_score,fit 0.75: excluded industry: Packaging and Containers Manufacturing
+2026-11-21,icypeas-search,http://www.spareburger.com,list_score,"fit 0.75: description reads B2B/service (""Consulting"")"
+2026-11-21,icypeas-search,http://www.clubkindness.io,list_score,fit 0.67: excluded industry: Education Administration Programs
+2026-11-21,icypeas-search,https://www.shipvine.com/contact-a-sales-rep,list_score,"fit 0.5: description reads B2B/service (""logistics""); excluded industry: Warehousing"
+2026-11-21,icypeas-search,https://1800d2c.com/,list_score,"fit 0.5: description reads B2B/service (""SaaS""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://13designsnyc.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Design Services"
+2026-11-21,icypeas-search,http://winejobs.com,list_score,"fit 0.5: description reads B2B/service (""Recruit""); excluded industry: Internet Publishing"
+2026-11-21,icypeas-search,http://cohealthcom.org/,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Government Relations Services"
+2026-11-21,icypeas-search,http://reliablehealthcarelogistics.com,list_score,"fit 0.5: description reads B2B/service (""Logistics""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.hbird.tech,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,https://www.remixlogistics.com/,list_score,"fit 0.5: description reads B2B/service (""3PL""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://doddtitlecorporation.com,list_score,fit 0.67: excluded industry: Real Estate
+2026-11-21,icypeas-search,http://www.mdelectricohio.com,list_score,"fit 0.5: description reads B2B/service (""Our clients""); excluded industry: Specialty Trade Contractors"
+2026-11-21,icypeas-search,http://www.adamsbook.com,list_score,fit 0.67: excluded industry: E-Learning Providers
+2026-11-21,icypeas-search,https://endrock.software,list_score,"fit 0.5: description reads B2B/service (""SaaS""); excluded industry: Information Services"
+2026-11-21,icypeas-search,http://www.soiltechcorp.com,list_score,"fit 0.75: description reads B2B/service (""marketplace"")"
+2026-11-21,icypeas-search,http://www.vitelnet.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Hospitals and Health Care"
+2026-11-21,icypeas-search,http://www.henosismushrooms.com,list_score,fit 1.0: manual review: local mushroom grower
+2026-11-21,icypeas-search,http://www.reupdevices.com,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,https://www.channelape.com,list_score,"fit 0.5: description reads B2B/service (""Platform""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://3plcenter.com,list_score,"fit 0.5: description reads B2B/service (""3PL""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,https://eworldfulfillment.com/,list_score,"fit 0.5: description reads B2B/service (""Fulfillment""); excluded industry: Warehousing and Storage"
+2026-11-21,icypeas-search,http://www.thilllogistics.com,list_score,"fit 0.5: description reads B2B/service (""Logistics""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.HireTidal.com,list_score,"fit 0.5: description reads B2B/service (""recruit""); excluded industry: Staffing and Recruiting"
+2026-11-21,icypeas-search,http://www.ONEYogaDenver.com,list_score,fit 0.75: excluded industry: Spectator Sports
+2026-11-21,icypeas-search,http://Onlinewinego.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,http://www.insuractive.com,list_score,fit 0.75: excluded industry: Insurance
+2026-11-21,icypeas-search,https://www.cromfordhealth.com/researchandinsights/featured,list_score,"fit 0.5: description reads B2B/service (""venture""); excluded industry: Hospitals and Health Care"
+2026-11-21,icypeas-search,https://falkenstein-doors.com/,list_score,"fit 0.5: description reads B2B/service (""warehous""); excluded industry: Wholesale Building Materials"
+2026-11-21,icypeas-search,http://zexpaapparel.com,list_score,"fit 0.5: description reads B2B/service (""marketplace""); excluded industry: Graphic Design"
+2026-11-21,icypeas-search,http://equinavia.com/,list_score,fit 0.75: excluded industry: Spectator Sports
+2026-11-21,icypeas-search,https://www.loroinsurance.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: IT Services and IT Consulting"
+2026-11-21,icypeas-search,http://www.pacmtnlog.com,list_score,"fit 0.5: description reads B2B/service (""Logistics""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.photoball.com,list_score,"fit 0.75: description reads B2B/service (""investors"")"
+2026-11-21,icypeas-search,https://www.nessalab.com/contact,list_score,"fit 0.5: description reads B2B/service (""We help brands""); excluded industry: Design Services"
+2026-11-21,icypeas-search,http://www.mysubscriptionaddiction.com,list_score,"fit 0.5: description reads B2B/service (""marketplace""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://www.trymintly.com,list_score,"fit 0.5: description reads B2B/service (""recruit""); excluded industry: Internet Marketplace Platforms"
+2026-11-21,icypeas-search,http://summit.the-lead.co,list_score,"fit 0.5: description reads B2B/service (""Venture""); excluded industry: Events Services"
+2026-11-21,icypeas-search,http://www.rowetomes.com,list_score,"fit 0.5: description reads B2B/service (""marketplace""); excluded industry: Financial Services"
+2026-11-21,icypeas-search,http://www.relaydistro.com,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.rehabinmotiononline.com,list_score,"fit 1.0: manual review: physical therapy program, a service"
+2026-11-21,icypeas-search,http://www.lifequalitypharmacy.com,list_score,fit 0.67: excluded industry: Hospitals and Health Care
+2026-11-21,icypeas-search,http://www.orionlog.com,list_score,"fit 0.5: description reads B2B/service (""Logistics""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://constellation.capital,list_score,"fit 0.5: description reads B2B/service (""venture""); excluded industry: Venture Capital and Private Equity Principals"
+2026-11-21,icypeas-search,http://www.miraclemama.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Consumer Goods Rental"
+2026-11-21,icypeas-search,http://www.iandeye.com,list_score,"fit 0.5: description reads B2B/service (""our clients""); excluded industry: Media Production"
+2026-11-21,icypeas-search,http://coltenmortgage.com,list_score,fit 0.67: excluded industry: Financial Services
+2026-11-21,icypeas-search,https://advantagephc.com/,list_score,fit 0.67: excluded industry: Hospitals and Health Care
+2026-11-21,icypeas-search,https://chatterboxwinemarketing.com,list_score,fit 1.0: manual review: wine marketing agency
+2026-11-21,icypeas-search,http://www.ncdecor8.com,list_score,"fit 0.75: description reads B2B/service (""marketplace"")"
+2026-11-21,icypeas-search,http://trefinfoods.com,list_score,"fit 0.75: description reads B2B/service (""logistics"")"
+2026-11-21,icypeas-search,http://www.patanecreative.com,list_score,fit 0.67: excluded industry: Software Development
+2026-11-21,icypeas-search,http://www.naturalhavencompany.com,list_score,fit 1.0: manual review: holding company of several brands
+2026-11-21,icypeas-search,https://info.charm.io/book-a-demo,list_score,"fit 0.5: description reads B2B/service (""marketplace""); excluded industry: Information Services"
+2026-11-21,icypeas-search,http://www.fulfillmate.us,list_score,"fit 0.5: description reads B2B/service (""3PL""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://WineAmbassador.com,list_score,fit 0.75: excluded industry: Consumer Services
+2026-11-21,icypeas-search,https://www.gopackn.com,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://pubgraphics.com/,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Printing Services"
+2026-11-21,icypeas-search,http://www.scandigital.com,list_score,fit 0.67: excluded industry: Photography
+2026-11-21,icypeas-search,http://www.jandhled.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,http://3ptouch.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Software Development"
+2026-11-21,icypeas-search,https://www.chemistryrx.com,list_score,"fit 1.0: manual review: compounding pharmacy, a service"
+2026-11-21,icypeas-search,https://coloradopubco.com/,list_score,fit 0.75: excluded industry: Restaurants
+2026-11-21,icypeas-search,https://admin.shopify.com/admin/oauth/authorize?client_id=2ed355e350ac6052101404c46a341c99&scope=read_products%2Cread_product_listings%2Cread_customers%2Cread_orders%2Cread_all_orders%2Cread_inventory%2Cread_script_tags%2Cwrite_script_tags%2Cread_fulfillments%2Cread_shipping%2Cread_reports%2Cread_discounts%2Cwrite_discounts%2Cread_marketing_events%2Cwrite_marketing_events%2Cwrite_pixels%2Cread_customer_events&redirect_uri=https%3A%2F%2Fshpf.api.attribuly.com%2Fapi%2Fauth%2Fcallback&state=00008469341&grant_options%5B%5D=,list_score,fit 0.67: excluded industry: Software Development
+2026-11-21,icypeas-search,http://myncc.us/juliecollins,list_score,fit 0.67: excluded industry: Public Relations and Communications Services
+2026-11-21,icypeas-search,http://www.intergem.com,list_score,"fit 0.5: description reads B2B/service (""Marketplace""); excluded industry: Events Services"
+2026-11-21,icypeas-search,http://getsanctiva.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,http://www.silvexnow.com,list_score,"fit 0.5: description reads B2B/service (""B2B""); excluded industry: Chemical Manufacturing"
+2026-11-21,icypeas-search,http://www.simoneismith.com,list_score,"fit 0.75: description reads B2B/service (""private label"")"
+2026-11-21,icypeas-search,http://www.uKnow.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://www.VolitionBeauty.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,https://sportythreadsllc.com/,list_score,"fit 0.75: description reads B2B/service (""our clients"")"
+2026-11-21,icypeas-search,https://www.stateset.com,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Software Development"
+2026-11-21,icypeas-search,http://www.inventpr.com,list_score,fit 0.75: excluded industry: Public Relations and Communications Services
+2026-11-21,icypeas-search,http://www.cleartrustonline.com,list_score,fit 0.67: excluded industry: Financial Services
+2026-11-21,icypeas-search,http://www.flowermarket.delivery,list_score,"fit 0.5: description reads B2B/service (""marketplace""); excluded industry: Internet Marketplace Platforms"
+2026-11-21,icypeas-search,https://www.theprosana.com,list_score,fit 0.67: excluded industry: Staffing and Recruiting
+2026-11-21,icypeas-search,https://dressit.ai/,list_score,"fit 0.5: description reads B2B/service (""B2B""); excluded industry: Software Development"
+2026-11-21,icypeas-search,http://www.truedentaldiscounts.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://www.hawkeyesearch.com,list_score,"fit 0.5: description reads B2B/service (""recruit""); excluded industry: Staffing and Recruiting"
+2026-11-21,icypeas-search,http://shredpay.com,list_score,"fit 0.5: description reads B2B/service (""white-label""); excluded industry: Financial Services"
+2026-11-21,icypeas-search,https://canvasmedical.com,list_score,"fit 0.5: description reads B2B/service (""software""); excluded industry: IT Services and IT Consulting"
+2026-11-21,icypeas-search,http://www.longplayusa.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,https://x.com/i/communities/1686549512255651841,list_score,"fit 0.5: description reads B2B/service (""SaaS""); excluded industry: Software Development"
+2026-11-21,icypeas-search,https://tapyoca.com,list_score,fit 0.67: excluded industry: Entertainment Providers
+2026-11-21,icypeas-search,http://enjoybettercoffee.com,list_score,"fit 0.5: description reads B2B/service (""private label""); excluded industry: Wholesale Food and Beverage"
+2026-11-21,icypeas-search,https://playnowmedia.com/channels,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Movies, Videos, and Sound"
+2026-11-21,icypeas-search,http://www.farmtotabletx.com,list_score,fit 1.0: manual review: wholesale food distributor
+2026-11-21,icypeas-search,http://www.financialnortheastern.com,list_score,"fit 0.5: description reads B2B/service (""investors""); excluded industry: Financial Services"
+2026-11-21,icypeas-search,https://www.verdefulfillmentusa.com,list_score,"fit 0.5: description reads B2B/service (""logistics""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.polarwire.com,list_score,"fit 0.75: description reads B2B/service (""private label"")"
+2026-11-21,icypeas-search,http://www.boxlogix.com,list_score,"fit 0.5: description reads B2B/service (""warehous""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.mwieloquence.com/,list_score,"fit 0.75: description reads B2B/service (""our clients"")"
+2026-11-21,icypeas-search,http://www.wearefreedomfarms.com,list_score,fit 1.0: manual review: local farm
+2026-11-21,icypeas-search,https://www.ooblec.co,list_score,"fit 0.5: description reads B2B/service (""our clients""); excluded industry: Design Services"
+2026-11-21,icypeas-search,https://www.linkedin.com/company/81350814/admin/?activeTab=buttons&anchor=org-edit-call-to-action-select&edit=true,list_score,"fit 0.5: description reads B2B/service (""Platform""); excluded industry: Social Networking Platforms"
+2026-11-21,icypeas-search,Deltathree,list_score,"fit 0.5: description reads B2B/service (""private label""); excluded industry: Telecommunications"
+2026-11-21,icypeas-search,https://www.tymber.io/demo,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Information Technology & Services"
+2026-11-21,icypeas-search,https://www.linkedin.com/company/wrd-global/services/request-proposal,list_score,fit 0.75: excluded industry: Wholesale
+2026-11-21,icypeas-search,http://www.autohailco.com,list_score,fit 1.0: manual review: local auto body shop
+2026-11-21,icypeas-search,https://www.linkedin.com/company/opfer-communications-inc/services/request-proposal,list_score,fit 0.75: excluded industry: Media Production
+2026-11-21,icypeas-search,https://www.coloradobizwomen.com/,list_score,fit 0.67: excluded industry: Non-profit Organizations
+2026-11-21,icypeas-search,http://www.incc.us,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Telecommunications"
+2026-11-21,icypeas-search,http://www.ecofulfill.com,list_score,"fit 0.5: description reads B2B/service (""Fulfillment""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,https://reachmbc.com/,list_score,fit 0.67: excluded industry: Consumer Services
+2026-11-21,icypeas-search,http://labeltexusa.com/,list_score,"fit 1.0: manual review: label manufacturer, B2B"
+2026-11-21,icypeas-search,http://www.trestlefulfillment.com,list_score,"fit 0.5: description reads B2B/service (""3PL""); excluded industry: Warehousing and Storage"
+2026-11-21,icypeas-search,http://www.interra-usa.com,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Import & Export"
+2026-11-21,icypeas-search,https://surpathlogistics.com/,list_score,"fit 0.5: description reads B2B/service (""logistics""); excluded industry: Transportation, Logistics, Supply Chain and Storage"
+2026-11-21,icypeas-search,http://www.icdsecurities.com,list_score,fit 0.67: excluded industry: Financial Services
+2026-11-21,icypeas-search,http://precisiondelta.com,list_score,"fit 1.0: manual review: ammunition parts manufacturer, B2B and restricted on Meta"
+2026-11-21,icypeas-search,https://epiqscripts.com/,list_score,"fit 0.5: description reads B2B/service (""fulfillment""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://www.clickz.com/oct-2021/,list_score,"fit 0.5: description reads B2B/service (""platform""); excluded industry: Technology, Information and Internet"
+2026-11-21,icypeas-search,http://www.whitelabelmfg.com,list_score,"fit 0.75: description reads B2B/service (""private label"")"
+2026-11-21,icypeas-search,http://poweredbytaprm.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,http://www.aerosourceh.com,list_score,"fit 0.75: description reads B2B/service (""platform"")"
+2026-11-21,icypeas-search,http://www.lrlindustries.com,list_score,fit 0.67: excluded industry: Construction
+2026-11-21,icypeas-search,http://www.pizzarepublica.com,list_score,fit 1.0: manual review: local restaurant
+2026-11-23,icypeas-search,https://www.cafeparamo.com,ads_unverified,"0 active US ads, below 25 — medium-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://brewanywhere.co,ads_unverified,"0 active US ads, below 25 — low-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://www.foodcultureinc.com,ads_unverified,"0 active US ads, below 25 — medium-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,https://www.loomahome.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://arestactical.net,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://royalheritagehome.com/,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,http://www.licifit.com,ads_check,"8 active US ads, below 25"
+2026-11-23,icypeas-search,https://serranostore.com,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,http://www.stonycreekbrands.com,ads_check,"18 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.truecitrus.com,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,http://www.stinnerframeworks.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,https://naturesselectshop.com/,ads_unverified,"0 active US ads, below 25 — medium-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://www.brava.com,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,http://www.toniiq.com,ads_check,"434 active US ads, above 250"
+2026-11-23,icypeas-search,http://www.shore-boards.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://blankbeauty.com,ads_check,"1 active US ads, below 25"
+2026-11-23,icypeas-search,http://jpspastry.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,https://shop.freshvictor.com,ads_unverified,"0 active US ads, below 25 — medium-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,https://www.herrschners.com/,ads_check,"1 active US ads, below 25"
+2026-11-23,icypeas-search,https://www.campaignliving.com,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,http://uprootclean.com,ads_check,"1925 active US ads, above 250"
+2026-11-23,icypeas-search,http://Www.yonifit.com,ads_unverified,"0 active US ads, below 25 — low-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,https://pantherteeth.com/,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.empirecovers.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.sugarpaper.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.circularfashionla.com,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,https://luxefifthwheel.com,ads_check,"15 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.mynooci.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,https://duradero.com/,ads_check,"16 active US ads, below 25"
+2026-11-23,icypeas-search,https://www.linkedin.com/company/texas-iberico-llc/services/request-proposal,ads_unverified,"0 active US ads, below 25 — low-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://www.hutzlerco.com,ads_unverified,"0 active US ads, below 25 — low-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://www.getnoosh.com,ads_check,"957 active US ads, above 250"
+2026-11-23,icypeas-search,https://bobore.com/,ads_unverified,"0 active US ads, below 25 — low-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://www.functionalremedies.com,ads_unverified,"0 active US ads, below 25 — medium-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,http://www.myblockskin.com,ads_check,"14 active US ads, below 25"
+2026-11-23,icypeas-search,http://kitchendance.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,https://www.albanypark.com/,ads_check,"277 active US ads, above 250"
+2026-11-23,icypeas-search,http://www.caregiverpartnership.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.malamamushrooms.com,ads_check,"10 active US ads, below 25"
+2026-11-23,icypeas-search,https://dressanomalie.com/,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,http://www.ingoodtaste.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,https://arocamsports.com/,ads_unverified,"0 active US ads, below 25 — medium-confidence page match, recheck before trusting"
+2026-11-23,icypeas-search,https://allguardprotection.com/,ads_check,no Meta page found by name (or not advertising)
+2026-11-23,icypeas-search,https://www.queenbeeofbeverlyhills.com,ads_check,"0 active US ads, below 25"
+2026-11-23,icypeas-search,http://www.woomoreplay.com,ads_check,"0 active US ads, below 25"
+2026-11-24,icypeas-search,https://besawyer.com,hard_filters,fashion: kids apparel (fashion excluded from ICP on 2026-11-24)
+2026-11-24,icypeas-search,https://www.sarahflint.com/,hard_filters,fashion: footwear (fashion excluded from ICP on 2026-11-24)
+2026-11-24,icypeas-search,https://www.alexisrussell.com,hard_filters,fashion: jewelry (fashion excluded from ICP on 2026-11-24)
+2026-11-24,competitors of mytopicals.com,beautyofthenile.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of mytopicals.com,remedyskin.com,ads_check,"357 active ads, above 250"
+2026-11-24,competitors of mytopicals.com,skinfix.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of mytopicals.com,drbaileyskincare.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of mytopicals.com,goldfadenmd.com,ads_check,"9 active ads, below 25 (high page match)"
+2026-11-24,competitors of mytopicals.com,peaceoutskincare.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of tower28beauty.com,notobotanics.com,ads_check,"3 active ads, below 25 (high page match)"
+2026-11-24,competitors of tower28beauty.com,luminanceskincare.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of tower28beauty.com,submissionbeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of tower28beauty.com,purlisse.com,ads_check,"23 active ads, below 25 (high page match)"
+2026-11-24,competitors of tower28beauty.com,soniaroselli.com,ads_check,"6 active ads, below 25 (high page match)"
+2026-11-24,competitors of tower28beauty.com,zenmed.com,ads_check,"16 active ads, below 25 (high page match)"
+2026-11-24,competitors of livetinted.com,fentybeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of livetinted.com,lunarbeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of livetinted.com,mentedcosmetics.com,ads_check,"24 active ads, below 25 (high page match)"
+2026-11-24,competitors of livetinted.com,kulfibeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of livetinted.com,jordanaticia.com,ads_check,"3 active ads, below 25 (high page match)"
+2026-11-24,competitors of livetinted.com,rangebeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,moirabeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,youthforia.co,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,sigmabeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,covergirl.com,ads_check,clearly not ICP: mass-market brand owned by a large corporation
+2026-11-24,competitors of saiehello.com,maxfactor.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,lamikbeauty.com,ads_check,"1 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,isamaya.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of saiehello.com,kjaerweis.com,ads_check,"14 active ads, below 25 (high page match)"
+2026-11-24,competitors of lovekinship.com,follain.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of lovekinship.com,sabbaticalbeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of lovekinship.com,kahina-givingbeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of lovekinship.com,herbalfacefood.com,ads_check,"22 active ads, below 25 (high page match)"
+2026-11-24,competitors of lovekinship.com,osmiaskincare.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of necessaire.com,schmidts.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of necessaire.com,primallypure.com,ads_check,"319 active ads, above 250"
+2026-11-24,competitors of necessaire.com,rangeessentials.com,ads_check,"3 active ads, below 25 (high page match)"
+2026-11-24,competitors of necessaire.com,cyklar.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of necessaire.com,shopherlistic.com,ads_check,"1 active ads, below 25 (high page match)"
+2026-11-24,competitors of necessaire.com,lolibeauty.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of eatfishwife.com,safecatch.com,ads_check,"12 active ads, below 25 (high page match)"
+2026-11-24,competitors of eatfishwife.com,elpescadordevillagarcia.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of eatfishwife.com,globalseafoods.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of omsom.com,adozencousins.com,ads_check,"1 active ads, below 25 (high page match)"
+2026-11-24,competitors of omsom.com,ayam.fr,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of omsom.com,filamanila.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of omsom.com,peepalpeople.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of omsom.com,bushwickkitchen.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of omsom.com,kellyloves.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,oliveoillovers.com,ads_check,"6 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,mccauleyolivegroves.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,branche.co,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,cobramestate.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,kofinasoliveoil.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,vvoliveoil.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of graza.co,miolivagourmet.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of brightland.co,theolivepress.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of brightland.co,nuvooliveoil.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of brightland.co,il-fusti.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of brightland.co,enzooliveoil.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of middaysquares.com,munkpack.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of middaysquares.com,naturebox.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of middaysquares.com,highkey.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of middaysquares.com,south40snacks.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of middaysquares.com,nuskoolsnacks.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of middaysquares.com,hundy.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of jot.co,hornandhardart.com,ads_check,"16 active ads, below 25 (high page match)"
+2026-11-24,competitors of jot.co,explorercoldbrew.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of jot.co,fiveandhoek.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of jot.co,blkandbold.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of jot.co,coffeebean.com,ads_check,clearly not ICP: café chain with physical stores
+2026-11-24,competitors of flybyjing.com,cookingbomb.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of flybyjing.com,hotpotqueen.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of flybyjing.com,rishright.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of flybyjing.com,texaspete.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of flybyjing.com,livezesti.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of flybyjing.com,supermagictaste.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of arrae.com,whfoods.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of arrae.com,nutriandco.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of arrae.com,smarternutrition.com,ads_check,"16 active ads, below 25 (high page match)"
+2026-11-24,competitors of thisisneeded.com,healthandher.com,ads_check,"15 active ads, below 25 (high page match)"
+2026-11-24,competitors of thisisneeded.com,pinkstork.com,ads_check,"6 active ads, below 25 (high page match)"
+2026-11-24,competitors of thisisneeded.com,tendprenatal.com,ads_check,"4 active ads, below 25 (high page match)"
+2026-11-24,competitors of thisisneeded.com,sisterlylab.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of thisisneeded.com,theralogix.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of thisisneeded.com,expectful.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of catakor.com,aeternum.site,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of catakor.com,biostacklabs.com,ads_check,"10 active ads, below 25 (high page match)"
+2026-11-24,competitors of catakor.com,nuchido.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of catakor.com,purovitalis.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of catakor.com,longevitybox.co.uk,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of catakor.com,infinitelabs.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of getwonderfeel.com,oxfordhealthspan.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of getwonderfeel.com,dailynutra.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of getwonderfeel.com,perpetua.life,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of elysiumhealth.com,lifeseeds.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of elysiumhealth.com,moleqlar.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of elysiumhealth.com,renuebyscience.com,ads_check,"342 active ads, above 250"
+2026-11-24,competitors of elysiumhealth.com,scilifebiosciences.com,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of elysiumhealth.com,zest.science,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of elysiumhealth.com,velovita.com,ads_check,"5 active ads, below 25 (high page match)"
+2026-11-24,competitors of moonjuice.com,plantpeople.co,ads_check,"0 active ads, below 25 (high page match)"
+2026-11-24,competitors of moonjuice.com,dirobi.com,ads_check,"21 active ads, below 25 (high page match)"
+2026-11-24,competitors of moonjuice.com,im8health.com,ads_check,"1138 active ads, above 250"
+2026-11-24,crm list,weareborntoroam.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,bullymake.com,ads_check,268 active ads
+2026-11-24,crm list,cabooties.com,ads_check,0 active ads in US and worldwide (high page match)
+2026-11-24,crm list,dogfriendlyco.com,ads_check,1896 active ads
+2026-11-24,crm list,noxgear.com,ads_check,425 active ads
+2026-11-24,crm list,thefoggydog.com,ads_check,286 active ads
+2026-11-24,crm list,curiada.com,ads_check,0 active ads in US and worldwide (high page match)
+2026-11-24,crm list,kippyssuperfoods.com,ads_unverified,0 active ads in US and worldwide (low page match)
+2026-11-24,crm list,natureshield.co,ads_check,0 active ads in US and worldwide (high page match)
+2026-11-24,crm list,palonutrition.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,peakvitality.de,ads_check,0 active ads in DE and worldwide (high page match)
+2026-11-24,crm list,wellbefy.se,ads_check,0 active ads in SE and worldwide (high page match)
+2026-11-24,crm list,aoskincare.com,ads_check,0 active ads in US and worldwide (high page match)
+2026-11-24,crm list,nixibody.com,ads_check,307 active ads
+2026-11-24,crm list,salmalitacosmetics.com,ads_check,0 active ads in US and worldwide (high page match)
+2026-11-24,crm list,upwellcosmetics.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,chapterfoods.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,getvinea.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,olakaola.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,drinksip.pl,ads_unverified,0 active ads in PL and worldwide (medium page match)
+2026-11-24,crm list,gymbile.com,ads_unverified,no Meta page found by name
+2026-11-24,crm list,theheybrook.com,ads_check,0 active ads in US and worldwide (high page match)
+2026-11-24,crm list,Get Wonky,ads_unverified,no Meta page found by name

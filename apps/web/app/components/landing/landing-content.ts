@@ -180,7 +180,7 @@ export const WORKFLOW_STEPS = [
 
 /** The research feed shown in step 2: what Atlas and Milo do between a brief and angles ready to review. */
 export const RESEARCH_ACTIVITY: readonly ActivityLine[] = [
-  { agent: "atlas", text: "Atlas is working on your direction" },
+  { agent: "atlas", text: "Working on your direction" },
   {
     agent: "atlas",
     text: "Searching Meta ads from the brands in your category",

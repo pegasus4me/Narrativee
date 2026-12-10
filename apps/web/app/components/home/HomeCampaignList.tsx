@@ -1,11 +1,18 @@
 "use client";
 
 import { useLanguage } from "../providers/language-context";
-import HomeCampaignRow, { HOME_ROW_COLUMNS } from "./HomeCampaignRow";
-import { TREND_DAYS } from "./use-campaign-trend";
+import CampaignRow from "./CampaignRow";
+import type { CampaignGroup } from "./campaign-status";
 import { useHomeCampaigns } from "./use-home-campaigns";
 
-/** The brand's campaigns as plain lines: name and goal, market, product, and a results trend. */
+const GROUPS: ReadonlyArray<{ id: CampaignGroup; title: string }> = [
+  { id: "needs", title: "Needs you" },
+  { id: "working", title: "Working now" },
+  { id: "live", title: "Live" },
+  { id: "idle", title: "Other campaigns" },
+];
+
+/** The brand's campaigns as the strategist runs them: what waits on the brand first, then what it is working on, then what is live. */
 export default function HomeCampaignList({
   brandId,
 }: {
@@ -16,42 +23,46 @@ export default function HomeCampaignList({
 
   if (isLoading)
     return (
-      <p role="status" className="text-sm text-muted-foreground">
+      <p role="status" className="m-0 text-sm text-muted-foreground">
         {t("Loading campaigns…")}
       </p>
     );
   if (error)
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="m-0 text-sm text-destructive">
         {error}
       </p>
     );
   if (!rows.length)
     return (
-      <p className="max-w-xl text-sm text-muted-foreground">
-        {t("No campaigns yet. Start your first one from the bar above.")}
+      <p className="m-0 text-sm text-muted-foreground">
+        {t(
+          "No campaigns yet. Ask your strategist for a first test in the bar above.",
+        )}
       </p>
     );
-
   return (
-    <section aria-label={t("Campaigns")} className="flex flex-col">
-      <div
-        aria-hidden
-        className={`hidden gap-5 px-1 pb-2 text-xs text-muted-foreground lg:grid ${HOME_ROW_COLUMNS}`}
-      >
-        <span>{t("Campaign / goal")}</span>
-        <span>{t("Market")}</span>
-        <span>{t("Product")}</span>
-        <span>
-          {TREND_DAYS} {t("days")}
-        </span>
-      </div>
-      {rows.map((row) => (
-        <HomeCampaignRow key={row.id} brandId={brandId} row={row} />
-      ))}
-      <p className="m-0 border-t border-border px-1 pt-3 text-xs text-muted-foreground">
-        {t("Results: solid line is revenue, dashed line is spend.")}
-      </p>
-    </section>
+    <div className="flex flex-col gap-6">
+      {GROUPS.map(({ id, title }) => {
+        const group = rows.filter((row) => row.status.group === id);
+        if (!group.length) return null;
+        return (
+          <section
+            key={id}
+            aria-label={t(title)}
+            className="flex flex-col gap-1"
+          >
+            <h2 className="m-0 text-xs text-muted-foreground">
+              {t(title)} · {group.length}
+            </h2>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {group.map((row) => (
+                <CampaignRow key={row.id} brandId={brandId} row={row} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }

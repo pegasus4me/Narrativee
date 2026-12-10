@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrativee home mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a0a;
+    --sidebar: #101010;
+    --card: #141414;
+    --card-raised: #1a1a1a;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #fafafa;
+    --muted: #a3a3aa;
+    --pink: #ff00c8;
+    --pink-edge: #b3008c;
+    --on-pink: #14000f;
+    --ok: #78ff93;
+    --radius-card: 16px;
+    --radius-control: 10px;
+    --gap: 16px;
+    --font: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .brand { font-weight: 700; font-size: 18px; padding: 0 10px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav a {
+    display: block;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .nav a:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+  .nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .recents-title { padding: 0 10px; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--pink);
+    color: var(--on-pink);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--pink-edge);
+    transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+    text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--pink-edge); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pink-edge); }
+  .btn-quiet {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: none;
+    font-weight: 600;
+  }
+  .btn-quiet:hover { background: rgba(255, 255, 255, 0.06); transform: none; box-shadow: none; }
+  .sidebar .btn { width: 100%; }
+
+  /* Main */
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+    padding-block: 0;
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+  .topbar-end { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+  .page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-block: 8px 64px;
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 16px; }
+  .hero h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; display: flex; align-items: center; gap: 12px; justify-content: center; }
+  .hero p { color: var(--muted); }
+  .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); animation: pulse 3.2s ease-in-out infinite; flex: none; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } .btn { transition: none; } }
+
+  .prompt { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
+  .prompt-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 8px 8px 18px;
+  }
+  .prompt-box:focus-within { border-color: var(--pink); }
+  .prompt-box input { flex: 1; min-width: 0; min-height: 40px; background: transparent; border: 0; outline: 0; font-size: 16px; }
+  .prompt-box input::placeholder { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+  .chip[aria-pressed="true"] { color: var(--text); background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); }
+
+  .row-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--gap); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .card h2 { font-size: 16px; font-weight: 700; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: auto; }
+
+  /* Needs you */
+  .needs-strip {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+  }
+  .needs-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+  .needs-title::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); flex: none; }
+  .needs-detail { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+  /* Campaigns */
+  .campaigns { display: flex; flex-direction: column; flex: 1; }
+  .campaigns li { display: flex; flex: 1; }
+  .campaign-link {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+    align-content: center;
+    padding: 14px 10px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .campaign-link:hover { background: rgba(255, 255, 255, 0.04); }
+  .campaign-link .steps { grid-column: 1 / -1; grid-row: 2; }
+  .campaign-link .campaign-result { grid-column: 2; grid-row: 1; max-width: 170px; }
+  .campaigns li + li { border-top: 1px solid var(--border); }
+  .campaign-name { font-weight: 600; }
+  .campaign-sub { color: var(--muted); font-size: 13px; }
+  .steps { display: flex; gap: 6px; }
+  .steps li { flex: 1; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+  .steps li::before { content: ""; height: 4px; border-radius: 2px; background: var(--border); }
+  .steps .done::before { background: var(--ok); }
+  .steps [aria-current="step"] { color: var(--text); }
+  .steps [aria-current="step"]::before { background: var(--pink); }
+  .campaign-result { text-align: right; font-size: 14px; color: var(--muted); }
+  .campaign-result.waiting { color: var(--text); font-weight: 600; }
+  .campaign-result.good { color: var(--ok); font-weight: 600; }
+
+  /* Platform marks */
+  .logo { width: 32px; height: 32px; flex: none; display: block; }
+  .logo-sm { width: 24px; height: 24px; }
+  .logo-stack { display: flex; }
+  .logo-stack .logo-sm + .logo-sm { margin-left: -6px; }
+  .logo-stack .logo-sm { border-radius: 50%; box-shadow: 0 0 0 2px var(--card); }
+
+  /* Schedules */
+  .schedules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .schedule { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--card-raised); min-width: 0; }
+  .schedule strong { display: block; font-weight: 600; font-size: 14px; }
+  .schedule span { display: block; color: var(--muted); font-size: 13px; }
+
+  /* Timeline */
+  .timeline { display: flex; flex-direction: column; gap: 14px; max-height: 440px; overflow-y: auto; padding-right: 6px; }
+  .event::after, .day::after { content: ""; position: absolute; top: 0; bottom: -14px; left: calc(52px + 12px + 16px); width: 1px; background: var(--border); z-index: 0; }
+  .event:last-child::after { bottom: 0; }
+  .day { color: var(--muted); font-size: 13px; font-weight: 600; padding-left: calc(52px + 12px + 32px + 12px); position: relative; }
+  .event { display: grid; grid-template-columns: 52px 32px minmax(0, 1fr); column-gap: 12px; align-items: start; position: relative; }
+  .event time { color: var(--muted); font-size: 13px; text-align: right; padding-top: 7px; font-variant-numeric: tabular-nums; }
+  .event .logo { position: relative; z-index: 1; border-radius: 50%; box-shadow: 0 0 0 4px var(--card); }
+  .event-body { background: var(--card-raised); border-radius: 12px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .event-source { color: var(--muted); font-size: 12px; }
+  .event-title { font-weight: 600; }
+  .event-detail { color: #d4d4d8; font-size: 14px; }
+  .event-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pill { font-size: 12px; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--border); color: var(--muted); }
+  .pill-used { color: var(--text); border-color: rgba(255, 0, 200, 0.55); }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .section-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .picker { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+  .picker select {
+    min-height: 40px;
+    padding: 0 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+
+  .insight-group h3 { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  [hidden] { display: none !important; }
+  .insight-group + .insight-group { margin-top: 4px; }
+  .insight { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding: 8px 0; }
+  .insight-text { grid-column: 1; grid-row: 1; font-weight: 600; }
+  .insight-quote { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 13px; }
+  .insight-side { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .bar { grid-column: 1 / -1; grid-row: 3; height: 3px; margin-top: 6px; border-radius: 2px; background: var(--border); position: relative; overflow: hidden; }
+  .bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--share); background: #6b6b73; }
+  .insight.top .bar::after { background: var(--text); }
+  .ideas { display: flex; flex-direction: column; gap: 10px; }
+  .idea { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--card-raised); }
+  .idea-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .idea-text { font-weight: 600; }
+  .idea-from { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  .idea .btn { align-self: flex-start; min-height: 34px; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .ad {
+    aspect-ratio: 4 / 5;
+    max-width: 100%;
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .ad .hook { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .ad .product { align-self: flex-end; width: 34%; aspect-ratio: 1 / 1.7; border-radius: 10px 10px 18px 18px; }
+  .ad .brand-line { font-size: 12px; font-weight: 600; opacity: 0.75; }
+  .ad-cream { background: #f3e8da; color: #2b1d12; }
+  .ad-cream .product { background: #2b1d12; }
+  .ad-green { background: #1e3a2d; color: #eaf6ee; }
+  .ad-green .product { background: #eaf6ee; }
+  .ad-coral { background: #ff6f59; color: #1a0a06; }
+  .ad-coral .product { background: #1a0a06; }
+  .ad-ink { background: #232339; color: #f1f1ff; }
+  .ad-ink .product { background: var(--pink); }
+  .tile-title { font-weight: 600; }
+  .tile-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  .status-ok { color: var(--ok); }
+
+  .note { color: var(--muted); font-size: 13px; text-align: center; }
+
+  @media (max-width: 960px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .row-main, .grid-2 { grid-template-columns: 1fr; }
+    .needs-strip .btn { width: 100%; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topbar, .page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    .hero h1 { font-size: 26px; }
+    .btn, .chip { min-height: 44px; }
+    .schedules { grid-template-columns: 1fr; }
+    .topbar-end span:first-child { display: none; }
+  }
+  @media (max-width: 520px) {
+    .event::after, .day::after { left: calc(40px + 10px + 16px); }
+    .event { grid-template-columns: 40px 32px minmax(0, 1fr); column-gap: 10px; }
+    .day { padding-left: calc(40px + 10px + 32px + 10px); }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="logo-trustpilot" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="16" fill="#00b67a"/>
+      <polygon transform="translate(4 4)" fill="#fff" points="12,3.5 14.6,9.3 21,9.9 16.2,14.2 17.6,20.5 12,17.2 6.4,20.5 7.8,14.2 3,9.9 9.4,9.3"/>
+    </symbol>
+    <symbol id="logo-reddit" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="16" fill="#ff4500"/>
+      <g transform="translate(4 4)">
+        <ellipse cx="12" cy="14.2" rx="6.8" ry="4.6" fill="#fff"/>
+        <circle cx="5.4" cy="11.6" r="1.7" fill="#fff"/>
+        <circle cx="18.6" cy="11.6" r="1.7" fill="#fff"/>
+        <circle cx="9.6" cy="13.6" r="1.2" fill="#ff4500"/>
+        <circle cx="14.4" cy="13.6" r="1.2" fill="#ff4500"/>
+        <path d="M12 9.6 13 5l3.2.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16.8" cy="5.8" r="1.3" fill="#fff"/>
+      </g>
+    </symbol>
+    <symbol id="logo-meta" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="16" fill="#0866ff"/>
+      <path transform="translate(4 4)" d="M8 9c-2.2 0-3.5 1.5-3.5 3s1.3 3 3.5 3c3.6 0 4-6 8-6 2.2 0 3.5 1.5 3.5 3s-1.3 3-3.5 3c-4 0-4.4-6-8-6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="logo-trends" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="16" fill="#fff"/>
+      <g transform="translate(4 4)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+        <path d="M4.5 17 10 11.2l3.8 3.2L19.5 7" stroke="#4285f4"/>
+        <path d="M15 7h4.5v4.5" stroke="#ea4335"/>
+      </g>
+    </symbol>
+    <symbol id="logo-instagram" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="16" fill="#e1306c"/>
+      <g transform="translate(4 4)" fill="none" stroke="#fff" stroke-width="1.8">
+        <rect x="5" y="5" width="14" height="14" rx="4"/>
+        <circle cx="12" cy="12" r="3.3"/>
+      </g>
+      <circle cx="21" cy="11.4" r="1" fill="#fff"/>
+    </symbol>
+    <symbol id="logo-tiktok" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="16" fill="#000"/>
+      <circle cx="16" cy="16" r="15.5" fill="none" stroke="#3a3a3a"/>
+      <path transform="translate(4 4)" d="M13 5v9.2a2.7 2.7 0 1 1-2.7-2.7M13 5c.3 2 1.6 3.4 3.6 3.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="brand">Narrativee</div>
+    <button class="btn" type="button">New campaign</button>
+    <nav class="nav" aria-label="Main">
+      <a href="#" aria-current="page">Home</a>
+      <a href="#">Studio</a>
+      <a href="#">Brand brain</a>
+      <a href="#">Integrations</a>
+    </nav>
+    <div>
+      <p class="recents-title">Recent campaigns</p>
+      <nav class="nav" aria-label="Recent campaigns">
+        <a href="#">Valentine's hand cream</a>
+        <a href="#">Winter lip balm</a>
+        <a href="#">Gift sets</a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <strong>Welcome back, Sam</strong>
+      <div class="topbar-end">
+        <span>Design mockup with sample data</span>
+        <span>42 credits</span>
+        <button class="btn btn-quiet" type="button">Upgrade now</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title"><span class="live-dot" aria-hidden="true"></span>Your strategist is working</h1>
+        <p>Checking your market every few hours. Last check 12 minutes ago.</p>
+
+        <form class="prompt" onsubmit="return false">
+          <div class="prompt-box">
+            <label for="prompt" class="sr-only">Tell your strategist what to focus on</label>
+            <input id="prompt" type="text" placeholder="Tell your strategist what to focus on">
+            <button class="btn" type="submit" aria-label="Send to your strategist">Send</button>
+          </div>
+          <div class="chips">
+            <button class="chip" type="button">Why this angle?</button>
+            <button class="chip" type="button">Make 3 more for Hand cream</button>
+            <button class="chip" type="button">What did competitors launch this week?</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-label="What is running" class="row-main">
+        <div class="needs-strip" role="region" aria-label="Needs you">
+          <div>
+            <p class="needs-title">Pick 1 of 3 angles for Valentine's hand cream</p>
+            <p class="needs-detail">Based on 18 customer quotes and 42 competitor ads. Takes about 2 minutes.</p>
+          </div>
+          <a class="btn" href="#">Review angles</a>
+        </div>
+
+        <article class="card" aria-labelledby="campaigns-title">
+          <div class="card-head">
+            <h2 id="campaigns-title">Campaigns</h2>
+            <a class="btn btn-quiet" href="#">View all 7</a>
+          </div>
+          <ul class="campaigns">
+            <li>
+              <a class="campaign-link" href="#">
+                <span>
+                  <span class="campaign-name">Valentine's hand cream</span><br>
+                  <span class="campaign-sub">Started 3 days ago</span>
+                </span>
+                <ol class="steps" aria-label="Progress: angles, step 2 of 4">
+                  <li class="done">Research</li>
+                  <li aria-current="step">Angles</li>
+                  <li>Ads</li>
+                  <li>Live</li>
+                </ol>
+                <span class="campaign-result waiting">Waiting for you</span>
+              </a>
+            </li>
+            <li>
+              <a class="campaign-link" href="#">
+                <span>
+                  <span class="campaign-name">Winter lip balm</span><br>
+                  <span class="campaign-sub">Started today</span>
+                </span>
+                <ol class="steps" aria-label="Progress: research, step 1 of 4">
+                  <li aria-current="step">Research</li>
+                  <li>Angles</li>
+                  <li>Ads</li>
+                  <li>Live</li>
+                </ol>
+                <span class="campaign-result">Reading competitor ads</span>
+              </a>
+            </li>
+            <li>
+              <a class="campaign-link" href="#">
+                <span>
+                  <span class="campaign-name">Gift sets</span><br>
+                  <span class="campaign-sub">Live for 4 days</span>
+                </span>
+                <ol class="steps" aria-label="Progress: live, step 4 of 4">
+                  <li class="done">Research</li>
+                  <li class="done">Angles</li>
+                  <li class="done">Ads</li>
+                  <li aria-current="step">Live</li>
+                </ol>
+                <span class="campaign-result good">Click rate +22% vs your best ad</span>
+              </a>
+            </li>
+          </ul>
+        </article>
+
+        <article class="card" aria-labelledby="timeline-title">
+          <div class="card-head">
+            <h2 id="timeline-title">Research timeline</h2>
+            <div class="chips" role="group" aria-label="Filter the timeline">
+              <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-filter="research" aria-pressed="false">Customers and trends</button>
+              <button class="chip" type="button" data-filter="competitors" aria-pressed="false">Competitors</button>
+            </div>
+          </div>
+
+          <div class="schedules">
+            <div class="schedule">
+              <span class="logo-stack" aria-hidden="true">
+                <svg class="logo logo-sm"><use href="#logo-trustpilot"/></svg>
+                <svg class="logo logo-sm"><use href="#logo-reddit"/></svg>
+                <svg class="logo logo-sm"><use href="#logo-instagram"/></svg>
+              </span>
+              <div><strong>Customer voice</strong><span>Every 10 hours, next in 8 hours</span></div>
+            </div>
+            <div class="schedule">
+              <span class="logo-stack" aria-hidden="true">
+                <svg class="logo logo-sm"><use href="#logo-meta"/></svg>
+                <svg class="logo logo-sm"><use href="#logo-tiktok"/></svg>
+                <svg class="logo logo-sm"><use href="#logo-trends"/></svg>
+              </span>
+              <div><strong>Market watch</strong><span>Every 5 hours, next in 4 hours</span></div>
+            </div>
+          </div>
+
+          <ol class="timeline" id="timeline" tabindex="0" aria-label="Research events, scrollable">
+            <li class="day">Today</li>
+
+            <li class="event" data-kind="competitors">
+              <time datetime="14:05">14:05</time>
+              <svg class="logo" role="img" aria-label="Meta Ad Library"><use href="#logo-meta"/></svg>
+              <div class="event-body">
+                <span class="event-source">Meta Ad Library</span>
+                <p class="event-title">Handsmith launched 2 new ads</p>
+                <p class="event-detail">Both lead with "no greasy feel". Saved for comparison.</p>
+                <div class="event-foot"><span class="pill">Competitor</span><span class="pill pill-used">Used in Valentine's hand cream</span></div>
+              </div>
+            </li>
+
+            <li class="event" data-kind="research">
+              <time datetime="13:10">13:10</time>
+              <svg class="logo" role="img" aria-label="Google Trends"><use href="#logo-trends"/></svg>
+              <div class="event-body">
+                <span class="event-source">Google Trends</span>
+                <p class="event-title">"Dry hands at work" is up 40%</p>
+                <p class="event-detail">Search interest over the last 30 days, strongest on weekdays.</p>
+                <div class="event-foot"><span class="pill">Trend</span><span class="pill pill-used">Used in Valentine's hand cream</span></div>
+              </div>
+            </li>
+
+            <li class="event" data-kind="research">
+              <time datetime="12:02">12:02</time>
+              <svg class="logo" role="img" aria-label="Trustpilot"><use href="#logo-trustpilot"/></svg>
+              <div class="event-body">
+                <span class="event-source">Trustpilot</span>
+                <p class="event-title">6 new reviews say dryness comes back after a week</p>
+                <p class="event-detail">Customers like the scent and the price, and ask for something longer lasting.</p>
+                <div class="event-foot"><span class="pill">Your reviews</span><span class="pill pill-used">Added to objections</span></div>
+              </div>
+            </li>
+
+            <li class="event" data-kind="research">
+              <time datetime="10:48">10:48</time>
+              <svg class="logo" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>
+              <div class="event-body">
+                <span class="event-source">Reddit</span>
+                <p class="event-title">6 threads about cracked hands at work</p>
+                <p class="event-detail">"Nothing lasts past lunch." Most replies recommend a thicker cream and complain about grease.</p>
+                <div class="event-foot"><span class="pill">Category</span><span class="pill pill-used">Added to pain points</span></div>
+              </div>
+            </li>
+
+            <li class="event" data-kind="research">
+              <time datetime="09:30">09:30</time>
+              <svg class="logo" role="img" aria-label="Instagram"><use href="#logo-instagram"/></svg>
+              <div class="event-body">
+                <span class="event-source">Instagram comments</span>
+                <p class="event-title">3 comments ask if the cream is greasy</p>
+                <p class="event-detail">On your latest post. Two come from people who already own it.</p>
+                <div class="event-foot"><span class="pill">Your audience</span><span class="pill pill-used">Added to objections</span></div>
+              </div>
+            </li>
+
+            <li class="event" data-kind="competitors">
+              <time datetime="08:15">08:15</time>
+              <svg class="logo" role="img" aria-label="TikTok"><use href="#logo-tiktok"/></svg>
+              <div class="event-body">
+                <span class="event-source">TikTok</span>
+                <p class="event-title">A Handsmith video passed 1.2M views</p>
+                <p class="event-detail">Hook: "Cracked hands? Watch this." It plays on the embarrassment of a handshake.</p>
+                <div class="event-foot"><span class="pill">Competitor</span><span class="pill pill-used">Hook idea saved</span></div>
+              </div>
+            </li>
+
+            <li class="day">Yesterday</li>
+
+            <li class="event" data-kind="competitors">
+              <time datetime="21:00">21:00</time>
+              <svg class="logo" role="img" aria-label="Meta Ad Library"><use href="#logo-meta"/></svg>
+              <div class="event-body">
+                <span class="event-source">Meta Ad Library</span>
+                <p class="event-title">Handsmith's 94-day ad is still live</p>
+                <p class="event-detail">The longest-running ad in your category, which usually means it converts.</p>
+                <div class="event-foot"><span class="pill">Competitor</span><span class="pill pill-used">Countered in 2 angles</span></div>
+              </div>
+            </li>
+          </ol>
+        </article>
+      </section>
+
+      <section aria-labelledby="campaign-title">
+        <div class="section-head">
+          <h2 id="campaign-title">Valentine's hand cream</h2>
+          <label class="picker">Campaign
+            <select>
+              <option>Valentine's hand cream</option>
+              <option>Winter lip balm</option>
+              <option>Gift sets</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <article class="card" aria-labelledby="buyers-title">
+            <div class="card-head">
+              <h2 id="buyers-title">What buyers say</h2>
+              <span class="tag">18 quotes</span>
+            </div>
+
+            <div class="insight-group">
+              <h3>Pain points</h3>
+              <ul>
+                <li class="insight top">
+                  <p class="insight-text">Hands crack by lunch <span class="pill pill-used">Biggest</span></p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>9 of 18</span>
+                  <p class="insight-quote">"Nothing lasts past lunch."</p>
+                  <span class="bar" style="--share: 50%"></span>
+                </li>
+                <li class="insight">
+                  <p class="insight-text">Greasy film on the keyboard</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Trustpilot"><use href="#logo-trustpilot"/></svg>6 of 18</span>
+                  <p class="insight-quote">"Great cream, but I can't type after."</p>
+                  <span class="bar" style="--share: 33%"></span>
+                </li>
+                <li class="insight more-insights" hidden>
+                  <p class="insight-text">Smell is too strong at work</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Instagram"><use href="#logo-instagram"/></svg>2 of 18</span>
+                  <p class="insight-quote">"My coworkers can smell it from my desk."</p>
+                  <span class="bar" style="--share: 11%"></span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="insight-group">
+              <h3>Desires</h3>
+              <ul>
+                <li class="insight">
+                  <p class="insight-text">Soft hands that still grip a phone</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>7 of 18</span>
+                  <p class="insight-quote">"I just want to hold my phone without it slipping."</p>
+                  <span class="bar" style="--share: 39%"></span>
+                </li>
+                <li class="insight">
+                  <p class="insight-text">A cream that works at the office sink</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Instagram"><use href="#logo-instagram"/></svg>4 of 18</span>
+                  <p class="insight-quote">"It has to take 20 seconds, no more."</p>
+                  <span class="bar" style="--share: 22%"></span>
+                </li>
+                <li class="insight more-insights" hidden>
+                  <p class="insight-text">Packaging nice enough to give</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Trustpilot"><use href="#logo-trustpilot"/></svg>3 of 18</span>
+                  <p class="insight-quote">"Looks good enough to wrap and hand over."</p>
+                  <span class="bar" style="--share: 17%"></span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="insight-group">
+              <h3>Objections</h3>
+              <ul>
+                <li class="insight">
+                  <p class="insight-text">Smells like a spa, not for me</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Instagram"><use href="#logo-instagram"/></svg>5 of 18</span>
+                  <p class="insight-quote">"It smells like my grandmother's bathroom."</p>
+                  <span class="bar" style="--share: 28%"></span>
+                </li>
+                <li class="insight">
+                  <p class="insight-text">Costs too much for a tube that lasts a week</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Trustpilot"><use href="#logo-trustpilot"/></svg>4 of 18</span>
+                  <p class="insight-quote">"Ten dollars for one week of cream?"</p>
+                  <span class="bar" style="--share: 22%"></span>
+                </li>
+                <li class="insight more-insights" hidden>
+                  <p class="insight-text">Doubt it works on very dry skin</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>3 of 18</span>
+                  <p class="insight-quote">"Mine is cracked and bleeding. Will it even help?"</p>
+                  <span class="bar" style="--share: 17%"></span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="insight-group">
+              <h3>Buying behavior</h3>
+              <ul>
+                <li class="insight">
+                  <p class="insight-text">Reads Trustpilot before buying</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Trustpilot"><use href="#logo-trustpilot"/></svg>8 of 18</span>
+                  <p class="insight-quote">"I check the reviews first, always."</p>
+                  <span class="bar" style="--share: 44%"></span>
+                </li>
+                <li class="insight">
+                  <p class="insight-text">Buys gift sets before Valentine's Day</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Instagram"><use href="#logo-instagram"/></svg>4 of 18</span>
+                  <p class="insight-quote">"Ordered two sets for my sisters last year."</p>
+                  <span class="bar" style="--share: 22%"></span>
+                </li>
+                <li class="insight more-insights" hidden>
+                  <p class="insight-text">Compares two competitors first</p>
+                  <span class="insight-side"><svg class="logo logo-sm" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>3 of 18</span>
+                  <p class="insight-quote">"I looked at three brands before picking."</p>
+                  <span class="bar" style="--share: 17%"></span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card-foot">
+              <p class="meta">Sources: Trustpilot, Reddit and Instagram comments.</p>
+              <button class="btn btn-quiet" type="button" data-toggle="more-insights" data-label-more="Show 4 more" data-label-less="Show fewer" aria-expanded="false">Show 4 more</button>
+            </div>
+          </article>
+
+          <article class="card" aria-labelledby="ideas-title">
+            <div class="card-head">
+              <h2 id="ideas-title">Ideas to test</h2>
+              <span class="tag">5 ideas</span>
+            </div>
+
+            <ul class="ideas">
+              <li class="idea">
+                <div class="idea-head"><span class="pill">Hook</span><span class="pill pill-used">Recommended</span></div>
+                <p class="idea-text">"Your hands should not need a lunch break"</p>
+                <p class="idea-from">From <svg class="logo logo-sm" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>Hands crack by lunch, 9 of 18 quotes</p>
+                <button class="btn btn-quiet" type="button">Make this ad</button>
+              </li>
+              <li class="idea">
+                <div class="idea-head"><span class="pill">UGC script</span></div>
+                <p class="idea-text">Office worker, 25 seconds. Shows the keyboard and says greasy was the dealbreaker.</p>
+                <p class="idea-from">From <svg class="logo logo-sm" role="img" aria-label="Trustpilot"><use href="#logo-trustpilot"/></svg>Greasy film on the keyboard, 6 of 18 quotes</p>
+                <button class="btn btn-quiet" type="button">Make this ad</button>
+              </li>
+              <li class="idea">
+                <div class="idea-head"><span class="pill">Counter ad</span></div>
+                <p class="idea-text">Answer Handsmith's 94-day ad with the same promise and no greasy feel.</p>
+                <p class="idea-from">From <svg class="logo logo-sm" role="img" aria-label="Meta Ad Library"><use href="#logo-meta"/></svg>A competitor ad live for 94 days, plus 6 greasy-feel quotes</p>
+                <button class="btn btn-quiet" type="button">Make this ad</button>
+              </li>
+              <li class="idea more-ideas" hidden>
+                <div class="idea-head"><span class="pill">Static ad</span></div>
+                <p class="idea-text">The gift for people who type all day</p>
+                <p class="idea-from">From <svg class="logo logo-sm" role="img" aria-label="Instagram"><use href="#logo-instagram"/></svg>Buys gift sets before Valentine's Day, 4 of 18 quotes</p>
+                <button class="btn btn-quiet" type="button">Make this ad</button>
+              </li>
+              <li class="idea more-ideas" hidden>
+                <div class="idea-head"><span class="pill">Hook</span></div>
+                <p class="idea-text">"Cracked by noon? Read this"</p>
+                <p class="idea-from">From <svg class="logo logo-sm" role="img" aria-label="Reddit"><use href="#logo-reddit"/></svg>Hands crack by lunch, 9 of 18 quotes</p>
+                <button class="btn btn-quiet" type="button">Make this ad</button>
+              </li>
+            </ul>
+
+            <div class="card-foot">
+              <p class="meta">Ranked by how many buyers raised the problem.</p>
+              <button class="btn btn-quiet" type="button" data-toggle="more-ideas" data-label-more="Show 2 more" data-label-less="Show fewer" aria-expanded="false">Show 2 more</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="recent-title">
+        <div class="section-head">
+          <h2 id="recent-title">Recent creations</h2>
+          <a class="btn btn-quiet" href="#">Open library</a>
+        </div>
+        <div class="tiles">
+          <article class="tile">
+            <div class="ad ad-cream" role="img" aria-label="Static ad: Cracked by noon, with a hand cream tube">
+              <span class="brand-line">Nordic Hands</span>
+              <span class="hook">Cracked by noon?</span>
+              <span class="product"></span>
+            </div>
+            <p class="tile-title">Problem first, static</p>
+            <p class="tile-meta"><span class="status-ok">Ready to review</span> 1080 by 1350</p>
+          </article>
+          <article class="tile">
+            <div class="ad ad-green" role="img" aria-label="Static ad: No greasy feel, with a hand cream tube">
+              <span class="brand-line">Nordic Hands</span>
+              <span class="hook">Soft hands. Zero grease.</span>
+              <span class="product"></span>
+            </div>
+            <p class="tile-title">Counter the competitor, static</p>
+            <p class="tile-meta"><span class="status-ok">Ready to review</span> 1080 by 1350</p>
+          </article>
+          <article class="tile">
+            <div class="ad ad-coral" role="img" aria-label="Static ad: A gift for someone who types all day">
+              <span class="brand-line">Nordic Hands</span>
+              <span class="hook">The gift for people who type all day</span>
+              <span class="product"></span>
+            </div>
+            <p class="tile-title">Valentine's gift, static</p>
+            <p class="tile-meta"><span>Draft</span> 1080 by 1350</p>
+          </article>
+          <article class="tile">
+            <div class="ad ad-ink" role="img" aria-label="Static ad: Hands should not need a lunch break">
+              <span class="brand-line">Nordic Hands</span>
+              <span class="hook">Your hands should not need a lunch break</span>
+              <span class="product"></span>
+            </div>
+            <p class="tile-title">Lunch break hook, static</p>
+            <p class="tile-meta"><span class="status-ok">Approved</span> 1080 by 1350</p>
+          </article>
+        </div>
+      </section>
+
+      <p class="note">Sample content for a made-up hand cream brand. Platform marks are simplified stand-ins. Nothing here is real data.</p>
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll("[data-filter]");
+    var events = document.querySelectorAll("#timeline .event");
+    function apply(filter) {
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.filter === filter)); });
+      events.forEach(function (e) { e.hidden = filter !== "all" && e.dataset.kind !== filter; });
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", function () { apply(b.dataset.filter); }); });
+
+    document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        document.querySelectorAll("." + btn.dataset.toggle).forEach(function (el) { el.hidden = isOpen; });
+        btn.setAttribute("aria-expanded", String(!isOpen));
+        btn.textContent = isOpen ? btn.dataset.labelMore : btn.dataset.labelLess;
+      });
+    });
+  })();
+</script>
+</body>
+</html>

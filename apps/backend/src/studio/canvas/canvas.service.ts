@@ -9,7 +9,7 @@ import {
   studioCanvas,
   studioProject,
 } from "../../auth/schema/schema";
-import { readAsset, removeAsset, uploadAsset } from "../../brand-brain/storage";
+import { readAsset, removeAsset, uploadAsset } from "../../Brand/brand-brain/storage";
 import {
   canvasSnapshotSchema,
   validateCanvasSnapshot,

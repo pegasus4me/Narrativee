@@ -2,8 +2,8 @@ import { and, desc, eq, isNull, inArray } from "drizzle-orm";
 import sharp from "sharp";
 import { db } from "../../auth/auth";
 import { brandBrainAsset } from "../../auth/schema/schema";
-import { loadBrandBrainContext } from "../../brand-brain/context";
-import { readAsset } from "../../brand-brain/storage";
+import { loadBrandBrainContext } from "../../Brand/brand-brain/context";
+import { readAsset } from "../../Brand/brand-brain/storage";
 import {
   findStudioProject,
   readStudioMessages,

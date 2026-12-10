@@ -60,9 +60,13 @@ export default function TargetSegmentsInput({
           "Describe a type of customer and what they need. A short sentence is enough.",
         )}
       </p>
-      <p id={`${id}-example`} className="text-sm text-muted-foreground">
-        {t("For example:")} <span className="text-foreground">“{example}”</span>
-      </p>
+      {/* Website suggestions already show what a good answer looks like. */}
+      {openSuggestions.length === 0 && (
+        <p id={`${id}-example`} className="text-sm text-muted-foreground">
+          {t("For example:")}{" "}
+          <span className="text-foreground">“{example}”</span>
+        </p>
+      )}
       {openSuggestions.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">
@@ -114,11 +118,11 @@ export default function TargetSegmentsInput({
           ))}
         </ul>
       )}
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:border-foreground">
+      <div className="flex items-center gap-2 rounded-xl border border-border bg-background dark:border-transparent dark:bg-[#1e1f23] px-3 focus-within:border-foreground dark:focus-within:border-zinc-600">
         <input
           id={id}
           aria-label={t("Who do you want to reach?")}
-          aria-describedby={`${id}-help ${id}-example ${id}-hint`}
+          aria-describedby={`${id}-help ${openSuggestions.length === 0 ? `${id}-example ` : ""}${id}-hint`}
           value={draft}
           onChange={(event) => onDraftChange(event.target.value)}
           onKeyDown={(event) => {

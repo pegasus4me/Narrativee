@@ -1,7 +1,22 @@
 import { campaignsPath } from "./api/brands";
+import { API_BASE_URL } from "./api-config";
+
+const MCP_AUTHORIZE_PARAMS = ["client_id", "redirect_uri", "response_type"];
+
+/**
+ * When Claude (or another MCP client) sent the user here to sign in, the API URL that
+ * finishes its OAuth request; null for an ordinary sign-in.
+ */
+export function mcpAuthorizeUrl(search: string): string | null {
+  const params = new URLSearchParams(search);
+  if (!MCP_AUTHORIZE_PARAMS.every((name) => params.has(name))) return null;
+  return `${API_BASE_URL}/api/auth/mcp/authorize?${params}`;
+}
 
 export function authDestination(): string {
   if (typeof window === "undefined") return "/workspace/onboarding";
+  const mcpAuthorize = mcpAuthorizeUrl(window.location.search);
+  if (mcpAuthorize) return mcpAuthorize;
   const params = new URLSearchParams(window.location.search);
   const next = params.get("next");
   if (next) {
@@ -49,8 +64,11 @@ export function authDestination(): string {
     : "/workspace/onboarding";
 }
 
+// Only an MCP sign-in has an absolute destination; it keeps its OAuth query when switching pages.
 export const authLink = (page: "signin" | "signup", destination: string) =>
-  `/auth/${page}?next=${encodeURIComponent(destination)}`;
+  /^https?:\/\//.test(destination)
+    ? `/auth/${page}${window.location.search}`
+    : `/auth/${page}?next=${encodeURIComponent(destination)}`;
 
 export function websiteSetupPath(value: string): string {
   const input = value.trim();

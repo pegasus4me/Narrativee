@@ -32,6 +32,9 @@ test(
       "../src/studio/harness/harness.routes"
     );
     const { verifyAuth } = await import("../src/middleware/auth");
+    const { queueAngleAds } = await import(
+      "../src/studio/harness/angle-ads.store"
+    );
     const { claimRun, assertActive, saveCheckpoint, finishRun } = await import(
       "../src/studio/harness/harness.store"
     );
@@ -284,17 +287,35 @@ test(
           visualDirection: "Texture",
           rationale: "Research",
           hypothesis: "Qualified clicks",
+          signals: [],
+          hookOptions: [
+            { text: "A routine", score: 5, reason: "Specific and in the buyers' words." },
+            { text: "Discover our product", score: 2, reason: "Only announces the product." },
+          ],
           sourceUrls: ["https://example.com/"],
         })),
       };
       await saveCheckpoint(run.id, resumed.token, resumed.run.checkpoint);
-      await finishRun(run.id, resumed.token, "awaiting_review");
-      for (const angleId of ["a", "b", "c"]) {
+      await finishRun(run.id, resumed.token, "completed");
+      // The brand's click on the test approved it, so every new angle starts approved.
+      const finished = await (await call(path, owner.cookie)).json();
+      assert.deepEqual(
+        Object.values(finished.run.decisions).map(
+          (decision) => (decision as { decision: string }).decision,
+        ),
+        ["approved", "approved", "approved"],
+      );
+      // Each approved angle gets an ad queued once; a second call queues nothing.
+      assert.deepEqual(await queueAngleAds(run.id), ["a", "b", "c"]);
+      assert.deepEqual(await queueAngleAds(run.id), []);
+      const queued = await (await call(path, owner.cookie)).json();
+      assert.deepEqual(queued.run.angleAds.a, { state: "queued" });
+      for (const angleId of ["b", "c"]) {
         const response = await call(`${path}/${run.id}/review`, owner.cookie, {
           method: "POST",
           body: JSON.stringify({
             angleId,
-            decision: angleId === "a" ? "approved" : "rejected",
+            decision: "rejected",
             feedback: "Keep the routine idea",
           }),
         });

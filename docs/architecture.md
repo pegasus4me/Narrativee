@@ -36,6 +36,7 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 
 | Prefix | Router | Source |
 | --- | --- | --- |
+| /.well-known | `mcpDiscoveryRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/admin | `adminRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/billing | `billingRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/brands | `brandBrainRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
@@ -44,12 +45,12 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | /api/meta | `metaRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/onboarding | `onboardingRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/public/ad-check | `adCheckRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
-| /api/public/pet-ads | `petAdGalleryRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/share | `shareRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/site-analyses | `analysisRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/studio/projects | `studioRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/usage | `usageRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | /api/waitlist | `waitlistRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
+| /mcp | `mcpRouter` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 
 ### HTTP routes
 
@@ -62,10 +63,14 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 
 | Task id | Schedule | Source |
 | --- | --- | --- |
-| `competitor-spying` | `0 6,18 * * *` | [apps/backend/src/trigger/competitor-spying.ts](../apps/backend/src/trigger/competitor-spying.ts) |
+| `angle-ads` | on demand | [apps/backend/src/trigger/angle-ads.ts](../apps/backend/src/trigger/angle-ads.ts) |
+| `brand-listening` | on demand | [apps/backend/src/trigger/brand-listening.ts](../apps/backend/src/trigger/brand-listening.ts) |
+| `competitor-spying` | on demand | [apps/backend/src/trigger/competitor-spying.ts](../apps/backend/src/trigger/competitor-spying.ts) |
 | `creative-harness` | on demand | [apps/backend/src/trigger/creative-harness.ts](../apps/backend/src/trigger/creative-harness.ts) |
+| `market-trends` | on demand | [apps/backend/src/trigger/market-trends.ts](../apps/backend/src/trigger/market-trends.ts) |
 | `meta-insights-sync` | `0 5 * * *` | [apps/backend/src/trigger/meta-insights-sync.ts](../apps/backend/src/trigger/meta-insights-sync.ts) |
-| `social-spying` | `0 7 * * *` | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
+| `social-spying` | on demand | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
+| `strategist-review` | on demand | [apps/backend/src/trigger/strategist-review.ts](../apps/backend/src/trigger/strategist-review.ts) |
 
 ### Database tables
 
@@ -80,21 +85,29 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | `brand_brain_asset` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_brain_item` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_competitor` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `brand_mention` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand_product` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `brand` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `competitor_ad` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `creative_ad_link` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `credit_bucket` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `discovery_message` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `market_trend` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `meta_ad_image_insight_daily` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `meta_ad_insight_daily` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `meta_connection` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `meta_oauth_state` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `oauth_access_token` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `oauth_application` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `oauth_consent` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `onboarding_profile` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `provider_call` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `session` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `site_analysis` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `social_find` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `strategist_message` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `strategist_proposal` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
+| `strategist_review` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `stripe_event` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `studio_asset` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
 | `studio_campaign` | [apps/backend/src/auth/schema/schema.ts](../apps/backend/src/auth/schema/schema.ts) |
@@ -113,14 +126,16 @@ apps/backend (Express 5, Render, Docker)  ──►  Postgres (Drizzle)
 | `BETTER_AUTH_URL` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `BILLING_ENABLED` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | `DATABASE_URL` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
+| `FRONTEND_URL` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `GOOGLE_CLIENT_ID` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `GOOGLE_CLIENT_SECRET` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `LOCAL_DATABASE_URL` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 | `NODE_ENV` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
-| `OPENAI_API_KEY` | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
+| `OPENAI_API_KEY` | [apps/backend/src/trigger/brand-listening.ts](../apps/backend/src/trigger/brand-listening.ts)<br>[apps/backend/src/trigger/market-trends.ts](../apps/backend/src/trigger/market-trends.ts)<br>[apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts)<br>[apps/backend/src/trigger/strategist-review.ts](../apps/backend/src/trigger/strategist-review.ts) |
 | `OPENAI_MODEL` | [apps/backend/src/trigger/social-spying.ts](../apps/backend/src/trigger/social-spying.ts) |
 | `PORT` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
 | `RENDER` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
-| `SCRAPECREATORS_API_KEY` | [apps/backend/src/trigger/competitor-spying.ts](../apps/backend/src/trigger/competitor-spying.ts) |
-| `STRIPE_SECRET_KEY` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
+| `TREG_TOKEN` | [apps/backend/src/trigger/brand-listening.ts](../apps/backend/src/trigger/brand-listening.ts)<br>[apps/backend/src/trigger/competitor-spying.ts](../apps/backend/src/trigger/competitor-spying.ts)<br>[apps/backend/src/trigger/market-trends.ts](../apps/backend/src/trigger/market-trends.ts) |
+| `TRUST_PROXY_HOPS` | [apps/backend/src/index.ts](../apps/backend/src/index.ts) |
+| `WEB_APP_URL` | [apps/backend/src/auth/auth.ts](../apps/backend/src/auth/auth.ts) |
 <!-- docs-sync:end -->

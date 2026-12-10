@@ -76,6 +76,17 @@ async function main() {
       "0041_competitor_spying.sql",
       "0042_social_spying.sql",
       "0043_ad_check_lead.sql",
+      "0044_trial_14_days.sql",
+      "0045_brand_listening.sql",
+      "0046_market_trends.sql",
+      "0047_strategist.sql",
+      "0048_angle_ads.sql",
+      "0049_competitor_ad_last_seen.sql",
+      "0050_strategist_chat.sql",
+      "0051_strategist_campaign_setup.sql",
+      "0051_creative_video.sql",
+      "0052_trial_twenty_dollars.sql",
+      "0053_mcp_oauth.sql",
     ]) {
       await connection.query(await readFile(`drizzle/${name}`, "utf8"));
     }

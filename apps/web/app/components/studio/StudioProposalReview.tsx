@@ -126,7 +126,7 @@ export default function StudioProposalReview({
       <p className="text-xs leading-5 text-muted-foreground">
         Creates {proposal.creatives.length}{" "}
         {proposal.creatives.length === 1 ? "PNG" : "PNGs"} on the canvas after
-        approval, with text included in the image. Atlas reviews each result and
+        approval, with text included in the image. Each result is reviewed and
         may request one correction. Generation, reviews, and corrections use
         credits.
       </p>

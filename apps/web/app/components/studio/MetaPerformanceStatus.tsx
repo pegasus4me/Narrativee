@@ -53,11 +53,11 @@ export default function MetaPerformanceStatus({
     : !status.configured
       ? "Meta connection is not configured."
       : connection?.expired
-        ? "Reconnect Meta in Integrations."
+        ? "Reconnect Meta in Connections."
         : !connected
-          ? "Connect Meta in Integrations."
+          ? "Connect Meta in Connections."
           : !connection?.adAccountId
-            ? "Choose an ad account in Integrations."
+            ? "Choose an ad account in Connections."
             : null;
 
   const tone =

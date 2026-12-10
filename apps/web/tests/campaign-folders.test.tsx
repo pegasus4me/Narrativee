@@ -48,7 +48,7 @@ test("campaign requests preserve the selected folder and support moving projects
   assert.match(requests[5]!.url, /\/studio\/projects\/project\/product$/);
 });
 
-test("campaign folders nest only their own projects, search children, and refresh after moves", async (t) => {
+test("the sidebar lists each campaign once, finds it by a round's title, and refreshes after changes", async (t) => {
   const document = getEnv().document;
   const window = document.defaultView!;
   const globals = {
@@ -149,16 +149,13 @@ test("campaign folders nest only their own projects, search children, and refres
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
-  let navigatedTo: string | undefined;
   const router = {
     bfcacheId: "campaign-test",
     back() {},
     forward() {},
     refresh() {},
     hmrRefresh() {},
-    push(path: string) {
-      navigatedTo = path;
-    },
+    push() {},
     replace() {},
     prefetch: async () => {},
   };
@@ -179,53 +176,35 @@ test("campaign folders nest only their own projects, search children, and refres
   }
   try {
     await render();
-    const folders = [...container.querySelectorAll("details")];
-    assert.equal(folders.length, 2);
-    assert.match(folders[0]!.textContent!, /Summer launch.*Beach ads/);
-    assert.doesNotMatch(folders[0]!.textContent!, /Snow ads|Existing project/);
-    assert.match(folders[1]!.textContent!, /Winter launch.*Snow ads/);
-    const startWorkflow = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Start workflow"]',
+    const rows = [...container.querySelectorAll("a")];
+    // One row per campaign, linking to its session; rounds are not listed and unfiled projects are hidden.
+    assert.deepEqual(
+      rows.map((row) => [row.textContent, row.getAttribute("href")]),
+      [
+        ["Summer launch", "/workspace/campaigns/summer"],
+        ["Winter launch", "/workspace/campaigns/winter"],
+      ],
     );
-    assert.ok(startWorkflow);
-    await act(async () => {
-      startWorkflow.click();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    assert.ok(container.querySelector('button[aria-label="Stop workflow"]'));
-    assert.ok(container.querySelector('[aria-label="Workflow active"]'));
-    const newCreative = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="New creative"]',
+    assert.equal(rows[0]!.getAttribute("aria-current"), "page");
+    assert.equal(container.querySelector("details"), null);
+    assert.equal(
+      container.querySelector('[aria-label="Workflow active"]'),
+      null,
     );
-    assert.ok(newCreative);
-    await act(async () => {
-      newCreative.click();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    assert.equal(navigatedTo, "/workspace/campaigns/summer/creatives/new-file");
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    assert.match(container.textContent!, /New creative/);
-    assert.doesNotMatch(
-      container.textContent!,
-      /Unfiled projects|Existing project/,
-    );
-    await render("beach");
-    assert.equal(container.querySelectorAll("details").length, 1);
-    assert.equal(container.querySelector("details")!.open, true);
-    assert.ok(
-      container.querySelector(
-        'a[href="/workspace/campaigns/summer/creatives/first"]',
-      ),
-    );
-    projects[0]!.campaignId = "winter";
+    projects[0]!.workflowEnabled = true;
     await act(async () =>
       window.dispatchEvent(new window.Event("studio-campaigns-changed")),
     );
-    assert.match(
-      container.querySelector("summary")!.textContent!,
-      /Winter launch/,
+    assert.ok(
+      container.querySelector(
+        'a[href="/workspace/campaigns/summer"] [aria-label="Workflow active"]',
+      ),
+    );
+    // A round's title still finds its campaign.
+    await render("snow");
+    assert.deepEqual(
+      [...container.querySelectorAll("a")].map((row) => row.textContent),
+      ["Winter launch"],
     );
     await render("nothing matches");
     assert.match(container.textContent!, /No campaigns found/);

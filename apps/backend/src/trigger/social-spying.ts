@@ -11,6 +11,10 @@ import {
 } from "../competitors";
 import { meteredOpenAI } from "../usage/openai";
 import { billable } from "../usage/operations";
+import {
+  SOCIAL_SPYING_HOURS_UTC,
+  hourlyCron,
+} from "../Brand/brand-listening/research-schedule";
 
 const PRODUCTS_FOR_CATEGORY = 5;
 const PRODUCT_DESCRIPTION_CHARS = 300;
@@ -33,7 +37,7 @@ async function brandProducts(
 /** Once a day: decodes the most-watched new TikToks of competitors and of each spying brand's category. */
 export const socialSpyingTask = schedules.task({
   id: "social-spying",
-  cron: "0 7 * * *",
+  cron: hourlyCron(SOCIAL_SPYING_HOURS_UTC),
   maxDuration: 1800,
   run: async () => {
     const reader = tregSocialReader();

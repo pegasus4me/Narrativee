@@ -12,7 +12,7 @@ import styles from "./pricing.module.css";
 export default function PricingContent() {
   const { t } = useLanguage();
   const trialMessage = t(
-    "We’re in beta. New accounts get 400 credits for a {days}-day free trial, cancel anytime.",
+    "We’re in beta. New accounts get $20 in credits and a free 30-minute strategist call during a {days}-day free trial, cancel anytime.",
   ).replace("{days}", String(trialDays));
 
   return (

@@ -177,6 +177,12 @@ export const createStudioProject = (
     body: JSON.stringify({ brandId, campaignId, title }),
   });
 
+export type {
+  CampaignProgress,
+  LatestRound,
+} from "../../../backend/src/studio/campaign-progress.types";
+import type { CampaignProgress } from "../../../backend/src/studio/campaign-progress.types";
+
 export interface StudioCampaign {
   context: CampaignContext;
   goal: CampaignGoal | null;
@@ -186,6 +192,8 @@ export interface StudioCampaign {
   /** Public read-only link token; null while the campaign is not shared. */
   shareToken?: string | null;
   createdAt: string;
+  /** Set by the campaign list; absent on a campaign just created. */
+  progress?: CampaignProgress;
 }
 
 export const listStudioCampaigns = (brandId: string, signal?: AbortSignal) =>
@@ -306,6 +314,8 @@ export interface StudioCreativeSummary {
   /** Meta ad text written with the image; null for uploads and older creatives. */
   adCopy?: CampaignAdCopy | null;
   isFavorite?: boolean;
+  /** The latest video animated from this creative, if any. */
+  videoAssetId?: string | null;
 }
 
 /** Adds or removes a creative from the user's favorites. */

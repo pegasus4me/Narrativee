@@ -5,21 +5,34 @@ import {
   type PaidPlan,
   type BillingInterval,
 } from "./catalog";
+import {
+  isHostedEnvironment,
+  priceSettingName,
+  stripeSetting,
+  stripeVariable,
+} from "./stripe-env";
 export function stripeClient() {
-  if (!process.env.STRIPE_SECRET_KEY)
+  const key = stripeSetting("SECRET_KEY");
+  if (!key)
     throw new AccessError(
       "BILLING_UNAVAILABLE",
       "Billing is not configured yet.",
       503,
     );
-  return new Stripe(process.env.STRIPE_SECRET_KEY, {
+  // A live key on a laptop would charge real cards from local tests.
+  if (!isHostedEnvironment() && !key.startsWith("sk_test_"))
+    throw new AccessError(
+      "BILLING_UNAVAILABLE",
+      `Local development needs a Stripe test key (sk_test_…) in ${stripeVariable("SECRET_KEY")}.`,
+      503,
+    );
+  return new Stripe(key, {
     maxNetworkRetries: 2,
     timeout: 20_000,
   });
 }
 export function priceId(plan: PaidPlan, interval: BillingInterval) {
-  const id =
-    process.env[`STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`];
+  const id = stripeSetting(priceSettingName(plan, interval));
   if (!id?.startsWith("price_"))
     throw new AccessError(
       "BILLING_UNAVAILABLE",
@@ -31,12 +44,7 @@ export function priceId(plan: PaidPlan, interval: BillingInterval) {
 export function planForPrice(id: string) {
   for (const plan of ["starter", "pro"] as const)
     for (const interval of ["monthly", "yearly"] as const)
-      if (
-        id ===
-        process.env[
-          `STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`
-        ]
-      )
+      if (id === stripeSetting(priceSettingName(plan, interval)))
         return { plan, interval };
   throw new Error("Unapproved Stripe price");
 }
@@ -62,7 +70,7 @@ export async function verifyPrices(stripe: Stripe) {
       products.set(plan, product);
     }
   if (products.get("starter") === products.get("pro"))
-    throw new Error("Starter and Pro must be separate products");
+    throw new Error("Autopilot and Pro must be separate products");
 }
 export const objectId = (value: string | { id: string } | null | undefined) =>
   typeof value === "string" ? value : value?.id;

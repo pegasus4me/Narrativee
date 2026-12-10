@@ -15,6 +15,9 @@ function ad(overrides: Partial<MetaAd>): MetaAd {
     thumbnailUrl: null,
     imageHashes: [],
     urlTags: "",
+    format: "image",
+    body: "",
+    headline: "",
     ...overrides,
   };
 }

@@ -191,7 +191,7 @@ export async function reviewAndRefineCampaignImage(
 
   say(
     "creator",
-    `Atlas, I'll make one targeted correction to **${creative.name}**, keeping the approved direction and unaffected elements.`,
+    `I'll make one targeted correction to **${creative.name}**, keeping the approved direction and unaffected elements.`,
   );
   try {
     const corrected = await dependencies.generate(

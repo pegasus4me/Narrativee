@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { ResearchActivity, ResearchAgent } from "@/lib/research-run";
+import type { ResearchActivity } from "@/lib/research-run";
 import { useLanguage } from "../../providers/language-context";
 import { formatTimeAgo } from "./research-format";
 
 const COLLAPSED_ITEMS = 6;
-/** Each agent's avatar, shared by the activity views. */
-export const AGENT_AVATARS: Readonly<Record<ResearchAgent, string>> = {
-  Atlas: "/agents/sage-strategist.svg",
-  Milo: "/agents/pixel-creative.svg",
-};
 
 /** What the agents did, newest first, in plain words. */
 export default function ActivityFeed({
@@ -37,13 +32,6 @@ export default function ActivityFeed({
       <ol className="m-0 list-none space-y-3 p-0">
         {visible.map((item, index) => (
           <li key={`${item.at}-${index}`} className="flex gap-2.5">
-            <img
-              src={AGENT_AVATARS[item.agent]}
-              alt={item.agent}
-              width={20}
-              height={20}
-              className="mt-0.5 size-5 shrink-0"
-            />
             <div className="min-w-0 flex-1">
               <p
                 className={`text-xs leading-5 ${item.isIssue ? "text-muted-foreground" : "text-foreground"}`}
@@ -56,7 +44,7 @@ export default function ActivityFeed({
                 )}
               </p>
               <p className="text-[11px] text-muted-foreground">
-                {item.agent} · {formatTimeAgo(item.at, now, language)}
+                {formatTimeAgo(item.at, now, language)}
               </p>
             </div>
           </li>

@@ -1,5 +1,19 @@
+import { MISSING_BELIEF_IDS } from "./creative-strategy-sop";
+import type { BrandVoice } from "../../Brand/brand-listening/brand-voice";
+import type { MarketTrendBrief } from "../../market-trends/market-trends.store";
+import type { AccountHistory } from "../../meta/account-history";
+import type { PreviousRound } from "./angle-results";
+import type { ProductResearch } from "../../product-research";
+import { angleSignalSchema, MAX_ANGLE_SIGNALS } from "./angle-signals";
+import { STATIC_AD_FORMAT_IDS } from "./ad-formats";
+import {
+  hookOptionSchema,
+  MAX_HOOK_OPTIONS,
+  MIN_HOOK_OPTIONS,
+} from "./angle-hooks";
 import type { SocialInsightBrief } from "../../competitors/social-spying";
 import { z } from "zod";
+import type { AudienceInsight } from "./audience-insights";
 import type {
   ResponseInputItem,
   ResponseOutputItem,
@@ -21,21 +35,35 @@ export const angleSchema = z
   .object({
     id: z.string().min(1).max(60),
     family: z.enum(ANGLE_FAMILIES),
+    /** The static ad format that delivers this angle; angles from before formats were chosen have none. */
+    format: z.enum(STATIC_AD_FORMAT_IDS),
+    /** The doubt this angle removes for its buyer; it picks the ad type and so the format. */
+    missingBelief: z.enum(MISSING_BELIEF_IDS),
     title: z.string().min(1).max(150),
     audience: z.string().min(1).max(600),
     problem: z.string().min(1).max(1000),
     message: z.string().min(1).max(1000),
+    /** The hook the ad uses: the best-scored of hookOptions. */
     hook: z.string().min(1).max(500),
+    /** Every hook considered for the angle, with its score and why; the runners-up feed the next round. */
+    hookOptions: z
+      .array(hookOptionSchema)
+      .min(MIN_HOOK_OPTIONS)
+      .max(MAX_HOOK_OPTIONS),
     visualDirection: z.string().min(1).max(1500),
     rationale: z.string().min(1).max(1500),
     hypothesis: z.string().min(1).max(1000),
     sourceUrls: z.array(z.string().min(1).max(2048)).min(1).max(6),
+    /** The customer themes and rising searches the angle answers; runs before signals existed have none. */
+    signals: z.array(angleSignalSchema).max(MAX_ANGLE_SIGNALS),
   })
   .strict();
+/** The strategist decides how many angles the evidence supports; each becomes one ad. */
+export const MIN_ANGLES = 1;
 export const proposalsSchema = z
   .object({
     summary: z.string().min(1).max(2000),
-    angles: z.array(angleSchema).min(3).max(5),
+    angles: z.array(angleSchema).min(MIN_ANGLES),
   })
   .strict();
 export type Proposals = z.infer<typeof proposalsSchema>;
@@ -270,6 +298,12 @@ export type HarnessState = {
   competitorAds?: CompetitorAd[];
   adRanking?: CompetitorAdRanking;
   adAnalytics?: AdAnalytics;
+  /** What buyers say on Trustpilot, Amazon, Reddit and TikTok, read once before the lead starts. */
+  productResearch?: ProductResearch;
+  /** The brand's last year of Meta ads, read once before the lead starts; null when there was nothing to read. */
+  accountHistory?: AccountHistory | null;
+  /** Pains, desires, objections and triggers read from customers and searches, before the angles. */
+  audienceInsights?: AudienceInsight[];
   competitiveAnalysis?: CompetitiveAnalysis;
   competitiveCoverage?: CompetitiveCoverage;
   creativeDraft?: Proposals;
@@ -310,6 +344,18 @@ export type HarnessContext = {
   competitors?: readonly SavedCompetitor[];
   /** Decoded viral TikToks from social spying; the worker reloads them on every execution. */
   socialInsights?: readonly SocialInsightBrief[];
+  /** What the brand's own customers say, from brand listening; the worker reloads it on every execution. */
+  brandVoice?: BrandVoice;
+  /** Searches rising in the brand's category on Google, from market trends; the worker reloads them on every execution. */
+  marketTrends?: readonly MarketTrendBrief[];
+  /** Reviews and comments read for this product at the start of the run; set by the engine from its state. */
+  productResearch?: ProductResearch;
+  /** What the brand's own Meta ads returned: baseline, winners, losers; set by the engine from its state. */
+  accountHistory?: AccountHistory;
+  /** The campaign's earlier rounds with each angle's Meta verdict, newest first; the worker reloads them on every execution. */
+  previousRounds?: readonly PreviousRound[];
+  /** Ads monitoring already stored, keyed by Meta page ID; research reads a page itself only when it has none. */
+  storedCompetitorAds?: Readonly<Record<string, readonly ResearchAd[]>>;
   priorResearch: unknown;
   leadModel: string;
   creativeModel: string;

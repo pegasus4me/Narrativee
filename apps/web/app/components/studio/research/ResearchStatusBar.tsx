@@ -105,7 +105,6 @@ export default function ResearchStatusBar({
           aria-live="polite"
           className="flex min-w-0 items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm"
         >
-          <span className="shrink-0 font-medium">{currentActivity.agent}:</span>
           <span className="truncate text-muted-foreground">
             {t(currentActivity.title)}
             {currentActivity.detail && ` ${currentActivity.detail}`}

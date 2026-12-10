@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Folder, FolderOpen } from "lucide-react";
 import {
   listStudioCampaigns,
   listStudioProjects,
@@ -12,11 +11,8 @@ import {
 } from "@/lib/api/studio";
 import { sortByRecentActivity } from "@/lib/sort-by-recent-activity";
 import { useLanguage } from "../providers/language-context";
-import CampaignWorkflowControl from "./CampaignWorkflowControl";
-import { LoaderCircle } from "lucide-react";
-import CampaignNewCreativeButton from "./CampaignNewCreativeButton";
-import CampaignPlatformLogo from "./CampaignPlatformLogo";
 
+/** The brand's campaigns in the sidebar, one row each, most recent first; a campaign's rounds live on its page. */
 export default function CampaignFolders({
   brandId,
   query,
@@ -91,104 +87,45 @@ export default function CampaignFolders({
     );
 
   const search = query.trim().toLowerCase();
-  const visibleGroups = campaigns.filter(
-    (group) =>
-      group.title.toLowerCase().includes(search) ||
+  const visible = campaigns.filter(
+    (campaign) =>
+      campaign.title.toLowerCase().includes(search) ||
       projects.some(
         (project) =>
-          project.campaignId === group.id &&
+          project.campaignId === campaign.id &&
           project.title.toLowerCase().includes(search),
       ),
   );
 
   return (
-    <div className="sidebar-copy mx-2 space-y-1 ">
-      {visibleGroups.map((group) => {
-        const children = projects.filter(
-          (project) => project.campaignId === group.id,
+    <div className="sidebar-copy mx-2 space-y-0.5">
+      {visible.map((campaign) => {
+        const rounds = projects.filter(
+          (project) => project.campaignId === campaign.id,
         );
-        const active = pathname === `/workspace/campaigns/${group.id}`;
+        const href = `/workspace/campaigns/${campaign.id}`;
+        const isActive = pathname === href || pathname.startsWith(`${href}/`);
         return (
-          <details
-            key={`${group.id}:${search}`}
-            open={search ? true : undefined}
-            className="group/folder"
+          <Link
+            key={campaign.id}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            title={campaign.title}
+            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-2 hover:bg-hover-2 ${isActive ? "bg-hover-2 text-ink" : ""}`}
           >
-            <summary
-              className={`flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 pr-11 text-sm text-ink-2 hover:bg-hover-2 ${active ? "bg-hover-2" : ""}`}
-            >
-              <ChevronRight
-                size={13}
-                className="shrink-0 transition-transform group-open/folder:rotate-90"
+            <span className="min-w-0 flex-1 truncate">{campaign.title}</span>
+            {rounds.some((project) => project.workflowEnabled) && (
+              <span
+                role="status"
+                aria-label={t("Workflow active")}
+                title={t("Workflow active")}
+                className="size-1.5 shrink-0 rounded-full bg-[#FF00C8]"
               />
-              {active ? (
-                <FolderOpen size={16} className="shrink-0" />
-              ) : (
-                <Folder size={16} className="shrink-0" />
-              )}
-              <Link
-                href={`/workspace/campaigns/${group.id}`}
-                className="min-w-0 flex-1 truncate font-medium"
-                title={group.title}
-              >
-                {group.title}
-              </Link>
-              <CampaignPlatformLogo platforms={group.context?.platforms} />
-              {children.some((project) => project.workflowEnabled) && (
-                <span
-                  role="status"
-                  aria-label={t("Workflow active")}
-                  title={t("Workflow active")}
-                >
-                  <LoaderCircle
-                    size={14}
-                    aria-hidden="true"
-                    className="animate-spin text-emerald-700"
-                  />
-                </span>
-              )}
-              <span className="text-xs text-ink-3">{children.length}</span>
-            </summary>
-            <div className="ml-7 border-l border-line pl-2">
-              {children
-                .filter(
-                  (project) =>
-                    !search ||
-                    group.title.toLowerCase().includes(search) ||
-                    project.title.toLowerCase().includes(search),
-                )
-                .map((project) => (
-                  <div key={project.id} className="flex items-center gap-1">
-                    <Link
-                      href={`/workspace/campaigns/${group.id}/creatives/${project.id}`}
-                      className="min-w-0 flex-1 truncate rounded-md px-2 py-2 text-sm text-ink-2 hover:bg-hover-2"
-                      title={project.title}
-                    >
-                      {project.title}
-                    </Link>
-                    {project.kind !== "discovery" && (
-                      <CampaignWorkflowControl
-                        projectId={project.id}
-                        enabled={project.workflowEnabled}
-                        compact
-                      />
-                    )}
-                  </div>
-                ))}
-              {children.length === 0 && (
-                <p className="px-2 py-2 text-xs text-ink-3">
-                  {t("No projects yet")}
-                </p>
-              )}
-              <CampaignNewCreativeButton
-                brandId={brandId}
-                campaignId={group.id}
-              />
-            </div>
-          </details>
+            )}
+          </Link>
         );
       })}
-      {visibleGroups.length === 0 && (
+      {visible.length === 0 && (
         <p className="px-4 py-2 text-xs text-ink-3">
           {t(search ? "No campaigns found" : "No campaigns yet")}
         </p>

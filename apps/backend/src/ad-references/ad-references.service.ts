@@ -1,9 +1,15 @@
 import { z } from "zod";
+import { callTreg } from "../treg/treg-call";
 import { searchMetaAds } from "./meta-ads.service";
 import { AdReferenceError, type AdReference } from "./ad-references.types";
 export { AdReferenceError, type AdReference } from "./ad-references.types";
 
 const MAX_COUNTRIES = 25;
+// ScrapeCreators' Ad Library endpoints, reached only through treg.
+const COMPANY_ADS_ENDPOINT = "scrapecreators.x.v1-facebook-adlibrary-company-ads";
+const SEARCH_ADS_ENDPOINT = "scrapecreators.x.v1-facebook-adlibrary-search-ads";
+// About $0.002 per call; the cap stops a repriced provider from charging more.
+const MAX_CALL_COST_USD = 0.01;
 
 export function metaMediaUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -42,8 +48,14 @@ const adSchema = z.object({
   start_date_string: z.string().nullish(),
   end_date_string: z.string().nullish(),
   publisher_platform: z.array(z.string()).nullish(),
+  collation_count: z.number().int().positive().nullish(),
   snapshot: z
     .object({
+      display_format: z.string().nullish(),
+      link_url: z.string().nullish(),
+      cta_text: z.string().nullish(),
+      byline: z.unknown().optional(),
+      branded_content: z.unknown().optional(),
       body: z.object({ text: z.string().nullish() }).nullish(),
       images: z.array(mediaSchema).nullish(),
       videos: z.array(mediaSchema).nullish(),
@@ -101,6 +113,11 @@ function normalizeScrapeCreatorsAd(raw: unknown): AdReference | null {
     platforms: (ad.publisher_platform ?? []).map((platform) =>
       platform.toUpperCase(),
     ),
+    copies: ad.collation_count ?? 1,
+    format: ad.snapshot?.display_format ?? null,
+    landingUrl: ad.snapshot?.link_url ?? null,
+    cta: ad.snapshot?.cta_text ?? null,
+    isPartnership: Boolean(ad.snapshot?.byline || ad.snapshot?.branded_content),
   };
 }
 
@@ -120,43 +137,40 @@ export function normalizeCompanyAds(value: unknown): AdReference[] {
 }
 
 /**
- * Reads one Meta page's active ads through ScrapeCreators, which, unlike Meta's own API,
- * also covers ads shown outside the EU.
+ * Reads one Meta page's active ads (ScrapeCreators through treg), which, unlike Meta's own
+ * API, also covers ads shown outside the EU.
  * shortcut: first result page only (about 30 ads); follow the cursor if prolific advertisers' launches go missing.
  */
 export async function searchCompanyAds(
   pageId: string,
-  apiKey: string,
+  tregToken: string,
 ): Promise<AdReference[]> {
-  return (await searchCompanyAdsPage(pageId, apiKey)).items;
+  return (await searchCompanyAdsPage(pageId, tregToken)).items;
 }
 
-/** One result page of a Meta page's active ads, with the cursor to the next page when there is one. */
+/** One result page of a Meta page's active ads, in impression order, with the next cursor. */
 export async function searchCompanyAdsPage(
   pageId: string,
-  apiKey: string,
+  tregToken: string,
   options: { readonly country?: string; readonly cursor?: string } = {},
 ): Promise<{ items: AdReference[]; cursor: string | null }> {
-  const url = new URL(
-    "https://api.scrapecreators.com/v1/facebook/adLibrary/company/ads",
-  );
-  url.search = new URLSearchParams({
+  const query = {
     pageId,
     country: options.country ?? "ALL",
     status: "ACTIVE",
     ...(options.cursor ? { cursor: options.cursor } : {}),
-  }).toString();
-  const response = await fetch(url, {
-    headers: { "x-api-key": apiKey },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!response.ok)
-    throw new AdReferenceError(
-      response.status === 429 ? 429 : 502,
-      `The ad library could not read page ${pageId} (HTTP ${response.status}).`,
-    );
+  };
+  let raw: unknown;
   try {
-    const data = companyResultsSchema.parse(await response.json());
+    raw = await callTreg(tregToken, COMPANY_ADS_ENDPOINT, { query }, MAX_CALL_COST_USD);
+  } catch (cause) {
+    throw new AdReferenceError(
+      502,
+      `The ad library could not read page ${pageId} (${cause instanceof Error ? cause.message : "unknown error"}).`,
+    );
+  }
+  try {
+    const data = companyResultsSchema.parse(raw);
     return { items: uniqueAds(data.results), cursor: data.cursor || null };
   } catch {
     throw new AdReferenceError(
@@ -221,7 +235,7 @@ export async function searchAdReferences(
 ) {
   const input: SearchInput = adSearchSchema.parse(rawInput);
   const token = process.env.META_ACCESS_TOKEN || process.env.META_ACCEESS_TOKEN;
-  const key = process.env.SCRAPECREATORS_API_KEY || "";
+  const tregToken = process.env.TREG_TOKEN || "";
   if (
     !token &&
     (input.mediaType !== "ALL" ||
@@ -235,12 +249,12 @@ export async function searchAdReferences(
       503,
       "Advanced filters require Meta Ad Library API access.",
     );
-  if (!token && !key)
+  if (!token && !tregToken)
     throw new AdReferenceError(
       503,
       "The ad library is temporarily unavailable.",
     );
-  const cacheKey = JSON.stringify([token ? "meta" : "scrapecreators", input]);
+  const cacheKey = JSON.stringify([token ? "meta" : "treg", input]);
   const cached = cachedSearches.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.result;
   if (token) {
@@ -250,30 +264,32 @@ export async function searchAdReferences(
     cachedSearches.set(cacheKey, { result, expires: Date.now() + 300000 });
     return result;
   }
-  const response = await fetch(
-    "https://api.scrapecreators.com/v1/facebook/adLibrary/search/ads",
-    {
-      method: "POST",
-      headers: { "x-api-key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: input.query,
-        country: input.country,
-        ...(input.cursor ? { cursor: input.cursor } : {}),
-        status: "ACTIVE",
-        media_type: input.mediaType,
-        sort_by: "relevancy_monthly_grouped",
-      }),
-      signal: AbortSignal.timeout(30000),
-    },
-  );
-  if (!response.ok)
+  let raw: unknown;
+  try {
+    raw = await callTreg(
+      tregToken,
+      SEARCH_ADS_ENDPOINT,
+      {
+        query: {
+          query: input.query,
+          country: input.country,
+          status: "ACTIVE",
+          media_type: input.mediaType,
+          sort_by: "relevancy_monthly_grouped",
+          ...(input.cursor ? { cursor: input.cursor } : {}),
+        },
+      },
+      MAX_CALL_COST_USD,
+    );
+  } catch {
     throw new AdReferenceError(
-      response.status === 429 ? 429 : 502,
+      502,
       "The ad library could not complete your search. Please retry shortly.",
     );
+  }
   let result: ReturnType<typeof normalizeAdSearch>;
   try {
-    result = normalizeAdSearch(await response.json());
+    result = normalizeAdSearch(raw);
   } catch {
     throw new AdReferenceError(
       502,

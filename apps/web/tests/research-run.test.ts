@@ -115,10 +115,10 @@ test("activity hides bookkeeping, collapses repeats and puts the newest first", 
     }),
   );
   assert.deepEqual(
-    items.map(({ agent, title, detail }) => [agent, title, detail]),
+    items.map(({ title, detail }) => [title, detail]),
     [
-      ["Milo", "Developing angle proposals", null],
-      ["Atlas", "Searched the web", "shake repas"],
+      ["Developing angle proposals", null],
+      ["Searched the web", "shake repas"],
     ],
   );
 });

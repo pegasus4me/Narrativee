@@ -2,7 +2,7 @@
 
 import { Check, CircleAlert, LoaderCircle } from "lucide-react";
 import type { AgentActivity } from "@/lib/api/studio";
-import { AgentAvatar, studioAgents } from "./StudioAgentPanel";
+import { studioAgents } from "./StudioAgentPanel";
 
 export default function StudioAgentActivity({
   activity,
@@ -23,8 +23,7 @@ export default function StudioAgentActivity({
           const agent = studioAgents.find(({ id }) => id === item.agent);
           return (
             <div key={item.agent} className="flex items-center gap-2 text-xs">
-              <AgentAvatar color={agent?.color ?? "#efaacb"} size={20} />
-              <span className="font-medium">{agent?.name}</span>
+              <span className="font-medium">{agent?.role}</span>
               <span className="min-w-0 flex-1 text-muted-foreground">
                 {item.text}
               </span>

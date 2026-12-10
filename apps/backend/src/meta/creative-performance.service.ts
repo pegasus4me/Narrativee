@@ -43,7 +43,8 @@ export async function connectedMeta(brandId: string) {
   };
 }
 
-async function connectedAdAccount(brandId: string) {
+/** The brand's live Meta token and chosen ad account, failing with 409 when either is missing. */
+export async function connectedAdAccount(brandId: string) {
   const { connection, token } = await connectedMeta(brandId);
   if (!connection.adAccountId)
     throw new MetaError(409, "Choose a Meta ad account first.");

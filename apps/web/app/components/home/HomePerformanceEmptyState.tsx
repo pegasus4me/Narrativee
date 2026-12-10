@@ -6,7 +6,7 @@ import type { MetaConnectionState } from "./use-meta-connection-state";
 interface EmptyStateCopy {
   readonly title: string;
   readonly body: string;
-  /** Label of the button that leads to Integrations; none when there is nothing to do. */
+  /** Label of the button that leads to Connections; none when there is nothing to do. */
   readonly action?: string;
 }
 

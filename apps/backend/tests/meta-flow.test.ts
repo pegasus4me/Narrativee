@@ -167,9 +167,10 @@ test(
         ).status,
         403,
       );
-      async function start() {
+      async function start(returnTo?: "onboarding") {
         const response = await call(`${path}/connect`, owner.cookie, {
           method: "POST",
+          ...(returnTo && { body: JSON.stringify({ returnTo }) }),
         });
         assert.equal(response.status, 200);
         assert.match(response.headers.get("set-cookie")!, /HttpOnly/);
@@ -251,6 +252,16 @@ test(
         pending.cookie,
       );
       assert.match(cancelled.headers.get("location")!, /meta=cancelled/);
+      assert.match(cancelled.headers.get("location")!, /\/workspace\/integrations\?/);
+      pending = await start("onboarding");
+      const fromOnboarding = await call(
+        `/meta/callback?${new URLSearchParams({ state: pending.state, error: "access_denied" })}`,
+        pending.cookie,
+      );
+      assert.match(
+        fromOnboarding.headers.get("location")!,
+        /\/workspace\/onboarding\?.*meta=cancelled/,
+      );
       assert.equal(
         (await database.query("SELECT ad_account_id FROM meta_connection"))
           .rows[0].ad_account_id,

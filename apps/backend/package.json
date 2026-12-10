@@ -30,6 +30,7 @@
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1144.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@trigger.dev/sdk": "4.7.5",
     "better-auth": "^1.6.33",
     "braintrust": "3.39.0",

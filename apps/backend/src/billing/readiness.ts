@@ -1,9 +1,10 @@
 import { rateFor } from "../usage/model-rates";
 import { stripeClient, verifyPrices } from "./stripe";
+import { stripeSetting, stripeVariable } from "./stripe-env";
 export async function verifyBillingConfiguration() {
   for (const name of [
-    "STRIPE_WEBHOOK_SECRET",
-    "STRIPE_PORTAL_CONFIGURATION_ID",
+    stripeVariable("WEBHOOK_SECRET"),
+    stripeVariable("PORTAL_CONFIGURATION_ID"),
     "WEB_APP_URL",
     "BILLING_TEST_VERIFIED_AT",
     "AI_COST_CHECKS_VERIFIED_AT",
@@ -29,7 +30,7 @@ export async function verifyBillingConfiguration() {
   const stripe = stripeClient();
   await verifyPrices(stripe);
   const config = await stripe.billingPortal.configurations.retrieve(
-    process.env.STRIPE_PORTAL_CONFIGURATION_ID!,
+    stripeSetting("PORTAL_CONFIGURATION_ID")!,
   );
   if (
     !config.active ||

@@ -1,9 +1,9 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import CampaignWorkspace from "@/app/components/studio/CampaignWorkspace";
+import { CampaignSession } from "@/app/components/campaign-session";
 
 export default function CampaignPage() {
   const { campaignId } = useParams<{ campaignId: string }>();
-  return <CampaignWorkspace campaignId={campaignId} />;
+  return <CampaignSession campaignId={campaignId} />;
 }

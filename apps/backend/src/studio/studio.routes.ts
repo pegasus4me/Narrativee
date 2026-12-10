@@ -1,4 +1,5 @@
 import { campaignContextSchema } from "./campaign-context";
+import { latestRoundOf } from "./harness/angle-results.service";
 import { campaignGoalIds } from "./campaign-goal";
 import { billingError, AccessError } from "../billing/catalog";
 import { Router, type Response } from "express";
@@ -24,10 +25,11 @@ import {
   endStudioProjectDeletion,
   runCreatorRequest,
 } from "./creator.service";
-import { BoardResearchUnavailableError } from "../brand-board/research";
+import { BoardResearchUnavailableError } from "../Brand/brand-board/research";
 import { JevConfigurationError, JevRequestError } from "./identity.judgment";
 import { agentErrorCode, agentFailureMessage } from "./agent-errors";
 import { canvasRouter } from "./canvas/canvas.routes";
+import { videoRouter } from "./video";
 import { harnessRouter } from "./harness/harness.routes";
 import { adReferencesRouter } from "../ad-references/ad-references.routes";
 import { CampaignError } from "./campaign/campaign.service";
@@ -109,6 +111,7 @@ export function createStudioRouter(generate?: StudioReply) {
   });
 
   router.use(canvasRouter);
+  router.use(videoRouter);
   router.use(adReferencesRouter);
   router.use(harnessRouter);
 
@@ -267,8 +270,23 @@ export function createStudioRouter(generate?: StudioReply) {
         response.status(404).json({ error: "Brand not found" });
         return;
       }
+      // Home shows each campaign's live step and verdicts; a brand has few campaigns.
+      const withRounds = await Promise.all(
+        campaigns.map(async (campaign) => ({
+          ...campaign,
+          progress: {
+            ...campaign.progress,
+            latestRound: await latestRoundOf(campaign.id).catch(
+              (error: unknown) => {
+                console.error("Latest round unavailable", campaign.id, error);
+                return null;
+              },
+            ),
+          },
+        })),
+      );
       response.setHeader("Cache-Control", "no-store");
-      response.json(campaigns);
+      response.json(withRounds);
     } catch (error) {
       console.error("Could not list campaigns:", error);
       response.status(500).json({ error: "Could not load campaigns" });
@@ -662,7 +680,7 @@ export function createStudioRouter(generate?: StudioReply) {
         ) {
           response
             .status(400)
-            .json({ error: "Image and video models belong to Milo" });
+            .json({ error: "Image and video models belong to the ad writer" });
           return;
         }
         const catalog = await listAgentModels();

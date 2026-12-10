@@ -295,7 +295,7 @@ export async function runCampaignRequest(
       if (describePlan(plan))
         discussion.say(
           "creator",
-          `Atlas, here's ${attempt ? "the revised" : "the proposed"} composition for review.\n\n${describePlan(plan)}`,
+          `Here's ${attempt ? "the revised" : "the proposed"} composition for review.\n\n${describePlan(plan)}`,
         );
       emit(
         agentActivity("creator", "complete", "Composition ready for review"),
@@ -330,7 +330,7 @@ export async function runCampaignRequest(
         );
         discussion.say(
           "brand",
-          "Milo, the plan passes the supplied brand rules, grounding and specificity checks. It's ready for the team to review and approve.",
+          "The plan passes the supplied brand rules, grounding and specificity checks. It's ready for the team to review and approve.",
         );
         break;
       }
@@ -360,7 +360,7 @@ export async function runCampaignRequest(
       emit({ type: "stage", text: "Refining brand fit and composition" });
       discussion.say(
         "brand",
-        `Milo, please refine this direction.\n\n${feedback(issues)}`,
+        `Please refine this direction.\n\n${feedback(issues)}`,
       );
       emit(
         agentActivity(
@@ -394,7 +394,7 @@ export async function runCampaignRequest(
             `### Proposed direction: ${creative.name}\n${creative.concept}\n\n- **Output:** ${campaignOutputLabel(outputs[index]!)}.\n- **Copy:** ${creative.copy.length ? creative.copy.join(" / ") : "No text"}.\n- **Art direction:** ${creative.imagePrompt}${creative.references?.length ? `\n- **References used:** ${creative.references.map((use) => `${context.references.find(({ id }) => id === use.id)?.caption} (${use.role}): ${use.instruction}`).join("; ")}.` : ""}${creative.unusedReferences?.length ? `\n- **References left out:** ${creative.unusedReferences.map((use) => `${context.references.find(({ id }) => id === use.id)?.caption}: ${use.reason}`).join("; ")}.` : ""}`,
         )
         .join("\n\n");
-      const content = `${directions}\n\nApprove to generate ${outputs.length} complete ${outputs.length === 1 ? "creative image" : "creative images"}. Atlas will inspect each finished image. A major defect can trigger one targeted image correction; reviews and corrections use credits. Each output will be one PNG on the canvas; text and graphics are part of the image. Nothing has been added to the canvas.`;
+      const content = `${directions}\n\nApprove to generate ${outputs.length} complete ${outputs.length === 1 ? "creative image" : "creative images"}. Each finished image will be inspected. A major defect can trigger one targeted image correction; reviews and corrections use credits. Each output will be one PNG on the canvas; text and graphics are part of the image. Nothing has been added to the canvas.`;
       emit({ type: "reply_agent", agent: "creator" });
       emit({ type: "delta", text: content });
       emit(
@@ -449,7 +449,7 @@ export async function runCampaignRequest(
       );
       emit({
         type: "stage",
-        text: `Atlas is inspecting the finished image: ${creative.name}`,
+        text: `Inspecting the finished image: ${creative.name}`,
       });
       emit(
         agentActivity(

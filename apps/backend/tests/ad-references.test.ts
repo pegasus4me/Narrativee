@@ -105,22 +105,22 @@ test("rejects unsafe remote media and invalid search inputs", () => {
   );
 });
 
-test("search sends credentials only to the provider, caches identical requests and preserves pagination", async (t) => {
-  const previous = process.env.SCRAPECREATORS_API_KEY;
+test("search sends the treg token only to treg, caches identical requests and preserves pagination", async (t) => {
+  const previous = process.env.TREG_TOKEN;
   t.after(() => {
-    if (previous === undefined) delete process.env.SCRAPECREATORS_API_KEY;
-    else process.env.SCRAPECREATORS_API_KEY = previous;
+    if (previous === undefined) delete process.env.TREG_TOKEN;
+    else process.env.TREG_TOKEN = previous;
   });
-  delete process.env.SCRAPECREATORS_API_KEY;
+  delete process.env.TREG_TOKEN;
   await assert.rejects(
     searchAdReferences({ query: "test-search", country: "FR" }),
     (error: unknown) =>
       error instanceof AdReferenceError && error.status === 503,
   );
-  process.env.SCRAPECREATORS_API_KEY = "test-only-secret";
+  process.env.TREG_TOKEN = "test-only-secret";
   const requests: Array<{ url: string; init: RequestInit }> = [];
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    requests.push({ url, init });
+  t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
+    requests.push({ url: String(url), init });
     return new Response(
       JSON.stringify({
         success: true,
@@ -135,17 +135,18 @@ test("search sends credentials only to the provider, caches identical requests a
   await searchAdReferences(input);
   assert.equal(requests.length, 1);
   assert.equal(
-    new Headers(requests[0].init.headers).get("x-api-key"),
+    new Headers(requests[0].init.headers).get("X-Treg-Token"),
     "test-only-secret",
   );
-  assert.equal(
-    requests[0].url,
-    "https://api.scrapecreators.com/v1/facebook/adLibrary/search/ads",
+  assert.ok(
+    requests[0].url.startsWith(
+      "https://treg.to/call/scrapecreators.x.v1-facebook-adlibrary-search-ads?",
+    ),
   );
-  assert.equal(requests[0].init.method, "POST");
+  assert.equal(requests[0].init.method, "GET");
   await searchAdReferences({ ...input, cursor: "next" });
   assert.equal(requests.length, 2);
-  assert.equal(JSON.parse(String(requests[1].init.body)).cursor, "next");
+  assert.equal(new URL(requests[1].url).searchParams.get("cursor"), "next");
   assert.ok(!JSON.stringify(result).includes("test-only-secret"));
   t.mock.method(globalThis, "fetch", async () =>
     Response.json({ success: false }),

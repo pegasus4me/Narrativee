@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { BoardResearch } from "../brand-board/research";
+import type { BoardResearch } from "../Brand/brand-board/research";
 import type { IdentityPlan } from "./identity.schema";
 
 const choiceAnswer = z.object({

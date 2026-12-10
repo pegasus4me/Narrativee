@@ -126,6 +126,7 @@ async function runScript(
     markets?: string[];
     maxAdDetailLookups?: number;
     competitors?: HarnessContext["competitors"];
+    brandVoice?: HarnessContext["brandVoice"];
   } = {},
 ) {
   await assert.rejects(
@@ -138,6 +139,7 @@ async function runScript(
         ...context,
         markets: overrides.markets ?? context.markets,
         competitors: overrides.competitors,
+        brandVoice: overrides.brandVoice,
       },
       maxAdDetailLookups: overrides.maxAdDetailLookups,
       state,
@@ -631,6 +633,8 @@ test("invented URLs are dropped from the creative draft instead of voiding it", 
   const angle = (id: string, family: string) => ({
     id,
     family,
+    format: "stat_callout",
+    missingBelief: "disbelief",
     title: `Angle ${id}`,
     audience: "French adults who skip vegetables",
     problem: "Eating enough greens every day is hard.",
@@ -639,6 +643,19 @@ test("invented URLs are dropped from the creative draft instead of voiding it", 
     visualDirection: "Bright kitchen counter, morning light.",
     rationale: "Competitors focus on routine; taste is open.",
     hypothesis: "A taste-led hook lifts click-through.",
+    signals: [],
+    hookOptions: [
+      {
+        text: "Your greens, done before coffee.",
+        score: 5,
+        reason: "Specific and in the buyers' words.",
+      },
+      {
+        text: "Discover our product",
+        score: 2,
+        reason: "Only announces the product.",
+      },
+    ],
     sourceUrls: [known[1]!, "https://invented.example/page"],
   });
   let step = 0;
@@ -696,6 +713,8 @@ test("a proposal set may not repeat an angle family", () => {
   const angle = (id: string) => ({
     id,
     family: "product_proof",
+    format: "stat_callout",
+    missingBelief: "disbelief",
     title: id,
     audience: "French adults",
     problem: "Greens are hard to eat daily.",
@@ -704,6 +723,19 @@ test("a proposal set may not repeat an angle family", () => {
     visualDirection: "Pack and scoop on black.",
     rationale: "Women's Best leads with 80+ ingredients.",
     hypothesis: "A number-led hook lifts thumb-stop rate.",
+    signals: [],
+    hookOptions: [
+      {
+        text: "91 nutriments, une cuillère.",
+        score: 5,
+        reason: "Specific and in the buyers' words.",
+      },
+      {
+        text: "Discover our product",
+        score: 2,
+        reason: "Only announces the product.",
+      },
+    ],
     sourceUrls: [competitorAd.sourceUrl],
   });
   assert.throws(
@@ -793,5 +825,87 @@ test("selecting ads saves competitor analytics, and resuming adds the analysis t
   assert.deepEqual(
     state.adAnalytics?.themes.map(({ label, adIds }) => [label, adIds]),
     [["Daily routine", [competitorAd.id]]],
+  );
+});
+
+test("with customer data, the specialist is briefed only after the audience insights", async () => {
+  const brandVoice = {
+    mentions: 2,
+    sentiment: { positive: 1, negative: 1, neutral: 0, mixed: 0 },
+    themes: [
+      {
+        kind: "complaint",
+        topic: "Taste",
+        count: 2,
+        quotes: [
+          {
+            text: "Tastes like grass, I gave up after a week",
+            url: "https://ig/p/1",
+            source: "instagram",
+          },
+        ],
+      },
+    ],
+  } as unknown as HarnessContext["brandVoice"];
+  const insights = {
+    insights: [
+      {
+        kind: "objection",
+        insight: "Buyers drop greens powders because they taste like grass.",
+        evidence: [
+          {
+            kind: "customer",
+            label: "Taste",
+            detail: "Tastes like grass, I gave up after a week",
+            url: null,
+          },
+        ],
+      },
+      {
+        kind: "desire",
+        insight:
+          "Buyers want a greens habit they can keep past the first week.",
+        evidence: [
+          {
+            kind: "customer",
+            label: "Taste",
+            detail: "I gave up after a week",
+            url: null,
+          },
+        ],
+      },
+    ],
+  };
+  const consult = [
+    "consult_creative",
+    { brief: "Develop angles that answer the taste objection" },
+  ] as const;
+  const state = stateWithSelectedAd();
+  state.competitiveAnalysis = analysis;
+  const lead = scriptedLead([
+    consult,
+    ["submit_audience_insights", insights],
+    consult,
+  ]);
+  let briefed = false;
+  await runScript(
+    state,
+    async (request) => {
+      if (request.agent !== "creator") return lead(request);
+      briefed = true;
+      throw new Error(STOP);
+    },
+    new TregClient(),
+    { brandVoice },
+  );
+  assert.equal(briefed, true);
+  assert.equal(state.audienceInsights?.length, 2);
+  assert.equal(
+    state.audienceInsights?.[1]?.evidence[0]?.detail,
+    "Tastes like grass, I gave up after a week",
+  );
+  assert.match(
+    JSON.stringify(state.input),
+    /Submit the audience insights from context.audience/,
   );
 });

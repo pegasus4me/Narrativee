@@ -1,5 +1,6 @@
 "use client";
 
+import { PANEL_SCROLL_ATTRIBUTE } from "./StudioPanel";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import type { CreativeAngle, CreativeRun } from "@/lib/api/harness";
@@ -7,7 +8,6 @@ import { researchActivity, type ResearchActivity } from "@/lib/research-run";
 import { useLanguage } from "../providers/language-context";
 import AnglesSection from "./research/AnglesSection";
 import StudioFindings from "./StudioFindings";
-import { AGENT_AVATARS } from "./research/ActivityFeed";
 import type { useAngleCreatives } from "./useAngleCreatives";
 
 type FeedEntry =
@@ -74,13 +74,6 @@ function Activity({ item }: { item: ResearchActivity }): React.ReactNode {
   const { t } = useLanguage();
   return (
     <li className="flex gap-2.5">
-      <img
-        src={AGENT_AVATARS[item.agent]}
-        alt={item.agent}
-        width={20}
-        height={20}
-        className="mt-0.5 size-5 shrink-0"
-      />
       <p
         className={`min-w-0 text-sm leading-6 ${item.isIssue ? "text-muted-foreground" : ""}`}
       >
@@ -95,7 +88,7 @@ function Activity({ item }: { item: ResearchActivity }): React.ReactNode {
 
 /**
  * The Studio panel's live view of a run, read like a conversation in time order: your directions,
- * what the agents did, the findings, Milo's angles with the creatives made from them. It follows
+ * what the agents did, the findings, the proposed angles with the creatives made from them. It follows
  * the newest item.
  */
 export default function StudioRunFeed({
@@ -106,6 +99,7 @@ export default function StudioRunFeed({
   angleCreatives,
   onGenerate,
   onDecide,
+  onRetryAds,
   children,
 }: {
   run: CreativeRun | null;
@@ -119,6 +113,7 @@ export default function StudioRunFeed({
     decision: "approved" | "rejected",
     feedback: string,
   ) => void;
+  onRetryAds: () => void;
   children?: ReactNode;
 }): React.ReactNode {
   const { t } = useLanguage();
@@ -135,8 +130,10 @@ export default function StudioRunFeed({
   const latestStep = run ? researchActivity(run)[0] : undefined;
   const isHalted = run?.status === "failed" || run?.status === "stopped";
 
+  // Only a panel follows the feed; on a page, scrolling would pull the reader away from what they read.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    const area = endRef.current?.closest(`[${PANEL_SCROLL_ATTRIBUTE}]`);
+    if (area) area.scrollTop = area.scrollHeight;
   }, [entries.length, run?.proposals, isActive]);
 
   if (isLoading && !run) return null;
@@ -190,6 +187,7 @@ export default function StudioRunFeed({
                   angleCreatives={angleCreatives}
                   onGenerate={onGenerate}
                   onDecide={onDecide}
+                  onRetryAds={onRetryAds}
                 />
                 {children}
               </li>
@@ -206,8 +204,8 @@ export default function StudioRunFeed({
           <span>
             {t(
               run.activeAgent === "pixel"
-                ? "Milo is working…"
-                : "Atlas is working…",
+                ? "Writing the ad angles…"
+                : "Researching…",
             )}
             {latestStep && (
               <span className="text-foreground">

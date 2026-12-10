@@ -37,7 +37,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
       : active?.name;
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState<Brand | null>(null);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState({ bottom: 0, left: 0 });
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const href = active?.id
@@ -92,7 +92,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
     const rect = trigger.current?.getBoundingClientRect();
     if (rect)
       setPosition({
-        top: rect.bottom + 6,
+        bottom: window.innerHeight - rect.top + 6,
         left: Math.min(rect.left, window.innerWidth - 300),
       });
     setRemoving(null);
@@ -102,7 +102,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="mx-2">
       <div
-        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md border border-line px-3 ${active ? "min-h-2 py-2 text-black dark:text-white" : "h-10 text-black dark:text-white"}`}
+        className={`relative flex items-center gap-2.5 overflow-hidden rounded-md border px-3 ${collapsed ? "border-transparent" : "border-line"} ${active ? "min-h-2 py-2 text-black dark:text-white" : "h-10 text-black dark:text-white"}`}
       >
         {active && (
           <span
@@ -192,7 +192,7 @@ export default function BrandNavigation({ collapsed }: { collapsed: boolean }) {
             aria-modal="true"
             aria-label="Business menu"
             style={{
-              top: position.top,
+              bottom: position.bottom,
               left: Math.max(8, position.left),
             }}
             className="fixed z-50 max-h-[70vh] w-[288px] overflow-y-auto rounded-xl border border-line bg-surface p-2 shadow-overlay"

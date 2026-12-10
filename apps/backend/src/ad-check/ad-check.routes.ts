@@ -8,13 +8,9 @@ import { FirecrawlClient } from "../analysis/firecrawl.client";
 import { OpenAIBrandSynthesizer } from "../analysis/openai-brand-synthesizer";
 import { db } from "../auth/auth";
 import { brand } from "../auth/schema/schema";
-import { canAccessBrand } from "../brands/brand-access";
+import { canAccessBrand } from "../Brand/brands/brand-access";
 import { metaPageSearch } from "../competitors/meta-page-search";
-import {
-  optionalAuth,
-  verifyAuth,
-  type AuthRequest,
-} from "../middleware/auth";
+import { optionalAuth, verifyAuth, type AuthRequest } from "../middleware/auth";
 import { angleNamer } from "./ad-check.angles";
 import { createCompetitorFinder } from "./ad-check.discovery";
 import { importJobIntoBrand } from "./ad-check.import";
@@ -31,6 +27,8 @@ const ALLOWED_ORIGINS = [
 // Each new check pays for a site scan, a discovery agent and several provider reads, so starts are scarce.
 const STARTS_PER_IP = 2;
 const STARTS_PER_ACCOUNT = 5;
+// Whatever the IP says, the ad check never costs more than this many new checks a day.
+const STARTS_PER_DAY = 200;
 const MODEL_TIMEOUT_MS = 60_000;
 
 const startSchema = z.object({
@@ -42,10 +40,10 @@ const importSchema = z.object({ brandId: z.uuid() });
 const modelName = (): string => process.env.OPENAI_MODEL ?? "gpt-5.6-luna";
 
 function buildJobs(): AdCheckJobs | null {
-  const scrapeKey = process.env.SCRAPECREATORS_API_KEY;
+  const tregToken = process.env.TREG_TOKEN;
   const firecrawlKey = process.env.FIRECRAWL_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
-  if (!scrapeKey || !firecrawlKey || !openaiKey) return null;
+  if (!tregToken || !firecrawlKey || !openaiKey) return null;
   // Unmetered on purpose: visitors have no account to bill, and the start limits bound the cost.
   const client = new OpenAI({
     apiKey: openaiKey,
@@ -60,7 +58,7 @@ function buildJobs(): AdCheckJobs | null {
     }),
     read: createAdReader({
       readAdsPage: (pageId, country, cursor) =>
-        searchCompanyAdsPage(pageId, scrapeKey, { country, cursor }),
+        searchCompanyAdsPage(pageId, tregToken, { country, cursor }),
       nameAngles: angleNamer(client, modelName()),
     }),
   });
@@ -69,6 +67,8 @@ function buildJobs(): AdCheckJobs | null {
 let jobs: AdCheckJobs | null | undefined;
 const startsByIp = createDailyLimiter(STARTS_PER_IP);
 const startsByAccount = createDailyLimiter(STARTS_PER_ACCOUNT);
+const startsOverall = createDailyLimiter(STARTS_PER_DAY);
+const EVERYONE = "everyone";
 
 function refuseForeignOrigin(
   request: AuthRequest,
@@ -101,7 +101,8 @@ adCheckRouter.post(
       url = normalizePublicUrl(parsed.data.url);
     } catch (cause) {
       response.status(400).json({
-        error: cause instanceof Error ? cause.message : "Enter a valid website.",
+        error:
+          cause instanceof Error ? cause.message : "Enter a valid website.",
       });
       return;
     }
@@ -113,7 +114,9 @@ adCheckRouter.post(
     const ip = request.ip ?? "unknown";
     const account = request.user?.id;
     const hasLeft =
-      startsByIp.hasLeft(ip) && (!account || startsByAccount.hasLeft(account));
+      startsOverall.hasLeft(EVERYONE) &&
+      startsByIp.hasLeft(ip) &&
+      (!account || startsByAccount.hasLeft(account));
     if (!hasLeft) {
       response.status(429).json({
         error: "You have reached today's limit. Come back tomorrow.",
@@ -123,6 +126,7 @@ adCheckRouter.post(
     const { job, isNew } = jobs.start(url, parsed.data.country);
     // Reusing a live check costs nothing, so it does not use up a start.
     if (isNew) {
+      startsOverall.take(EVERYONE);
       startsByIp.take(ip);
       if (account) startsByAccount.take(account);
     }
@@ -137,7 +141,9 @@ adCheckRouter.get(
     if (refuseForeignOrigin(request, response)) return;
     const job = jobs?.get(request.params.id);
     if (!job) {
-      response.status(404).json({ error: "This check has expired. Run it again." });
+      response
+        .status(404)
+        .json({ error: "This check has expired. Run it again." });
       return;
     }
     const user = request.user;
@@ -166,7 +172,9 @@ adCheckRouter.post(
     const parsed = importSchema.safeParse(request.body);
     const job = jobs?.get(request.params.id);
     if (!parsed.success || !job || job.step !== "done") {
-      response.status(400).json({ error: "Choose a brand and a finished check." });
+      response
+        .status(400)
+        .json({ error: "Choose a brand and a finished check." });
       return;
     }
     const [record] = await db

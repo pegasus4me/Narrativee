@@ -10,13 +10,13 @@ Studio → **Ad references** and Workspace → **Ads** search active ads by sect
 
 Set `META_ACCESS_TOKEN` in the backend environment and restart the backend. The existing spelling `META_ACCEESS_TOKEN` is also accepted. Never configure this as a public frontend variable. The token is sent only to `graph.facebook.com` in the Authorization header. API snapshot URLs and pagination URLs are not returned to the browser because they can contain credentials.
 
-The official API is preferred when a Meta token is configured. Without one, the existing `SCRAPECREATORS_API_KEY` integration remains available for basic image-reference searches; advanced filters require the official Meta API. A configured but expired Meta token produces an explicit service error; it does not silently switch providers.
+The official API is preferred when a Meta token is configured. Without one, basic image-reference searches go through treg (`TREG_TOKEN`); the backend never calls ScrapeCreators directly; advanced filters require the official Meta API. A configured but expired Meta token produces an explicit service error; it does not silently switch providers.
 
 Meta requires Ad Library API authorization in addition to a valid token. Its coverage includes political and issue ads globally and all ad types delivered in the EU and UK within the last year; a country search is not a guarantee of worldwide commercial coverage. See [Meta's Ad Library API documentation](https://www.facebook.com/ads/library/api/).
 
 The integration uses Graph API `v25.0`, requests active ads, returns public ad permalinks and text, and caches searches for five minutes. It does not extract image or video files from Meta's snapshot pages.
 
-The public competitor ad check (`apps/backend/src/ad-check`, page `/competitor-ad-check`, described in [web.md](web.md)) does not use Meta's official API: on 13 November 2026 it returned no active ads for US-only advertisers such as Flewd and Fabula Coffee. It reads each competitor's page ads through ScrapeCreators (`searchCompanyAdsPage`), at about one credit per 30 ads, so a check of four competitors costs up to about 12 credits plus the discovery agent's page searches through treg. It needs `SCRAPECREATORS_API_KEY`, `FIRECRAWL_API_KEY`, `OPENAI_API_KEY` and `TREG_TOKEN`; without the first three it answers 503.
+The public competitor ad check (`apps/backend/src/ad-check`, page `/competitor-ad-check`, described in [web.md](web.md)) does not use Meta's official API: on 13 November 2026 it returned no active ads for US-only advertisers such as Flewd and Fabula Coffee. It reads each competitor's page ads through treg (`searchCompanyAdsPage`), at about $0.002 per 30 ads, so a check of four competitors costs up to about $0.03 plus the discovery agent's page searches through treg. It needs `TREG_TOKEN`, `FIRECRAWL_API_KEY` and `OPENAI_API_KEY`; without them it answers 503.
 
 ## Reference
 
@@ -42,5 +42,5 @@ The public competitor ad check (`apps/backend/src/ad-check`, page `/competitor-a
 | `META_ACCESS_TOKEN` | [apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
 | `OPENAI_API_KEY` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
 | `OPENAI_MODEL` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts) |
-| `SCRAPECREATORS_API_KEY` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts)<br>[apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
+| `TREG_TOKEN` | [apps/backend/src/ad-check/ad-check.routes.ts](../apps/backend/src/ad-check/ad-check.routes.ts)<br>[apps/backend/src/ad-references/ad-references.service.ts](../apps/backend/src/ad-references/ad-references.service.ts) |
 <!-- docs-sync:end -->

@@ -18,7 +18,7 @@ const reasons: Record<string, [string, string]> = {
   ],
   PAID_CREDITS_EXHAUSTED: [
     "You’ve used your monthly allowance.",
-    "Wait for your reset, or move from Starter to Pro for more room.",
+    "Wait for your reset, or move from Autopilot to Pro for more room.",
   ],
   PAYMENT_REQUIRED: [
     "Let’s get you creating again.",
@@ -133,18 +133,18 @@ export default function UpgradeDialog({
                     (annual ? item?.yearly : item?.monthly) ??
                     (plan === "starter"
                       ? annual
-                        ? 76800
-                        : 8000
+                        ? 95000
+                        : 9900
                       : annual
-                        ? 144000
-                        : 15000);
+                        ? 240000
+                        : 25000);
                   const dailyPrice = (
                     amount /
                     100 /
                     (annual ? 365 : 30)
                   ).toFixed(2);
                   const planData = pricingPlans.find(
-                    (p) => p.name.toLowerCase() === plan,
+                    (p) => p.key === plan,
                   );
                   return (
                     <article
@@ -152,7 +152,9 @@ export default function UpgradeDialog({
                       className="flex flex-col justify-between rounded-xl bg-white/[0.06] p-5"
                     >
                       <div>
-                        <h3 className="font-semibold capitalize">{plan}</h3>
+                        <h3 className="font-semibold">
+                          {item?.name ?? planData?.name ?? plan}
+                        </h3>
                         {planData?.description && (
                           <p className="mt-1 text-xs text-zinc-400">
                             {planData.description}

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { pool } from "../../auth/auth";
 import { estimateCompetitorSpend } from "./ad-spend-estimate";
+import type { AngleAds } from "./angle-ads.types";
 import {
   initialState,
   type HarnessState,
@@ -30,6 +31,8 @@ export type HarnessRun = {
   >;
   budget_micro: number;
   steering: SteeringMessage[];
+  /** The ads the server makes from this run's approved angles. */
+  angle_ads?: AngleAds;
   error: string | null;
   created_at: Date;
   updated_at: Date;
@@ -129,20 +132,32 @@ export async function saveCheckpoint(
   if (!result.rowCount)
     throw new Error("This run no longer owns its execution lease.");
 }
+/**
+ * Ends a run. A completed run approves every new angle: the brand's click on the test was the approval,
+ * so its ads are made without a review step. Earlier decisions on older angles are kept.
+ */
 export async function finishRun(
   id: string,
   token: string,
-  status: "awaiting_review" | "failed",
+  status: "completed" | "failed",
   error: string | null = null,
 ) {
   await pool.query(
     `WITH changed AS (
-    UPDATE creative_run SET status=$3,error=$4,worker_token=null,lease_until=null,updated_at=now()
+    UPDATE creative_run SET status=$3,error=$4,worker_token=null,lease_until=null,updated_at=now(),
+    decisions=CASE WHEN $3='completed' THEN coalesce((
+      SELECT jsonb_object_agg(angle->>'id',jsonb_build_object('decision','approved','feedback',''))
+      FROM jsonb_array_elements(checkpoint->'proposals'->'angles') angle),'{}'::jsonb) || decisions
+    ELSE decisions END
     WHERE id=$1 AND worker_token=$2 AND status='running' RETURNING project_id
   ) UPDATE studio_project SET workflow_enabled=false WHERE id IN (SELECT project_id FROM changed)`,
     [id, token, status, error],
   );
 }
+/** A run still queued after this long was never picked up: no worker is running or its job was lost. */
+export const STALLED_QUEUE_MINUTES = 10;
+const MINUTE_MS = 60_000;
+
 export async function controlRun(
   projectId: string,
   userId: string,
@@ -159,7 +174,8 @@ export async function controlRun(
         jsonb_set(checkpoint - 'proposals', '{creativeDraft}', checkpoint->'proposals')
         ELSE checkpoint END,'{round}','0'::jsonb) ELSE checkpoint END
     WHERE id=$1 AND project_id=$2 AND user_id=$3 AND (
-      status=ANY($5::text[]) OR ($6 AND status='awaiting_review' AND decisions='{}'::jsonb
+      status=ANY($5::text[]) OR ($6 AND status='queued' AND updated_at<now()-make_interval(mins=>$7))
+      OR ($6 AND status='awaiting_review' AND decisions='{}'::jsonb
         AND coalesce(jsonb_array_length(checkpoint->'competitorAds'),0)=0)) RETURNING *
   ), project_update AS (
     UPDATE studio_project SET workflow_enabled=$6 WHERE id IN (SELECT project_id FROM changed)
@@ -171,6 +187,7 @@ export async function controlRun(
       action === "stop" ? "stopped" : "queued",
       action === "stop" ? ["queued", "running"] : ["stopped", "failed"],
       action === "resume",
+      STALLED_QUEUE_MINUTES,
     ],
   );
   return run ?? null;
@@ -262,10 +279,14 @@ export function publicRun(run: HarnessRun | null) {
       ? "pixel"
       : "sage"
     : null;
+  const isStalled =
+    run?.status === "queued" &&
+    Date.now() - new Date(run.updated_at).getTime() >
+      STALLED_QUEUE_MINUTES * MINUTE_MS;
   return run
     ? {
         id: run.id,
-        status: incomplete ? "failed" : run.status,
+        status: incomplete || isStalled ? "failed" : run.status,
         activeAgent,
         executionStartedAt: run.checkpoint.executionStartedAt ?? null,
         objective: run.objective,
@@ -274,22 +295,36 @@ export function publicRun(run: HarnessRun | null) {
         sources: run.checkpoint.sources,
         proposals: incomplete ? null : (run.checkpoint.proposals ?? null),
         competitorAds: run.checkpoint.competitorAds ?? [],
+        audienceInsights: run.checkpoint.audienceInsights ?? [],
+        // Counts only: the quotes themselves stay on the server, cited through the insights.
+        productResearch: run.checkpoint.productResearch && {
+          query: run.checkpoint.productResearch.query,
+          read: run.checkpoint.productResearch.read,
+          failed: run.checkpoint.productResearch.failed,
+        },
+        // The brand's own ads and results, shown to its owner; null when no account was connected.
+        accountHistory: run.checkpoint.accountHistory,
         competitiveAnalysis: run.checkpoint.competitiveAnalysis ?? null,
         adRanking: run.checkpoint.adRanking ?? null,
         adAnalytics: run.checkpoint.adAnalytics ?? null,
         spendEstimate: estimateCompetitorSpend(
           run.checkpoint.competitorAds ?? [],
           // A CPM benchmark is per country; several markets fall back to the EU average.
-          run.context.markets?.length === 1 ? run.context.markets[0] : undefined,
+          run.context.markets?.length === 1
+            ? run.context.markets[0]
+            : undefined,
         ),
         competitiveCoverage: run.checkpoint.competitiveCoverage ?? null,
         spentMicro: run.checkpoint.spentMicro,
         budgetMicro: run.budget_micro,
         decisions: run.decisions,
+        angleAds: run.angle_ads ?? {},
         directions: run.steering ?? [],
         error: incomplete
           ? "Research incomplete: competitor ads were not collected. Resume to finish competitor research; the earlier product-only draft is saved."
-          : run.error,
+          : isStalled
+            ? "Research has not started: nothing picked it up. Try again."
+            : run.error,
         createdAt: run.created_at,
         updatedAt: run.updated_at,
       }

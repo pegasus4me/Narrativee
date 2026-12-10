@@ -41,13 +41,13 @@ export default function WorkspaceLayout({
                     {children}
                   </main>
                 ) : (
-                  <div className="flex h-full w-full overflow-hidden bg-white text-foreground dark:bg-background">
-                    <div className="flex flex-col border-r border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#101010]">
+                  <div className="group/shell flex h-full w-full overflow-hidden bg-zinc-50 text-foreground dark:bg-[#101010]">
+                    <div className="flex flex-col">
                       <SidebarNav fill />
                     </div>
                     <div
                       id={WORKSPACE_CONTENT_ID}
-                      className="relative flex min-w-0 flex-1 flex-col"
+                      className="relative flex min-w-0 flex-1 flex-col overflow-hidden my-2 mr-2 rounded-r-2xl border border-line bg-white group-has-[[data-sidebar-collapsed=true]]/shell:rounded-l-2xl dark:bg-background"
                     >
                       <WorkspaceHeader
                         title={
@@ -62,7 +62,7 @@ export default function WorkspaceLayout({
                                   : pathname === "/workspace"
                                     ? "Overview"
                                     : pathname === "/workspace/integrations"
-                                      ? "Integrations"
+                                      ? "Connections"
                                       : "Studio"
                         }
                       />

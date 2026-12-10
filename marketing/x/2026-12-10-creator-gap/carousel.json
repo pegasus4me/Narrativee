@@ -1,0 +1,46 @@
+{
+  "handle": "@narrativee",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "4 DTC ad accounts, read today",
+      "title": "Creator ads: *1 in 5* of what they run. *1 in 2* of what wins."
+    },
+    {
+      "type": "compare",
+      "title": "Creator share of *all ads* vs *winners*",
+      "rows": [
+        {
+          "label": "Beauty",
+          "from": "20%",
+          "to": "50%"
+        },
+        {
+          "label": "Wallets",
+          "from": "21%",
+          "to": "57%"
+        },
+        {
+          "label": "Pet food",
+          "from": "27%",
+          "to": "42%"
+        },
+        {
+          "label": "Supplements",
+          "from": "66%",
+          "to": "78%"
+        }
+      ]
+    },
+    {
+      "type": "point",
+      "title": "The format that wins most is the one they *brief least*",
+      "body": "Count yours: creator share in all ads, then in the ones still running after 30 days. A 2x gap means next month's briefs are wrong."
+    },
+    {
+      "type": "cta",
+      "title": "Want this gap for your competitors?",
+      "keyword": "CREATORS"
+    }
+  ]
+}

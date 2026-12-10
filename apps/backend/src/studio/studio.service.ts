@@ -3,8 +3,8 @@ import { nameUnplacedCreatives } from "./unplaced-creatives";
 import { deliveryMarker } from "../usage/operations";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../auth/auth";
-import { loadBrandBrainContext } from "../brand-brain/context";
-import { removeAsset } from "../brand-brain/storage";
+import { loadBrandBrainContext } from "../Brand/brand-brain/context";
+import { removeAsset } from "../Brand/brand-brain/storage";
 import {
   brand,
   siteAnalysis,
@@ -302,6 +302,8 @@ export interface StudioCreativeSummary {
   /** Meta ad text written with the image; null for uploads and older creatives. */
   adCopy: CampaignAdCopy | null;
   isFavorite: boolean;
+  /** The latest video animated from this creative, if any. */
+  videoAssetId: string | null;
 }
 
 /** Adds or removes one of the user's creatives from their favorites; false when it is not theirs. */
@@ -372,7 +374,10 @@ export async function collectProjectCreatives(
     .where(inArray(studioCanvas.projectId, projectIds));
 
   const projectMap = new Map(projects.map((project) => [project.id, project]));
-  const creatives: Omit<StudioCreativeSummary, "adCopy" | "isFavorite">[] = [];
+  const creatives: Omit<
+    StudioCreativeSummary,
+    "adCopy" | "isFavorite" | "videoAssetId"
+  >[] = [];
   const seenAssetIds = new Set<string>();
 
   for (const canvas of canvases) {
@@ -451,8 +456,15 @@ export async function collectProjectCreatives(
     .where(inArray(studioAsset.projectId, projectIds))
     .orderBy(desc(studioAsset.createdAt));
 
+  // Videos sit beside their image instead of being listed as creatives.
+  const latestVideo = new Map<string, string>();
+  for (const asset of assets)
+    if (asset.animatedFrom && !latestVideo.has(asset.animatedFrom))
+      latestVideo.set(asset.animatedFrom, asset.id);
   const unplacedNames = nameUnplacedCreatives(
-    assets.filter((asset) => !seenAssetIds.has(asset.id)),
+    assets.filter(
+      (asset) => !seenAssetIds.has(asset.id) && !asset.animatedFrom,
+    ),
     messages,
   );
   for (const asset of assets) {
@@ -479,6 +491,7 @@ export async function collectProjectCreatives(
       ...creative,
       adCopy: asset?.adCopy ?? null,
       isFavorite: Boolean(asset?.favoritedAt),
+      videoAssetId: latestVideo.get(creative.assetId) ?? null,
     };
   });
 }

@@ -34,17 +34,7 @@ const french: Record<string, string> = {
   "Discount percentage (optional)": "Réduction en pourcentage (facultatif)",
   "Campaign period": "Période de la campagne",
 
-  "Your creative team": "Votre équipe créative",
-  "Your creative specialist": "Votre spécialiste créatif",
-  Working: "Au travail",
   "Elapsed time": "Temps écoulé",
-  "Waiting for Milo": "En attente de Milo",
-  Sleeping: "Au repos",
-  "Atlas studies the Meta ads of the competitors saved in Brand Brain. Milo develops creative angles when Atlas briefs them.":
-    "Atlas étudie les publicités Meta des concurrents enregistrés dans Brand Brain. Milo développe les angles créatifs lorsque Atlas lui confie le brief.",
-  "Your creative strategist": "Votre stratège créatif",
-  "I research your product and competitors, then develop creative angles for your review.":
-    "J’étudie votre produit et vos concurrents, puis je vous propose des angles créatifs à valider.",
   "Campaign objective": "Objectif de la campagne",
   "What should this campaign achieve?":
     "Quel est l’objectif de cette campagne ?",
@@ -67,8 +57,6 @@ const french: Record<string, string> = {
     "Toutes les créas de ce dossier contribuent à cet objectif.",
   "Change objective": "Modifier l’objectif",
   "Save objective": "Enregistrer l’objectif",
-  "Choose an objective in the campaign folder":
-    "Choisir un objectif dans le dossier campagne",
   "Could not save the campaign objective":
     "Impossible d’enregistrer l’objectif de la campagne",
   "Not set": "Non défini",
@@ -118,17 +106,32 @@ const french: Record<string, string> = {
   campaign: "campagne",
   Upgrade: "Passer à l’offre supérieure",
   Studio: "Studio",
-  "Open Studio": "Ouvrir le Studio",
   "Send a direction to start the research.":
     "Envoyez une consigne pour lancer la recherche.",
   "Send a direction to continue.": "Envoyez une consigne pour continuer.",
-  "Atlas is working…": "Atlas travaille…",
-  "Milo is working…": "Milo travaille…",
-  "Generated creatives": "Créations générées",
+  "Researching…": "Recherche en cours…",
+  "Writing the ad angles…": "Écriture des angles publicitaires…",
   "Hide research steps": "Masquer les étapes de recherche",
   "What we found": "Ce que nous avons trouvé",
   "Key points": "Points clés",
-  "Atlas is working on your direction": "Atlas travaille sur votre consigne",
+  "Working on your direction": "Prise en compte de votre consigne",
+  "Starting research…": "Lancement de la recherche…",
+  "Choose the product for this test above to start.":
+    "Choisissez le produit de ce test ci-dessus pour démarrer.",
+  "Nothing is running for this creative yet.":
+    "Rien n’est encore lancé pour cette création.",
+  "Make ads": "Créer les publicités",
+  "Making your ads": "Création de vos publicités",
+  "Making ads": "Création des publicités",
+  "The ads could not be made": "Les publicités n’ont pas pu être créées",
+  "Researching your competitors' ads":
+    "Analyse des publicités de vos concurrents",
+  "Research done": "Recherche terminée",
+  "Research is queued": "Recherche en file d’attente",
+  "Research needs attention": "La recherche demande votre attention",
+  "Your creative angles are ready": "Vos angles créatifs sont prêts",
+  "Show brief": "Voir le brief",
+  Stop: "Arrêter",
   "Retouching, this takes a few minutes…":
     "Retouche en cours, cela prend quelques minutes…",
   "Back to steering the research": "Revenir au pilotage de la recherche",
@@ -155,7 +158,7 @@ const french: Record<string, string> = {
   Ads: "Publicités",
   Overview: "Vue d’ensemble",
   "Upgrade now": "Passer à l’offre supérieure",
-  "spying competitors": "espionnage des concurrents",
+  Monitoring: "Veille",
   Spy: "Espionnage",
   "Loading competitor ads…": "Chargement des publicités concurrentes…",
   "Select or create a brand to see what its competitors launch.":
@@ -167,8 +170,8 @@ const french: Record<string, string> = {
   "View in Ad Library": "Voir dans la bibliothèque publicitaire",
   "No ad text": "Pas de texte",
   "Ad by": "Publicité de",
-  "Let your agent watch what competitors are doing":
-    "Laissez votre agent surveiller ce que font vos concurrents",
+  "Let your strategist keep reading what people say about you and what competitors do":
+    "Laissez votre stratège suivre ce qu’on dit de vous et ce que font vos concurrents",
   "View credits and plans": "Voir les crédits et les offres",
   "Brand brain": "Identité de marque",
   "New Project": "Nouveau projet",
@@ -197,13 +200,249 @@ const french: Record<string, string> = {
   "No campaigns found": "Aucune campagne trouvée",
   "No campaigns yet": "Aucune campagne pour le moment",
   "Loading campaigns…": "Chargement des campagnes…",
-  "No campaigns yet. Start your first one from the bar above.":
-    "Aucune campagne pour l’instant. Lancez la première depuis la barre ci-dessus.",
-  "What campaign should your strategist start?":
-    "Quelle campagne votre stratège doit-il lancer ?",
-  "Brief your strategist": "Briefez votre stratège",
-  "Campaign brief": "Brief de campagne",
-  "Could not start the campaign": "Impossible de lancer la campagne",
+  last: "derniers",
+  Trends: "Tendances",
+  "Rising search": "Recherche en hausse",
+  "Angles to test": "Angles à tester",
+  "The ads": "Les pubs",
+  "Hooks considered": "Accroches envisagées",
+  "Choose the product": "Choisir le produit",
+  "Try a failed ad again": "Relancer une pub en échec",
+  "Launch the ads": "Lancer les pubs",
+  "An ad could not be made": "Une pub n'a pas pu être créée",
+  "Back to Home": "Retour à l'accueil",
+  Bet: "Pari",
+  "Could not load the campaign": "Impossible de charger la campagne",
+  "Download each ad and upload it to Ads Manager without renaming the file. I'll read its results here once Meta is connected.":
+    "Téléchargez chaque pub et importez-la dans le Gestionnaire de publicités sans renommer le fichier. Je lirai ses résultats ici une fois Meta connecté.",
+  "I start researching as soon as I know the product.":
+    "Je lance la recherche dès que je connais le produit.",
+  "I stopped before finishing": "Je me suis arrêté avant la fin",
+  "I'll read your customers and competitors, place bets and make the ads.":
+    "Je lis vos clients et vos concurrents, je place des paris et je crée les pubs.",
+  Idle: "En pause",
+  "Launch on Meta": "Lancer sur Meta",
+  "Launch these ads": "Lancez ces pubs",
+  "Made {n} ads": "{n} pubs créées",
+  "Make the ads": "Créer les pubs",
+  "Making the ads…": "Création des pubs…",
+  "No results yet": "Pas encore de résultats",
+  "ROAS": "ROAS",
+  "Last {days} days": "{days} derniers jours",
+  "Nothing right now": "Rien pour l'instant",
+  Opening: "Ouverture",
+  "Pick up where I stopped": "Reprendre où je me suis arrêté",
+  "Place bets": "Placer les paris",
+  "Placed {n} bets": "{n} paris placés",
+  "Placing bets…": "Placement des paris…",
+  Plan: "Plan",
+  "Plan the next round": "Préparer la manche suivante",
+  "Plan · round {n}": "Plan · manche {n}",
+  "Planning the next round…": "Préparation de la manche suivante…",
+  "Read your customers": "Lire vos clients",
+  "Read your customers and the market: {n} insights":
+    "Clients et marché lus : {n} enseignements",
+  "Reading your customers and the market…":
+    "Lecture de vos clients et du marché…",
+  "Reading reviews on Trustpilot and Amazon, Reddit threads and TikTok comments…":
+    "Lecture des avis Trustpilot et Amazon, des fils Reddit et des commentaires TikTok…",
+  "Read {quotes} reviews and comments: {n} insights":
+    "{quotes} avis et commentaires lus : {n} enseignements",
+  searched: "recherche",
+  "Could not read": "Impossible à lire",
+  "No Meta ad account read.": "Aucun compte publicitaire Meta lu.",
+  "Connect it": "Connectez-le",
+  "so the next round builds on your own results.":
+    "pour que la prochaine manche s'appuie sur vos propres résultats.",
+  "Your Meta ads, last 12 months: {ads} ads · {spend} spent · {average}":
+    "Vos publicités Meta, 12 derniers mois : {ads} publicités · {spend} dépensés · {average}",
+  "no purchases tracked, judged on clicks":
+    "aucun achat suivi, jugé sur les clics",
+  "Building on": "S'appuie sur",
+  "Not repeating": "Ne répète pas",
+  "Results so far: {won} winning, {lost} losing, {early} still spending":
+    "Résultats à date : {won} gagnants, {lost} perdants, {early} encore en diffusion",
+  "On par": "Dans la moyenne",
+  Losing: "Perdant",
+  "Still spending": "Encore en diffusion",
+  "Not live": "Pas en ligne",
+  "No average to compare": "Pas de moyenne pour comparer",
+  "The results are in": "Les résultats sont là",
+  "{won} bets beat your average and {lost} fell short. The next round builds on the winners with new hooks and drops the losers.":
+    "{won} paris battent votre moyenne et {lost} sont en dessous. La prochaine manche s'appuie sur les gagnants avec de nouvelles accroches et abandonne les perdants.",
+  "Start the next round": "Lancer la prochaine manche",
+  Format: "Format",
+  "Bold headline": "Grand titre",
+  "Product hero": "Produit en vedette",
+  "Lifestyle scene": "Scène de vie",
+  "Us vs them": "Nous vs les autres",
+  "Review card": "Carte d'avis",
+  "Stat callout": "Chiffre clé",
+  "Benefit callouts": "Bénéfices fléchés",
+  "Native post": "Post natif",
+  "UGC photo": "Photo UGC",
+  "Working now": "En cours",
+  "Other campaigns": "Autres campagnes",
+  "Ready to start": "Prête à démarrer",
+  "Results are in": "Résultats disponibles",
+  "Making the ads": "Création des publicités",
+  "ads ready to launch": "publicités prêtes à lancer",
+  "Doubt it removes": "Doute qu'elle lève",
+  "Revise the angles… “drop the price angle”":
+    "Révisez les angles… « abandonne l'angle prix »",
+  "Revise": "Réviser",
+  "Revising replaces this round's angles; the ads already made stay.":
+    "Réviser remplace les angles de ce tour ; les publicités déjà créées restent.",
+  "I don't need this": "Je n'en ai pas besoin",
+  "I've tried this before": "J'ai déjà essayé",
+  "I don't believe it": "Je n'y crois pas",
+  "Is this legit? / What if it doesn't work?":
+    "Est-ce fiable ? Et si ça ne marche pas ?",
+  "It's too expensive": "C'est trop cher",
+  "Is this for people like me?": "Est-ce pour des gens comme moi ?",
+  "days since the ads were made: launch them on Meta":
+    "jours depuis la création des publicités : lancez-les sur Meta",
+  "ad ready to launch": "publicité prête à lancer",
+  "ad could not be made": "publicité n'a pas pu être créée",
+  "ads could not be made": "publicités n'ont pas pu être créées",
+  "beat your average": "battent votre moyenne",
+  "fell short": "en dessous",
+  "still spending": "encore en diffusion",
+  "The next round could not start": "La prochaine manche n'a pas pu démarrer",
+  "{spend} spent · {sales} sales · ROAS {roas}":
+    "{spend} dépensés · {sales} ventes · ROAS {roas}",
+  "Ready when you are": "Prêt quand vous l'êtes",
+  "Round 1": "Manche 1",
+  "Round {n}": "Manche {n}",
+  Send: "Envoyer",
+  Start: "Démarrer",
+  "Start the first round": "Lancer la première manche",
+  "Start the research": "Lancer la recherche",
+  "Steer your strategist": "Orientez votre stratège",
+  "Steer your strategist… “skip the price angle”":
+    "Orientez votre stratège… « laisse tomber l'angle prix »",
+  "Studied {ads} live ads from {brands} competitors":
+    "{ads} pubs actives de {brands} concurrents étudiées",
+  "Study competitor ads": "Étudier les pubs concurrentes",
+  "Studying competitor ads…": "Étude des pubs concurrentes…",
+  "The opening I see: {opening}. Here's what I'd test.":
+    "L'ouverture que je vois : {opening}. Voici ce que je testerais.",
+  "Waiting for launch": "En attente du lancement",
+  "Watch results": "Suivre les résultats",
+  "Watching results…": "Suivi des résultats…",
+  "What stands out from your customers: {insight}":
+    "Ce qui ressort de vos clients : {insight}",
+  "Which product is this test for?": "Pour quel produit est ce test ?",
+  Winning: "En tête",
+  "Working…": "Au travail…",
+  "Write and score hooks": "Écrire et noter les accroches",
+  "Writing and scoring hooks…": "Écriture et notation des accroches…",
+  "Wrote and scored {n} hooks": "{n} accroches écrites et notées",
+  You: "Vous",
+  "Your message steers the round in progress.":
+    "Votre message oriente la manche en cours.",
+  "{n} ads": "{n} pubs",
+  "{n} ads, one per bet. They're in your library, ready to download.":
+    "{n} pubs, une par pari. Elles sont dans votre bibliothèque, prêtes à télécharger.",
+  "What your customers and the market say":
+    "Ce que disent vos clients et le marché",
+  Pain: "Frustration",
+  Desire: "Envie",
+  "Buying trigger": "Déclencheur d'achat",
+  "Used in the ad": "Utilisée dans la pub",
+  "Open Studio": "Ouvrir le Studio",
+  "Your ads appear here as soon as they are made.":
+    "Vos pubs apparaissent ici dès qu'elles sont prêtes.",
+  "What a win looks like": "À quoi ressemble une victoire",
+  "How I got here": "Comment j'en suis arrivé là",
+  "research, competitor ads and angles":
+    "recherche, pubs concurrentes et angles",
+  "Competitor ad": "Pub concurrente",
+  "Your customers": "Vos clients",
+  "Ad ready in your library": "Pub prête dans votre bibliothèque",
+  "Styled after": "Inspirée de",
+  "Making this ad…": "Création de cette pub…",
+  "Waiting for its turn": "En attente de son tour",
+  "Why now": "Pourquoi maintenant",
+  "A win": "Une réussite",
+  "Start this test": "Lancer ce test",
+  "Not now": "Pas maintenant",
+  "Your strategy": "Votre stratégie",
+  "What we learned": "Ce que nous avons appris",
+  Watching: "À surveiller",
+  "Your strategist": "Votre stratège",
+  Reviewed: "Analysé",
+  "Proposed tests": "Tests proposés",
+  "Could not load your strategist": "Impossible de charger votre stratège",
+  "Your strategist is unavailable. Please retry.":
+    "Votre stratège est indisponible. Veuillez réessayer.",
+  "This proposal was already decided": "Cette proposition a déjà été traitée",
+  "Your strategist reviews your brand every morning, once monitoring has run, and proposes a test when the evidence is strong.":
+    "Votre stratège analyse votre marque chaque matin, après la veille, et propose un test quand les preuves sont solides.",
+  Progress: "Progression",
+  Live: "En ligne",
+  Started: "Lancée",
+  "Needs you": "Vous attend",
+  "Not started": "Pas commencée",
+  "ad live": "pub en ligne",
+  "ads live": "pubs en ligne",
+  "ad ready": "pub prête",
+  "ads ready": "pubs prêtes",
+  "Pick your angles": "Choisissez vos angles",
+  "Research failed": "La recherche a échoué",
+  "Research paused": "Recherche en pause",
+  "waiting for you": "vous attendent",
+  "Show all": "Tout afficher",
+  Updated: "Mis à jour",
+  "First check at": "Première vérification à",
+  mention: "mention",
+  mentions: "mentions",
+  "What people say in your comments, reviews and on Reddit shows up here.":
+    "Ce que les gens disent dans vos commentaires, vos avis et sur Reddit apparaît ici.",
+  "New ads and viral posts from your competitors show up here.":
+    "Les nouvelles pubs et les posts viraux de vos concurrents apparaissent ici.",
+  "Searches rising in your category show up here.":
+    "Les recherches en hausse dans votre catégorie apparaissent ici.",
+  Breakout: "En explosion",
+  Customers: "Clients",
+  competitors: "concurrents",
+  "New ads": "Nouvelles pubs",
+  "Viral post": "Post viral",
+  "In your category": "Dans votre catégorie",
+  views: "vues",
+  "Instagram comments": "Commentaires Instagram",
+  "TikTok comments": "Commentaires TikTok",
+  "Meta Ad Library": "Bibliothèque publicitaire Meta",
+  "Could not load the research timeline":
+    "Impossible de charger le fil de recherche",
+  Praise: "Éloge",
+  Complaint: "Plainte",
+  Objection: "Objection",
+  Question: "Question",
+  Wish: "Souhait",
+  Mention: "Mention",
+  "Revenue and spend per day": "Revenus et dépenses par jour",
+  "Ads made by your strategist": "Pubs créées par votre stratège",
+  "No campaigns yet. Ask your strategist for a first test in the bar above.":
+    "Aucune campagne pour l’instant. Demandez un premier test à votre stratège dans la barre ci-dessus.",
+  "Message your strategist, or type / for commands":
+    "Écrivez à votre stratège, ou tapez / pour les commandes",
+  Commands: "Commandes",
+  "Set up a campaign": "Configurer une campagne",
+  "Your strategist asks for the product, name, objective, platform, markets, dates and offer, one step at a time.":
+    "Votre stratège demande le produit, le nom, l’objectif, la plateforme, les marchés, les dates et l’offre, une étape à la fois.",
+  "Talk to your strategist": "Parlez à votre stratège",
+  "Message to your strategist": "Message à votre stratège",
+  "Conversation with your strategist": "Conversation avec votre stratège",
+  "Your strategist is thinking…": "Votre stratège réfléchit…",
+  "Proposed test": "Test proposé",
+  "Test started": "Test lancé",
+  "Set aside": "Mis de côté",
+  Conversation: "Conversation",
+  "A test is waiting": "Un test vous attend",
+  "Close the conversation": "Fermer la conversation",
+  "Campaign setup": "Configuration de la campagne",
+  "Quick answers": "Réponses rapides",
   "Could not load campaigns": "Impossible de charger les campagnes",
   "Could not create the campaign": "Impossible de créer la campagne",
   "Delete campaign": "Supprimer la campagne",
@@ -256,16 +495,14 @@ const french: Record<string, string> = {
   "Meta connection expired": "Connexion Meta expirée",
   "Meta connection is not configured.":
     "La connexion Meta n’est pas configurée.",
-  "Reconnect Meta in Integrations.": "Reconnectez Meta dans les intégrations.",
-  "Connect Meta in Integrations.": "Connectez Meta dans les intégrations.",
-  "Choose an ad account in Integrations.":
-    "Choisissez un compte publicitaire dans les intégrations.",
+  "Reconnect Meta in Connections.": "Reconnectez Meta dans les connexions.",
+  "Connect Meta in Connections.": "Connectez Meta dans les connexions.",
+  "Choose an ad account in Connections.":
+    "Choisissez un compte publicitaire dans les connexions.",
   "Performance reports are not available yet.":
     "Les rapports de performance ne sont pas encore disponibles.",
   "Manage Meta": "Gérer Meta",
   "Creative variations": "Variantes créatives",
-  "No visual variations yet. They will appear here when produced in Studio.":
-    "Aucune variante visuelle pour le moment. Elles apparaîtront ici après leur création dans Studio.",
   "Could not load Studio visuals": "Impossible de charger les visuels Studio",
   "Loading visuals…": "Chargement des visuels…",
   "Back to creative": "Retour à la création",
@@ -443,6 +680,14 @@ const french: Record<string, string> = {
     "Impossible d’actualiser vos produits. Veuillez réessayer.",
   "Loading products…": "Chargement des produits…",
   "Your goals": "Vos objectifs",
+  "Ad account": "Compte publicitaire",
+  "Connect your Meta ad account": "Connectez votre compte publicitaire Meta",
+  "We read your ad results to learn what works for your brand. Read-only, and you can skip it for now.":
+    "Nous lisons les résultats de vos publicités pour comprendre ce qui fonctionne pour votre marque. Lecture seule, et vous pouvez passer cette étape pour l’instant.",
+  "Connect Meta Ads": "Connecter Meta Ads",
+  Connected: "Connecté",
+  "Meta connection is not configured yet.":
+    "La connexion Meta n’est pas encore configurée.",
   "Your audience": "Vos clients",
   "What do you want to achieve with Narrativee?":
     "Que souhaitez-vous accomplir avec Narrativee ?",
@@ -834,9 +1079,9 @@ const french: Record<string, string> = {
   current: "en cours",
   blocked: "en pause",
   pending: "à venir",
-  "What Atlas found": "Ce qu’Atlas a trouvé",
-  "Atlas is still researching. The findings will appear here once the competitive review is ready.":
-    "Atlas poursuit sa recherche. Les conclusions apparaîtront ici dès que l’analyse concurrentielle sera prête.",
+  "What research found": "Ce que la recherche a trouvé",
+  "Research is still running. The findings will appear here once the competitive review is ready.":
+    "La recherche est en cours. Les conclusions apparaîtront ici dès que l’analyse concurrentielle sera prête.",
   "No competitive review yet.": "Pas encore d’analyse concurrentielle.",
   "Brands checked": "Marques étudiées",
   "Competitor ads": "Publicités concurrentes",
@@ -892,7 +1137,6 @@ const french: Record<string, string> = {
   "Show all sources": "Afficher toutes les sources",
   "Research and creatives": "Recherche et créations",
   "Your creatives": "Vos créations",
-  "Research team": "Équipe de recherche",
   "Read more": "Lire la suite",
   "Checked so far": "Étudiées jusqu’ici",
   "Ads with a reason to work":
@@ -917,8 +1161,6 @@ const french: Record<string, string> = {
   "Good creative. Simple pricing.": "De belles créations. Des tarifs simples.",
   "A little spark for your brand. A plan for wherever it goes.":
     "Une étincelle pour votre marque. Une offre pour la faire grandir.",
-  "We’re in beta. New accounts get 400 credits for a {days}-day free trial, cancel anytime.":
-    "Nous sommes en bêta. Les nouveaux comptes reçoivent 400 crédits pour un essai gratuit de {days} jours, résiliable à tout moment.",
   "Have a question?": "Une question ?",
   Product: "Produit",
   "Explore Narrativee": "Découvrir Narrativee",
@@ -930,43 +1172,66 @@ const french: Record<string, string> = {
   "Pay monthly": "Paiement mensuel",
   "Pay yearly": "Paiement annuel",
   "Save 20%": "Économisez 20 %",
-  starter: "Découverte",
-  pro: "Pro",
+  Autopilot: "Autopilot",
+  Pro: "Pro",
+  Growth: "Growth",
+  month: "mois",
+  "billed yearly": "facturés par an",
+  "Billed monthly": "Facturé chaque mois",
+  "What’s included": "Ce qui est inclus",
+  "Your AI strategist picks the test, you approve.":
+    "Votre stratège IA choisit le test, vous validez.",
+  "Autopilot, plus a human strategist every week.":
+    "Autopilot, plus un stratège humain chaque semaine.",
+  "A creative strategist working on your brand.":
+    "Un stratège créatif qui travaille sur votre marque.",
+  "Book a call": "Réserver un appel",
+  "20,000 credits every month": "20 000 crédits par mois",
+  "1 brand, 1 seat": "1 marque, 1 siège",
+  "Under $6k/mo Meta ad spend": "Moins de 6 k$/mois de budget Meta",
+  "$6k–$20k/mo Meta ad spend": "6 k$ à 20 k$/mois de budget Meta",
+  "$20k+/mo Meta ad spend": "Plus de 20 k$/mois de budget Meta",
+  "About 30 ready-to-run ads a month":
+    "Environ 30 pubs prêtes à diffuser par mois",
+  "About 100 ready-to-run ads a month":
+    "Environ 100 pubs prêtes à diffuser par mois",
+  "About 300 ready-to-run ads a month":
+    "Environ 300 pubs prêtes à diffuser par mois",
+  "A daily AI strategist that picks your next test":
+    "Un stratège IA qui choisit chaque jour votre prochain test",
+  "Competitor intel: their ads, the ones they keep running, and their hooks":
+    "Veille concurrentielle : leurs pubs, celles qu’ils gardent actives et leurs accroches",
+  "Ad results tracked per creative": "Résultats suivis pour chaque pub",
+  "Also: market trends, comment monitoring and the words your customers react to":
+    "Et aussi : tendances du marché, suivi des commentaires et les mots qui font réagir vos clients",
+  "Trial: $20 in credits and a free 30-minute strategist call":
+    "Essai : 20 $ de crédits et un appel offert de 30 minutes avec un stratège",
+  "4 seats, priority support": "4 sièges, assistance prioritaire",
+  "A dedicated strategist who writes your briefs and approves your ads":
+    "Un stratège dédié qui rédige vos briefs et valide vos pubs",
+  "We’re in beta. New accounts get $20 in credits and a free 30-minute strategist call during a {days}-day free trial, cancel anytime.":
+    "Nous sommes en bêta. Les nouveaux comptes reçoivent 20 $ de crédits et un appel offert de 30 minutes avec un stratège pendant un essai gratuit de {days} jours, résiliable à tout moment.",
+  "Everything in Autopilot, plus…":
+    "Tout ce qui est inclus dans Autopilot, et…",
+  "A weekly 30-minute call with a creative strategist":
+    "Un appel de 30 minutes par semaine avec un stratège créatif",
+  "Review last week’s results and pick the next test together":
+    "Analysez ensemble les résultats de la semaine et choisissez le prochain test",
+  "Everything in Pro, plus…": "Tout ce qui est inclus dans Pro, et…",
+  "Direct line to your strategist on Slack or WhatsApp":
+    "Un contact direct avec votre stratège sur Slack ou WhatsApp",
+  "Monthly review of your ads and your competitors’ ads":
+    "Une analyse mensuelle de vos pubs et de celles de vos concurrents",
+  "Multiple brands, unlimited seats": "Plusieurs marques, sièges illimités",
   Custom: "Sur mesure",
-  "For your brand’s next chapter.": "Pour la prochaine étape de votre marque.",
-  "For brands finding their rhythm.":
-    "Pour les marques qui trouvent leur rythme.",
   "For a whole world of brands.": "Pour un portefeuille de marques.",
   "Custom plan": "Offre sur mesure",
-  "Custom pricing, made for your team": "Un tarif adapté à votre équipe",
-  "billed yearly · per month": "facturés par an · par mois",
-  "per month": "par mois",
   day: "jour",
-  "per business": "par entreprise",
   "Get in touch": "Nous contacter",
   credits: "crédits",
   "every month": "par mois",
   "2,000 credits every month": "2 000 crédits par mois",
   "7,000 credits every month": "7 000 crédits par mois",
-  "1 seat included": "1 siège inclus",
-  "4 seats included": "4 sièges inclus",
-  "Editable text and graphics": "Textes et éléments graphiques modifiables",
-  "Export ready-to-share PNGs": "Export PNG prêt à partager",
-  "A Brand Brain built from your website":
-    "Un Brand Brain construit à partir de votre site",
-  "AI creative team in the Studio": "Une équipe créative IA dans le Studio",
-  "Competitor ad research from the Meta Ad Library":
-    "Recherche des publicités concurrentes dans la bibliothèque Meta",
-  "Learns from the top-performing ads in your market":
-    "Apprend des publicités les plus performantes de votre marché",
-  "Meta ad results tracked per creative":
-    "Résultats Meta suivis pour chaque création",
-  "3.5× the credits for recurring campaigns":
-    "3,5× plus de crédits pour vos campagnes récurrentes",
-  "Early access to new features":
-    "Accès anticipé aux nouvelles fonctionnalités",
-  "Everything in Starter, plus…": "Tout ce qui est inclus dans Découverte, et…",
-  "Priority support": "Assistance prioritaire",
   "Access to new features": "Accès aux nouvelles fonctionnalités",
   "A plan built around your business": "Une offre adaptée à votre entreprise",
   "15 seats included": "15 sièges inclus",
@@ -1123,8 +1388,6 @@ const french: Record<string, string> = {
   "Clear search": "Effacer la recherche",
   Clear: "Effacer",
   "No creatives created yet": "Aucune création pour le moment",
-  "Create your first campaign creative with Milo. Describe your scene, pick formats, and your rendered creatives will automatically appear here in this gallery.":
-    "Créez votre premier visuel de campagne avec Milo. Décrivez la scène, choisissez les formats et vos créations apparaîtront ici.",
   "Create my first creative": "Créer ma première création",
   "No creatives match your filter": "Aucune création ne correspond au filtre",
   "Try adjusting your search terms or clearing format filters.":

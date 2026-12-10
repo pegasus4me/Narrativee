@@ -1,12 +1,38 @@
 import "dotenv/config";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { stripeClient } from "../src/billing/stripe";
 import { plans } from "../src/billing/catalog";
+import {
+  isHostedEnvironment,
+  priceSettingName,
+  stripeVariable,
+} from "../src/billing/stripe-env";
+
+const ENV_FILE = ".env";
+
+/** Sets each variable in the env file, replacing its line or appending it; other lines stay as they are. */
+export function upsertEnv(
+  text: string,
+  settings: Readonly<Record<string, string>>,
+): string {
+  const lines = text.split("\n");
+  for (const [key, value] of Object.entries(settings)) {
+    const line = `${key}=${value}`;
+    const index = lines.findIndex((existing) => existing.startsWith(`${key}=`));
+    if (index >= 0) lines[index] = line;
+    else lines.splice(lines.at(-1) === "" ? -1 : lines.length, 0, line);
+  }
+  return lines.join("\n");
+}
+
+/**
+ * Creates the test-mode products, prices and billing portal for local development and writes
+ * their IDs to the STRIPE_TEST_* variables in .env. Reads STRIPE_TEST_SECRET_KEY; live keys are refused.
+ */
 async function main() {
-  if (!process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_"))
-    throw new Error(
-      "Set a Stripe TEST secret key before running test setup. Live credentials are refused.",
-    );
+  if (isHostedEnvironment())
+    throw new Error("Run the test setup on a laptop, not in production.");
+  // stripeClient reads STRIPE_TEST_SECRET_KEY here and refuses anything but a test key.
   const stripe = stripeClient();
   const settings: Record<string, string> = {};
   for (const plan of ["starter", "pro"] as const) {
@@ -15,7 +41,7 @@ async function main() {
         name: `Narrativee ${plans[plan].name}`,
         metadata: { narrativee_plan: plan },
       },
-      { idempotencyKey: `narrativee-v1-product-${plan}` },
+      { idempotencyKey: `narrativee-product-${plan}-${plans[plan].name}` },
     );
     for (const interval of ["monthly", "yearly"] as const) {
       const price = await stripe.prices.create(
@@ -26,10 +52,12 @@ async function main() {
           recurring: { interval: interval === "monthly" ? "month" : "year" },
           metadata: { narrativee_plan: plan, narrativee_interval: interval },
         },
-        { idempotencyKey: `narrativee-v2-price-${plan}-${interval}` },
+        // The amount is in the key, so a price change creates a new price instead of reusing the old one.
+        {
+          idempotencyKey: `narrativee-price-${plan}-${interval}-${plans[plan][interval]}`,
+        },
       );
-      settings[`STRIPE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`] =
-        price.id;
+      settings[stripeVariable(priceSettingName(plan, interval))] = price.id;
     }
   }
   const configurations = await stripe.billingPortal.configurations.list({
@@ -50,19 +78,17 @@ async function main() {
         subscription_update: { enabled: false },
       },
     }));
-  settings.STRIPE_PORTAL_CONFIGURATION_ID = portal.id;
+  settings[stripeVariable("PORTAL_CONFIGURATION_ID")] = portal.id;
   await writeFile(
-    ".env.billing.test",
-    Object.entries(settings)
-      .map(([key, value]) => `${key}=${value}`)
-      .join("\n") + "\n",
+    ENV_FILE,
+    upsertEnv(await readFile(ENV_FILE, "utf8").catch(() => ""), settings),
     { mode: 0o600 },
   );
   console.log(
-    "Test products, four prices and portal are ready. Configuration saved to .env.billing.test (no secret key).",
+    `Test products, four prices and portal are ready. Saved to ${ENV_FILE}: ${Object.keys(settings).join(", ")}.`,
   );
 }
-void main().catch((error) => {
+if (require.main === module) void main().catch((error) => {
   console.error(error instanceof Error ? error.message : "Test setup failed");
   process.exitCode = 1;
 });

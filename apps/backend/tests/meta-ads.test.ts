@@ -132,11 +132,11 @@ test("Meta errors never expose provider messages, tokens or pagination URLs", as
   );
 });
 
-test("Meta token takes precedence over ScrapeCreators, accepts legacy spelling and caches results", async (t) => {
+test("Meta token takes precedence over treg, accepts legacy spelling and caches results", async (t) => {
   const saved = {
     META_ACCESS_TOKEN: process.env.META_ACCESS_TOKEN,
     META_ACCEESS_TOKEN: process.env.META_ACCEESS_TOKEN,
-    SCRAPECREATORS_API_KEY: process.env.SCRAPECREATORS_API_KEY,
+    TREG_TOKEN: process.env.TREG_TOKEN,
   };
   t.after(() => {
     for (const [key, value] of Object.entries(saved)) {
@@ -146,7 +146,7 @@ test("Meta token takes precedence over ScrapeCreators, accepts legacy spelling a
   });
   delete process.env.META_ACCESS_TOKEN;
   process.env.META_ACCEESS_TOKEN = "legacy-secret";
-  process.env.SCRAPECREATORS_API_KEY = "scraper-secret";
+  process.env.TREG_TOKEN = "treg-secret";
   let calls = 0;
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     calls++;

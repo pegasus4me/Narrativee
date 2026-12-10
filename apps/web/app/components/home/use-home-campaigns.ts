@@ -13,15 +13,30 @@ interface HomeCampaignsState {
 }
 
 const LOADING: HomeCampaignsState = { rows: [], isLoading: true, error: null };
+// While the strategist works on a campaign, its step on the home moves on its own.
+const LIVE_REFRESH_MS = 15_000;
 
 /** Loads the brand's campaigns with their goal, markets and products for the Home list. */
 export function useHomeCampaigns(brandId: string | null): HomeCampaignsState {
   const [state, setState] = useState<HomeCampaignsState>(LOADING);
 
+  const [refreshes, setRefreshes] = useState(0);
+  const isWorking = state.rows.some((row) => row.status.group === "working");
+
+  useEffect(() => {
+    if (!isWorking) return;
+    const timer = setInterval(
+      () => setRefreshes((count) => count + 1),
+      LIVE_REFRESH_MS,
+    );
+    return () => clearInterval(timer);
+  }, [isWorking]);
+
   useEffect(() => {
     if (!brandId) return;
     const controller = new AbortController();
-    setState(LOADING);
+    // A refresh keeps the list on screen; only a brand change shows the loading line.
+    if (!refreshes) setState(LOADING);
     Promise.all([
       listStudioCampaigns(brandId, controller.signal),
       listStudioProjects(brandId, controller.signal),
@@ -51,7 +66,7 @@ export function useHomeCampaigns(brandId: string | null): HomeCampaignsState {
         });
       });
     return () => controller.abort();
-  }, [brandId]);
+  }, [brandId, refreshes]);
 
   return state;
 }

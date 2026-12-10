@@ -7,6 +7,7 @@ import Button from "@/components/ui/button";
 import { CreditStatus, useUsage } from "../billing/UsageProvider";
 import { useLanguage } from "../providers/language-context";
 import { useBrands } from "./BrandProvider";
+import MonitoringToggle from "./MonitoringToggle";
 import { authClient } from "@/lib/auth-client";
 import { listStudioCampaigns, listStudioProjects } from "@/lib/api/studio";
 import {
@@ -90,27 +91,33 @@ export default function WorkspaceHeader({ title }: { title: string }) {
 
   return (
     <header className="relative flex min-h-16 shrink-0 items-center justify-between gap-3 bg-background px-4 sm:px-6">
-      <Breadcrumb className="min-w-0 flex-1">
-        <BreadcrumbList className="flex-nowrap overflow-hidden text-sm">
-          {items.map((item, index) => (
-            <BreadcrumbItem key={`${item.label}-${index}`} className="min-w-0">
-              {index > 0 && <BreadcrumbSeparator>&gt;</BreadcrumbSeparator>}
-              {item.href ? (
-                <BreadcrumbLink
-                  render={(props) => <Link href={item.href!} {...props} />}
-                  className="max-w-48 truncate"
-                >
-                  {item.label}
-                </BreadcrumbLink>
-              ) : (
-                <BreadcrumbPage className="min-w-0 truncate">
-                  {item.label}
-                </BreadcrumbPage>
-              )}
-            </BreadcrumbItem>
-          ))}
-        </BreadcrumbList>
-      </Breadcrumb>
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap overflow-hidden text-sm">
+            {items.map((item, index) => (
+              <BreadcrumbItem
+                key={`${item.label}-${index}`}
+                className="min-w-0"
+              >
+                {index > 0 && <BreadcrumbSeparator>&gt;</BreadcrumbSeparator>}
+                {item.href ? (
+                  <BreadcrumbLink
+                    render={(props) => <Link href={item.href!} {...props} />}
+                    className="max-w-48 truncate"
+                  >
+                    {item.label}
+                  </BreadcrumbLink>
+                ) : (
+                  <BreadcrumbPage className="min-w-0 truncate">
+                    {item.label}
+                  </BreadcrumbPage>
+                )}
+              </BreadcrumbItem>
+            ))}
+          </BreadcrumbList>
+        </Breadcrumb>
+        {pathname === "/workspace/campaigns" && <MonitoringToggle />}
+      </div>
       <div className="flex shrink-0 items-center gap-2">
         <CreditStatus />
         <Button size="sm" onClick={openUpgrade}>

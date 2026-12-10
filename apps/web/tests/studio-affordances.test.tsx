@@ -284,18 +284,15 @@ test("approval streams send an explicit decision for the saved proposal and reta
   }
 });
 
-test("Studio replies identify their author with the matching avatar, name and role", () => {
-  for (const [agent, name, role, avatar] of [
-    ["research", "Scout", "Research", "/agents/mascot-mint.svg"],
-    ["brand", "Atlas", "Brand &amp; direction", "/agents/mascot-lavender.svg"],
-    ["creator", "Milo", "Creator", "/agents/mascot-pink.svg"],
+test("Studio replies identify their author by role, without a persona name or avatar", () => {
+  for (const [agent, role] of [
+    ["research", "Research"],
+    ["brand", "Brand &amp; direction"],
+    ["creator", "Ad writer"],
   ] as const) {
     const markup = renderToStaticMarkup(<StudioReplyAuthor agent={agent} />);
-    assert.ok(markup.includes(name));
     assert.ok(markup.includes(role));
-    assert.ok(markup.includes(avatar));
-    assert.doesNotMatch(markup, /Creative team/);
-    assert.equal((markup.match(/<img /g) ?? []).length, 1);
+    assert.doesNotMatch(markup, /Scout|Atlas|Milo|Creative team|<img /);
   }
   const legacy = renderToStaticMarkup(<StudioReplyAuthor />);
   assert.equal(legacy, "");
@@ -373,7 +370,7 @@ test("completed replies retain the streamed author when the final message omits 
       );
       assert.match(
         completedAuthor,
-        finalAgent === "research" ? /Scout/ : /Milo/,
+        finalAgent === "research" ? /Research/ : /Ad writer/,
       );
       t.mock.restoreAll();
     }

@@ -8,6 +8,7 @@ const steps = [
   "Your work",
   "Workspace",
   "Your brand",
+  "Ad account",
   "Your goals",
   "Your audience",
 ];
@@ -30,7 +31,7 @@ export default function OnboardingHeader({ step }: { step: number }) {
   return (
     <header className="grid items-center gap-8 px-6 py-6 sm:px-10 lg:grid-cols-[1fr_auto_1fr] lg:py-8">
       <div className="flex items-center justify-between lg:contents">
-        <BrandLogo compact />
+        <BrandLogo compact wordmarkImage />
         <div className="flex items-center gap-2 lg:col-start-3 lg:row-start-1 lg:justify-self-end">
           <label className="relative flex items-center text-xs text-muted-foreground">
             <span className="sr-only">{t("Language")}</span>

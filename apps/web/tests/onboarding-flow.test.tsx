@@ -54,6 +54,10 @@ async function setup(t: TestContext, fetcher: typeof fetch, query = "") {
         return Promise.resolve(
           Response.json({ items: [], assets: [], products: [] }),
         );
+      if (path.includes("/meta/brands/"))
+        return Promise.resolve(
+          Response.json({ configured: true, connection: null }),
+        );
       if (path.endsWith("/brain/sync"))
         return Promise.resolve(Response.json({ imported: 0, warnings: [] }));
       return fetcher(input, init);
@@ -188,6 +192,9 @@ test("onboarding guides business setup, retains answers on Back and retries fail
   assert.match(ui.find("h1").textContent!, /Let’s get to know your brand/);
   assert.ok(ui.find('[aria-label="Your products"]'));
   await ui.click(ui.button("Continue"));
+  assert.match(ui.find("h1").textContent!, /Connect your Meta ad account/);
+  assert.ok(ui.button("Connect Meta Ads"));
+  await ui.click(ui.button("Continue"));
   assert.match(
     ui.find("h1").textContent!,
     /What do you want to achieve with Narrativee/,
@@ -229,7 +236,7 @@ test("onboarding guides business setup, retains answers on Back and retries fail
   );
   assert.match(
     ui.find('[aria-current="step"]').getAttribute("aria-label")!,
-    /^5\./,
+    /^6\./,
   );
   await ui.submit();
   const savedContext = requests.find(({ path }) =>
@@ -289,6 +296,7 @@ test("completed accounts reopen setup at the business step with saved answers an
   assert.deepEqual(ui.redirects, []);
   assert.match(ui.find("h1").textContent!, /Let’s get to know your brand/);
   assert.equal(ui.container.querySelector("#onboarding-brand"), null);
+  await ui.click(ui.button("Continue"));
   await ui.click(ui.button("Continue"));
   assert.equal(
     ui.find<HTMLInputElement>('input[value="Save time creating content"]')
@@ -377,10 +385,33 @@ test("saved onboarding resumes at goals and waits for website research before fi
   assert.equal(ui.button("Access Studio").disabled, false);
   await ui.click(ui.button("Back"));
   await ui.click(ui.button("Back"));
+  assert.match(ui.find("h1").textContent!, /Connect your Meta ad account/);
+  await ui.click(ui.button("Back"));
   await ui.click(ui.button("Back"));
   assert.equal(ui.find<HTMLInputElement>('input[value="6-10"]').checked, true);
   assert.equal(
     ui.find<HTMLInputElement>('input[maxlength="120"]').value,
     "North Studio",
+  );
+});
+
+test("returning from Meta login resumes onboarding at the ad account step", async (t) => {
+  const ui = await setup(
+    t,
+    async (input) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith("/onboarding/profile")) return Response.json({ profile });
+      if (path.endsWith("/brands")) return Response.json([brand]);
+      if (path.endsWith("/business-context")) return Response.json(context);
+      throw new Error(`Unexpected request: ${path}`);
+    },
+    "meta=connected&brandId=brand-one",
+  );
+  assert.match(ui.find("h1").textContent!, /Connect your Meta ad account/);
+  assert.match(ui.container.textContent!, /Meta connected/);
+  await ui.click(ui.button("Continue"));
+  assert.match(
+    ui.find("h1").textContent!,
+    /What do you want to achieve with Narrativee/,
   );
 });

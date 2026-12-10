@@ -1,0 +1,265 @@
+<title>Rho Nutrition BFCM 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, a ledger-style timeline, tabbed channel panels, and a verdict scorecard. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#12201e; --muted:#566663; --line:#d6dfdc;
+  --accent:#0f6b5f; --sale:#c7741a; --good:#2f7d3a; --warn:#a86a00; --bad:#b23a32; --chip:#e6eeeb;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1514; --surface:#14201e; --ink:#e4ecea; --muted:#93a5a1; --line:#2a3a37;
+  --accent:#4fc2b0; --sale:#f0a24a; --good:#6cc27a; --warn:#e0b04a; --bad:#ef7a70; --chip:#1d2b29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1514; --surface:#14201e; --ink:#e4ecea; --muted:#93a5a1; --line:#2a3a37;
+  --accent:#4fc2b0; --sale:#f0a24a; --good:#6cc27a; --warn:#e0b04a; --bad:#ef7a70; --chip:#1d2b29; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px;display:grid;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700}
+h2{font-size:24px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:66ch}
+section{display:grid;gap:16px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero{display:grid;gap:14px}
+.lede{font-size:17px;color:var(--muted)}
+.code{font:500 13px var(--mono);background:var(--chip);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.tag{font:500 10.5px/1 var(--mono);letter-spacing:.06em;padding:3px 6px;border-radius:3px;vertical-align:2px;margin-left:6px;border:1px solid currentColor}
+.seen{color:var(--accent)} .inf{color:var(--sale)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:4px}
+.stat b{font:700 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.ledger{border-left:2px solid var(--line);display:grid;gap:0}
+.row{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:10px 0 10px 16px;position:relative}
+.row::before{content:"";position:absolute;left:-6px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.row.hot::before{background:var(--sale);border-color:var(--sale)}
+.row time{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+.row div{min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:500 13px var(--body);color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:12px}
+.panel ul,.list{margin:0;padding-left:18px;display:grid;gap:6px}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{text-align:right}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.caption{font-size:13px;color:var(--muted)}
+.score{display:grid;gap:8px}
+.test{display:grid;grid-template-columns:150px 112px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.test>div{min-width:0}
+.pill{font:600 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:999px;text-align:center;justify-self:start}
+.p-good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.p-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.p-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.p-na{background:var(--chip);color:var(--muted)}
+.verdict{background:var(--ink);color:var(--bg);border-radius:10px;padding:22px;display:grid;gap:8px}
+.verdict h2{font-size:28px}
+.verdict p{color:color-mix(in srgb,var(--bg) 80%,var(--ink))}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.two>div{min-width:0;display:grid;gap:10px;align-content:start}
+.method{font-size:13.5px;color:var(--muted);display:grid;gap:8px}
+@media (max-width:560px){.row{grid-template-columns:1fr;gap:2px}.test{grid-template-columns:1fr 1fr}.test>div:last-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Holiday teardown · US · Black Friday + Cyber Monday 2026 · live, day −6</div>
+  <h1>Rho Nutrition is running a two-step code ladder on 721 Meta ads and a parallel Amazon deal</h1>
+  <p class="lede">Rho sells liquid liposomal supplements from Miami. It opened Black Friday 16 days early with a VIP code. It switched to the public code on Nov 19, with one day of overlap. Its paid budget is still led by evergreen doctor-endorsed ads, not the sale creative. Black Friday itself is Nov 27, so the sales result is not in yet.</p>
+  <div class="stats">
+    <div class="stat"><b>721</b><span>active US Meta ads on Nov 21 <span class="tag seen">SEEN</span></span></div>
+    <div class="stat"><b>25%</b><span>BF2026 code on single bottles. "Up to 45%" needs a bundle <span class="tag seen">SEEN</span></span></div>
+    <div class="stat"><b>44.7K+</b><span>Amazon units bought in the past month across 22 Rho listings <span class="tag seen">SEEN</span></span></div>
+    <div class="stat"><b>~$1.7M</b><span>floor on Amazon revenue per month <span class="tag inf">INFERRED</span></span></div>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">Timeline</div>
+  <h2>What ran, and when</h2>
+  <div class="ledger">
+    <div class="row"><time>Nov 27, 2025</time><div>Last year's Black Friday email from the founder, "A Quick Thank You", promised a free Rho Spoon and free shipping above a cart threshold. <span class="tag seen">SEEN</span></div></div>
+    <div class="row"><time>Wk of Nov 23, 2025</time><div>Branded search for "rho nutrition" hit 53 on the trends index. The three weeks before averaged 23, so demand was 2.3× baseline. <span class="tag seen">SEEN</span></div></div>
+    <div class="row"><time>Oct 5, 2026</time><div>"Why Mark Hyman Recommends Rho Glutathione" video launches. It is still the most-delivered active ad on Nov 21. <span class="tag seen">SEEN</span></div></div>
+    <div class="row"><time>Oct 9–22, 2026</time><div>New products launch: Multi Peptide Daily, then High Absorption Omega-3, under "Just Launched" creative. Multi Peptide holds 9 of the 30 most-delivered ads. <span class="tag seen">SEEN</span></div></div>
+    <div class="row"><time>Oct 15, 2026</time><div>24-hour flash sale: 20% off sitewide with code <span class="code">FOUNDER</span>. <span class="tag seen">SEEN</span></div></div>
+    <div class="row hot"><time>Nov 11–20</time><div>Early access: <span class="code">BFVIP2026</span>, 20% off singles, up to 40% off bundles. <span class="tag seen">SEEN</span></div></div>
+    <div class="row hot"><time>Nov 19–20</time><div>Public sale: <span class="code">BF2026</span> runs Nov 19–29. Sale creative goes live in bulk on Meta, and every ad in the 40 most recent is a Black Friday ad. Cameron Hanes is announced as a new partner the same day. <span class="tag seen">SEEN</span></div></div>
+    <div class="row hot"><time>Nov 21</time><div>On Amazon, 19 Rho listings carry the "Black Friday Deal" badge. Singles are 20% off list. <span class="tag seen">SEEN</span></div></div>
+    <div class="row"><time>Nov 29</time><div>BF2026 ends. No Cyber Monday code was published yet. <span class="tag seen">SEEN</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Channels</div>
+  <h2>Each channel, one tab</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-meta" aria-controls="p-meta" aria-selected="true">Meta</button>
+    <button role="tab" id="t-amz" aria-controls="p-amz" aria-selected="false">Amazon</button>
+    <button role="tab" id="t-goog" aria-controls="p-goog" aria-selected="false">Google</button>
+    <button role="tab" id="t-crea" aria-controls="p-crea" aria-selected="false">Creators</button>
+    <button role="tab" id="t-site" aria-controls="p-site" aria-selected="false">Site &amp; email</button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-meta" aria-labelledby="t-meta">
+    <h3>Meta: big volume, two copy lines</h3>
+    <ul>
+      <li>721 active US ads on the "Rho Nutrition" page <span class="tag seen">SEEN</span>. The 40 most recent ads all started Nov 19–20 and use only two body texts: "Our Black Friday Sale is LIVE! … code BF2026" and "Rho's Black Friday sale is LIVE. Get up to 45% off site wide". <span class="tag seen">SEEN</span></li>
+      <li>They are mostly static images. A run of video variants carries <span class="code">?trybe=</span> tags, which suggests creator UGC routed through a creator platform. <span class="tag inf">INFERRED</span></li>
+      <li>The 30 most-delivered ads include none of the Black Friday creative. Delivery is led by Mark Hyman glutathione videos, Multi Peptide Daily launch ads, the Oct 15 FOUNDER flash sale and Dr. Hyman's Liver Bundle. <span class="tag seen">SEEN</span></li>
+      <li>The CEO, Ryan Bishop, runs his own page, which posts the same Black Friday video. That puts the founder's face on paid media as a second identity. <span class="tag seen">SEEN</span></li>
+      <li>Estimated Meta spend: <b>$250K / $500K / $900K a month</b> (low / mid / high) <span class="tag inf">INFERRED</span>. The method is in the note at the bottom. Ad count alone is not a reliable spend proxy here, because most of the 721 are near-duplicates.</li>
+    </ul>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-amz" aria-labelledby="t-amz" hidden>
+    <h3>Amazon: the quiet giant</h3>
+    <p>Rho runs a synced 20% "Black Friday Deal" on Amazon while its own site offers 25% off. That keeps a 5-point edge for the site, where subscriptions get captured. <span class="tag seen">SEEN</span></p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Listing</th><th class="num">Sale price</th><th class="num">List</th><th class="num">Bought / mo</th><th class="num">Ratings</th></tr></thead>
+      <tbody>
+        <tr><td>Liposomal NAD+</td><td class="num">$44.76</td><td class="num">$55.95</td><td class="num">10K+</td><td class="num">1,697</td></tr>
+        <tr><td>Liposomal Glutathione</td><td class="num">$42.36</td><td class="num">$52.95</td><td class="num">10K+</td><td class="num">1,379</td></tr>
+        <tr><td>Liposomal Creatine</td><td class="num">$32.16</td><td class="num">$45.95</td><td class="num">4K+</td><td class="num">384</td></tr>
+        <tr><td>Curcumin + Resveratrol</td><td class="num">$31.96</td><td class="num">$39.95</td><td class="num">4K+</td><td class="num">874</td></tr>
+        <tr><td>Tongkat Ali</td><td class="num">$28.76</td><td class="num">$35.95</td><td class="num">3K+</td><td class="num">79</td></tr>
+        <tr><td>TMG · Magnesium · DIM+ · Collagen</td><td class="num">$26–40</td><td class="num">$33–50</td><td class="num">2K+ each</td><td class="num">140–396</td></tr>
+        <tr><td>12 more listings</td><td class="num"></td><td class="num"></td><td class="num">50–1K+</td><td class="num"></td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Amazon's "bought in past month" bands are lower bounds and trail by up to 30 days. Rho's liposomal competitors on the same page include Cymbiotika (10K+ on glutathione) and Cata-Kor (20K+ on NAD+ capsules).</p>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-goog" aria-labelledby="t-goog" hidden>
+    <h3>Google: small and steady</h3>
+    <ul>
+      <li>SpyFu estimates the paid search budget at about $11–12K a month through Oct 2026, with 576 ads bought. <span class="tag seen">SEEN</span></li>
+      <li>The Dec 2025 budget was $118.8K, the one holiday spike. <span class="tag seen">SEEN</span> It suggests Rho raised paid search for last year's holidays. <span class="tag inf">INFERRED</span></li>
+      <li>Organic clicks rose from about 2K a month (Oct 2025) to about 12K (Oct 2026), and average rank improved from 59 to 33. <span class="tag seen">SEEN</span></li>
+      <li>Treat the Sep–Oct 2026 paid-click figure of 118,800 as a data error. It matches the Dec budget number exactly and does not fit a $11K budget.</li>
+    </ul>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-crea" aria-labelledby="t-crea" hidden>
+    <h3>Creators: doctors as the evergreen engine</h3>
+    <ul>
+      <li>Named partners on the site: Dr. Mark Hyman (he also has his own bundle), Dr. Jeremy London (has his own protocol), neurophysiologist Louisa Nicola, and, as of Nov 20, Cameron Hanes. <span class="tag seen">SEEN</span></li>
+      <li>Partner bundles sell at around $170 (Hyman $175.32, London $170.82). That is roughly 3× a single bottle, so a creator recommendation turns into a high-value first order. <span class="tag seen">SEEN</span></li>
+      <li>Podcast host-read ads carry personal codes, for example LizFragala on Bad Wives Club. Retail partners such as Nutrishop also get their own codes. <span class="tag seen">SEEN</span></li>
+      <li>Not checked: TikTok Shop, Instagram tagged posts and YouTube. Those calls were skipped to keep the run cheap.</li>
+    </ul>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-site" aria-labelledby="t-site" hidden>
+    <h3>Site &amp; email: a deep code library</h3>
+    <ul>
+      <li>The terms page lists 12+ live codes: TRYRHO, RHOVIP, EXTRA, RESTOCK, REIGNITE, LAUNCH (45% + free bottle), LONGEVITY35, WELCOMEBACK (40%), VIP40, BFVIP2026 and BF2026, plus a 45% "save offer" for subscribers who try to cancel. <span class="tag seen">SEEN</span></li>
+      <li>A bundle you build yourself (4–7 bottles 20% off, 8 bottles 30% off) is subscription-only. Black Friday's "up to 45%" comes from stacking the 25% code on top of these built-in bundle savings. <span class="tag seen">SEEN</span></li>
+      <li>The site shows an email popup with an "up to 45% off your first order" hook, plus a sitewide sale bar. <span class="tag seen">SEEN</span></li>
+      <li>Emails are sent through Klaviyo, based on the klclick tracking links. Last year's archive on Milled needs a login, so the email bodies were not read.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Demand</div>
+  <h2>Branded search, Nov 2024 to Nov 2026</h2>
+  <div class="chart" id="chart" role="img" aria-label="Weekly US search interest for rho nutrition, peaking at 53 during Black Friday week 2025 and 64 at New Year 2026"></div>
+  <p class="caption">Weekly US trends index (0–100, relative), source DataForSEO Trends. The 2025 Black Friday week (53) and the New Year week (64) are the two biggest peaks. November 2026 is flat at 26–27 so far, but the code only went public on Nov 19 and the last data point covers two weeks.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Did it work</div>
+  <h2>Six tests</h2>
+  <div class="score">
+    <div class="test"><div><b>Demand</b></div><span class="pill p-good">2025: yes</span><div>Branded search was 2.3× baseline in Black Friday week 2025. The 2026 lift is not visible yet. <span class="tag seen">SEEN</span></div></div>
+    <div class="test"><div><b>Reach cost</b></div><span class="pill p-na">Unknown</span><div>No public CPM or delivery data. The 721 ads say nothing about cost per result.</div></div>
+    <div class="test"><div><b>Sales</b></div><span class="pill p-na">Too early</span><div>The Amazon baseline is logged at 44.7K+ units a month. It needs daily snapshots through Dec 11 to see a lift.</div></div>
+    <div class="test"><div><b>Spend payback</b></div><span class="pill p-na">Too early</span><div>The floor is about $1.7M a month on Amazon alone against an estimated $500K a month on Meta (mid). That is plausible, but none of it can be tied to the holiday yet. <span class="tag inf">INFERRED</span></div></div>
+    <div class="test"><div><b>Price held</b></div><span class="pill p-warn">Mixed</span><div>Singles stop at 25% off, which is disciplined. But off-holiday codes go as deep (LAUNCH 45%, WELCOMEBACK 40%, VIP40), so "our biggest sale of the year" is mostly a headline. <span class="tag seen">SEEN</span></div></div>
+    <div class="test"><div><b>Demand kept</b></div><span class="pill p-good">2025: yes</span><div>After Black Friday 2025, branded search fell back only to baseline, then hit a new high at New Year. Baseline roughly doubled from H1 2025 to 2026. <span class="tag seen">SEEN</span></div></div>
+  </div>
+</section>
+
+<div class="verdict">
+  <div class="eyebrow" style="color:inherit;opacity:.7">Verdict</div>
+  <h2>Too early to call for 2026</h2>
+  <p>The 2025 playbook worked on demand: a branded spike, no post-sale crash, and a higher baseline after it. The 2026 setup reuses it at a bigger scale. Sales and payback can't be judged until the Amazon and search numbers move after Nov 27. A verdict built on ad volume alone would be guesswork.</p>
+</div>
+
+<section class="two">
+  <div>
+    <div class="eyebrow">Plays to copy</div>
+    <h2>Worth stealing</h2>
+    <ul class="list">
+      <li><b>A two-step code ladder with a one-day overlap.</b> The VIP code at 20% runs into the public code at 25%, so there is never a day without a live offer and early buyers don't feel undercut.</li>
+      <li><b>"Up to 45%" built from bundles.</b> The big number comes from stacked bundle savings. Singles stay at 25%, which protects margin on the most common order.</li>
+      <li><b>Launch new products in October.</b> New launches keep the evergreen ads well fed before the sale, and Black Friday shoppers find something new.</li>
+      <li><b>Doctor bundles as their own product.</b> A named-creator bundle turns a recommendation into a first order of about $170.</li>
+      <li><b>Synced Amazon deal, 5 points lighter than the site.</b> Rho catches marketplace demand without beating its own site.</li>
+    </ul>
+  </div>
+  <div>
+    <div class="eyebrow">Things to skip</div>
+    <h2>Don't copy</h2>
+    <ul class="list">
+      <li><b>Hundreds of near-identical statics.</b> With two copy lines across the whole sale, nothing is being tested. Volume without variety is not a message test.</li>
+      <li><b>A sprawl of 12+ codes.</b> Year-round 40–45% codes teach customers to wait for a code and weaken the holiday's pull.</li>
+      <li><b>Trusting third-party paid-search figures as-is.</b> SpyFu's 2026 paid-click numbers are clearly broken here.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="method">
+  <div class="eyebrow">Method</div>
+  <p><b>SEEN</b> means a tool returned it on Nov 21, 2026. <b>INFERRED</b> is my estimate. Sources: the Meta Ad Library via AnyAPI (active US ads, 3 pages sampled out of 721; the count is the full total), the Shopify product feed (67 products), the site's terms page, DataForSEO Trends, SpyFu domain stats, and an Amazon US search via JustOneAPI.</p>
+  <p><b>Amazon floor:</b> each listing's lower-bound units × today's sale price, summed over the 22 Rho listings, gives $1.73M. It mixes a trailing 30-day volume with today's price, so read it as an order of magnitude.</p>
+  <p><b>Meta spend:</b> DTC revenue was assumed at 1–2× the Amazon floor, which is typical for a subscription-led supplement brand. Meta was taken at 15–30% of DTC revenue. That gives about $250K / $500K / $900K a month. These ratios are assumptions and were not refreshed against current benchmarks.</p>
+  <p><b>Not covered:</b> TikTok and TikTok Shop, Instagram tags, YouTube, email bodies (Milled needs a login), Google Shopping prices, AI answers and reviews.</p>
+  <p><b>Bill:</b> 11 treg calls, $0.035 in total. Four of them were free.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  const weeks=["2024-11-03","2024-11-10","2024-11-17","2024-11-24","2024-12-01","2024-12-08","2024-12-15","2024-12-22","2024-12-29","2025-01-05","2025-01-12","2025-01-19","2025-01-26","2025-02-02","2025-02-09","2025-02-16","2025-02-23","2025-03-02","2025-03-09","2025-03-16","2025-03-23","2025-03-30","2025-04-06","2025-04-13","2025-04-20","2025-04-27","2025-05-04","2025-05-11","2025-05-18","2025-05-25","2025-06-01","2025-06-08","2025-06-15","2025-06-22","2025-06-29","2025-07-06","2025-07-13","2025-07-20","2025-07-27","2025-08-03","2025-08-10","2025-08-17","2025-08-24","2025-08-31","2025-09-07","2025-09-14","2025-09-21","2025-09-28","2025-10-05","2025-10-12","2025-10-19","2025-10-26","2025-11-02","2025-11-09","2025-11-16","2025-11-23","2025-11-30","2025-12-07","2025-12-14","2025-12-21","2025-12-28","2026-01-04","2026-01-11","2026-01-18","2026-01-25","2026-02-01","2026-02-08","2026-02-15","2026-02-22","2026-03-01","2026-03-08","2026-03-15","2026-03-22","2026-03-29","2026-04-05","2026-04-12","2026-04-19","2026-04-26","2026-05-03","2026-05-10","2026-05-17","2026-05-24","2026-05-31","2026-06-07","2026-06-14","2026-06-21","2026-06-28","2026-07-05","2026-07-12","2026-07-19","2026-07-26","2026-08-02","2026-08-09","2026-08-16","2026-08-23","2026-08-30","2026-09-06","2026-09-13","2026-09-20","2026-09-27","2026-10-04","2026-10-11","2026-10-18","2026-10-25","2026-11-01","2026-11-08"];
+  const v=[12,0,2,2,19,2,2,3,7,18,2,18,9,0,7,0,2,18,0,21,6,6,5,4,20,46,13,15,19,16,6,14,38,20,12,23,18,30,51,8,16,21,39,17,17,32,41,17,46,33,24,23,21,27,22,53,21,20,26,21,64,28,52,20,37,52,31,25,38,64,42,36,21,36,15,22,11,24,3,32,32,26,12,17,21,21,15,22,15,19,20,28,28,42,17,3,15,26,18,28,22,8,5,26,26,27];
+  const W=820,H=240,L=34,R=12,T=16,B=30,max=70;
+  const x=i=>L+(W-L-R)*i/(v.length-1), y=n=>T+(H-T-B)*(1-n/max);
+  const NS="http://www.w3.org/2000/svg";
+  let s=`<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}">`;
+  [0,20,40,60].forEach(t=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end" font-size="11" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${t}</text>`;});
+  const bf=weeks.indexOf("2025-11-23");
+  s+=`<rect x="${x(bf)-4}" y="${T}" width="8" height="${H-T-B}" fill="var(--sale)" opacity=".15"/>`;
+  const pts=v.map((n,i)=>`${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
+  s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(v.length-1)},${y(0)}" fill="var(--accent)" opacity=".12"/>`;
+  s+=`<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>`;
+  s+=`<circle cx="${x(bf)}" cy="${y(53)}" r="4" fill="var(--sale)"/><text x="${x(bf)-8}" y="${y(53)-8}" text-anchor="end" font-size="11.5" font-family="IBM Plex Sans,sans-serif" fill="var(--ink)">BF 2025: 53</text>`;
+  const ny=weeks.indexOf("2025-12-28");
+  s+=`<circle cx="${x(ny)}" cy="${y(64)}" r="3.5" fill="var(--accent)"/><text x="${x(ny)+8}" y="${y(64)+4}" font-size="11.5" font-family="IBM Plex Sans,sans-serif" fill="var(--ink)">New Year: 64</text>`;
+  const last=v.length-1;
+  s+=`<circle cx="${x(last)}" cy="${y(v[last])}" r="3.5" fill="var(--ink)"/>`;
+  [["2024-11-03","Nov 2024"],["2025-05-04","May 2025"],["2025-11-02","Nov 2025"],["2026-05-03","May 2026"],["2026-11-08","Nov 2026"]].forEach(([d,l])=>{const i=weeks.indexOf(d);s+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===last?'end':i===0?'start':'middle'}" font-size="11" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${l}</text>`;});
+  s+=`</svg>`;
+  document.getElementById("chart").innerHTML=s;
+
+  const tabs=[...document.querySelectorAll('[role="tab"]')];
+  tabs.forEach(t=>t.addEventListener("click",()=>{
+    tabs.forEach(o=>{o.setAttribute("aria-selected",o===t);document.getElementById(o.getAttribute("aria-controls")).hidden=o!==t;});
+  }));
+})();
+</script>

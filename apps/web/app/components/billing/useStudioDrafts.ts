@@ -4,13 +4,11 @@ import { authClient } from "@/lib/auth-client";
 import type { StudioAgentSelection } from "@/lib/api/studio";
 const empty = { team: "", research: "", brand: "", creator: "" };
 
-/** Session storage key holding a user's unsent briefs for one creative. */
-export const studioDraftKey = (userId: string, projectId: string): string =>
-  `narrativee:drafts:${userId}:${projectId}`;
-
 export function useStudioDrafts(projectId: string) {
   const { data: session } = authClient.useSession();
-  const key = session ? studioDraftKey(session.user.id, projectId) : null;
+  const key = session
+    ? `narrativee:drafts:${session.user.id}:${projectId}`
+    : null;
   const [drafts, setDrafts] = useState<Record<StudioAgentSelection, string>>({
     ...empty,
   });

@@ -107,10 +107,10 @@ export default function PrivacyPage() {
           <h2>Deleting your data</h2>
           <p>To delete your data, you can:</p>
           <ul>
-            <li>Disconnect Meta at any time in Workspace → Integrations.</li>
+            <li>Disconnect Meta at any time in Workspace → Connections.</li>
             <li>
               Remove Narrativee from your Meta account in Meta Business
-              Integrations settings to revoke all access.
+              Connections settings to revoke all access.
             </li>
             <li>
               Email{" "}

@@ -1,7 +1,7 @@
 import { Router, raw, type Response, type ErrorRequestHandler } from "express";
 import { z } from "zod";
 import type { AuthRequest } from "../../middleware/auth";
-import { StorageUnavailableError } from "../../brand-brain/storage";
+import { StorageUnavailableError } from "../../Brand/brand-brain/storage";
 import { canvasWriteSchema } from "./canvas.schema";
 import {
   CanvasError,

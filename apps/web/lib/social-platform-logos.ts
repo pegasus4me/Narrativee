@@ -10,6 +10,9 @@ export const socialPlatformBackgrounds: Record<string, string> = {
   youtube: "#ff0000",
   pinterest: "#e60023",
   threads: "#000000",
+  trustpilot: "#00b67a",
+  reddit: "#ff4500",
+  google: "#4285f4",
 };
 
 export const socialPlatformLogos: Record<string, string> = Object.fromEntries(

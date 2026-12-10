@@ -10,6 +10,7 @@ import {
   type BillingInterval,
 } from "./catalog";
 import { priceId, stripeClient, verifyPrices, planForPrice } from "./stripe";
+import { stripeSetting } from "./stripe-env";
 
 // Session advisory lock serializes Stripe mutations without holding a SQL transaction open.
 export async function customerLock<T>(
@@ -194,7 +195,7 @@ export async function upgrade(userId: string, path: string) {
     if (!account.subscription_id || account.plan !== "starter")
       throw new AccessError(
         "UPGRADE_UNAVAILABLE",
-        "Only Starter can upgrade to Pro.",
+        "Only Autopilot can upgrade to Pro.",
         409,
       );
     await verifyPrices(stripe);
@@ -254,7 +255,7 @@ export async function portal(userId: string, path: string) {
       "No paid billing account exists yet.",
       409,
     );
-  const configuration = process.env.STRIPE_PORTAL_CONFIGURATION_ID;
+  const configuration = stripeSetting("PORTAL_CONFIGURATION_ID");
   if (!configuration)
     throw new AccessError(
       "BILLING_UNAVAILABLE",

@@ -21,7 +21,7 @@ export interface PlanCatalog {
   currency: string;
   creditCostUsd: number;
   plans: Record<
-    "trial" | "starter" | "pro" | "agency",
+    "trial" | "starter" | "pro" | "growth" | "agency",
     {
       name: string;
       credits: number | null;

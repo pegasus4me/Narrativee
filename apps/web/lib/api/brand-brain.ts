@@ -1,6 +1,8 @@
 import { billingFetch } from "./billing";
 import { API_URL } from "../api-config";
 import type { AdReference } from "./ad-references";
+import type { TimelineEvent } from "../../../backend/src/Brand/brand-listening/research-timeline";
+import type { NextChecks } from "../../../backend/src/Brand/brand-listening/research-schedule";
 
 /** Image types the Brand Brain accepts; an SVG is turned into a PNG when it is saved. */
 export const BRAIN_IMAGE_TYPES = [
@@ -103,8 +105,12 @@ async function request<T>(
     },
   );
   if (response.status === 204) return undefined as T;
-  const data = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(data.error || "Brand Brain request failed");
+  // A non-JSON reply (an HTML 404 from an outdated backend) must not surface the browser's raw parse error.
+  const data = (await response.json().catch(() => null)) as
+    | (T & { error?: string })
+    | null;
+  if (!response.ok || data === null)
+    throw new Error(data?.error || "Brand Brain request failed");
   return data;
 }
 
@@ -112,6 +118,18 @@ async function request<T>(
 export const listCompetitorAds = (brandId: string) =>
   request<CompetitorAdFind[]>(brandId, "/competitors/ads");
 export const getBrandBrain = (brandId: string) => request<BrandBrain>(brandId);
+
+export type { TimelineEvent, NextChecks };
+
+/** What monitoring found, as dated events newest first, and when each side checks next. */
+export interface ResearchTimeline {
+  events: TimelineEvent[];
+  nextChecks: NextChecks;
+}
+
+/** The research timeline: the brand's customers (comments, reviews, Reddit) and its competitors (ads, viral posts). */
+export const getResearchTimeline = (brandId: string, signal?: AbortSignal) =>
+  request<ResearchTimeline>(brandId, "/listening", { signal });
 export type BusinessContext = {
   customerCategory?: string;
   ageRange?: string;

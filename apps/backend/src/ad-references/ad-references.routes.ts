@@ -1,7 +1,7 @@
 import { Router, type Response } from "express";
 import { z } from "zod";
 import type { AuthRequest } from "../middleware/auth";
-import { downloadWebsiteImage } from "../brand-brain/website-image";
+import { downloadWebsiteImage } from "../Brand/brand-brain/website-image";
 import { findStudioProject } from "../studio/studio.service";
 import {
   CanvasError,
@@ -36,6 +36,7 @@ function handle(
         response.status(404).json({ error: "Project not found" });
         return;
       }
+      
       await action(request, response, projectId);
     } catch (cause) {
       const status =

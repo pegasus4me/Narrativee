@@ -1,10 +1,7 @@
 import type { BrandProduct } from "@/lib/api/brand-brain";
-import {
-  campaignGoals,
-  type StudioCampaign,
-  type StudioChat,
-} from "@/lib/api/studio";
+import type { StudioCampaign, StudioChat } from "@/lib/api/studio";
 import { sortByRecentActivity } from "@/lib/sort-by-recent-activity";
+import { campaignStatus } from "./campaign-status";
 import type { HomeCampaignRow } from "./home-campaigns.types";
 
 function productNamesOf(
@@ -18,7 +15,7 @@ function productNamesOf(
   return [...new Set(names)];
 }
 
-/** Turns campaigns, their creative files and the brand's products into Home lines, most recently active first. */
+/** Turns campaigns, their creative files and the brand's products into Home lines: those waiting on the brand first, then most recently active. */
 export function buildHomeCampaignRows(
   campaigns: readonly StudioCampaign[],
   projects: readonly StudioChat[],
@@ -28,15 +25,18 @@ export function buildHomeCampaignRows(
     products.map((product) => [product.id, product.name]),
   );
   const sorted = sortByRecentActivity(campaigns, projects);
-  return sorted.campaigns.map((campaign) => ({
+  const rows = sorted.campaigns.map((campaign) => ({
     id: campaign.id,
     title: campaign.title,
-    goalLabel:
-      campaignGoals.find((goal) => goal.id === campaign.goal)?.label ?? null,
-    markets: campaign.context.markets ?? [],
+    createdAt: campaign.createdAt,
     productNames: productNamesOf(
       sorted.projects.filter((project) => project.campaignId === campaign.id),
       nameById,
     ),
+    status: campaignStatus(campaign.progress),
+    latestRound: campaign.progress?.latestRound ?? null,
   }));
+  return rows.sort(
+    (a, b) => Number(b.status.needsYou) - Number(a.status.needsYou),
+  );
 }

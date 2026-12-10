@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "../auth/auth";
 import { brand, metaConnection, metaOauthState } from "../auth/schema/schema";
 import { optionalAuth, verifyAuth, type AuthRequest } from "../middleware/auth";
-import { BrainError, ownedBrand } from "../brand-brain/brain-http";
+import { BrainError, ownedBrand } from "../Brand/brand-brain/brain-http";
 import {
   encryptMetaToken,
   exchangeMetaCode,
@@ -29,6 +29,12 @@ import {
 } from "./creative-performance.service";
 
 const cookieName = "narrativee_meta_state";
+// Which workspace page the callback lands on; anything else falls back to Integrations.
+const returnCookieName = "narrativee_meta_return";
+const returnPaths = {
+  integrations: "/workspace/integrations",
+  onboarding: "/workspace/onboarding",
+} as const;
 const cookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -99,7 +105,9 @@ metaRouter.get(
       .regex(/^[a-f\d]{64}$/)
       .safeParse(request.query.state);
     const cookie: unknown = request.cookies?.[cookieName];
+    const returnTo: unknown = request.cookies?.[returnCookieName];
     response.clearCookie(cookieName, cookieOptions());
+    response.clearCookie(returnCookieName, cookieOptions());
     if (!state.success || cookie !== state.data || !request.user) {
       response
         .status(400)
@@ -126,7 +134,9 @@ metaRouter.get(
           "Meta connection expired. Return to Integrations and try again.",
         );
       destination = new URL(
-        "/workspace/integrations",
+        returnTo === "onboarding"
+          ? returnPaths.onboarding
+          : returnPaths.integrations,
         metaConfig().frontendOrigin,
       );
       destination.searchParams.set("brandId", pending.brandId);
@@ -232,6 +242,10 @@ metaRouter.get(
 metaRouter.post(
   "/brands/:brandId/connect",
   handle(async (request, response, brandId) => {
+    const returnTo = z
+      .object({ returnTo: z.enum(["integrations", "onboarding"]).optional() })
+      .optional()
+      .parse(request.body)?.returnTo;
     const state = randomBytes(32).toString("hex");
     const url = metaLoginUrl(state);
     await db
@@ -252,6 +266,10 @@ metaRouter.post(
       expiresAt: new Date(Date.now() + 10 * 60_000),
     });
     response.cookie(cookieName, state, {
+      ...cookieOptions(),
+      maxAge: 10 * 60_000,
+    });
+    response.cookie(returnCookieName, returnTo ?? "integrations", {
       ...cookieOptions(),
       maxAge: 10 * 60_000,
     });

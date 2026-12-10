@@ -1,17 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import CampaignCreativeWorkspace from "@/app/components/studio/CampaignCreativeWorkspace";
+import { CampaignSession } from "@/app/components/campaign-session";
 
+/** A creative is a round of its campaign; old links open the campaign's session. */
 export default function CampaignCreativePage() {
-  const { campaignId, creativeId } = useParams<{
-    campaignId: string;
-    creativeId: string;
-  }>();
-  return (
-    <CampaignCreativeWorkspace
-      campaignId={campaignId}
-      creativeId={creativeId}
-    />
-  );
+  const { campaignId } = useParams<{ campaignId: string }>();
+  return <CampaignSession campaignId={campaignId} />;
 }
