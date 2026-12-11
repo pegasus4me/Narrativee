@@ -56,10 +56,10 @@ test(
     );
     const { health } = await import("../src/health");
     const { brandBrainRouter } = await import(
-      "../src/brand-brain/brand-brain.routes"
+      "../src/Brand/brand-brain/brand-brain.routes"
     );
     const { loadBrandBrainContext } = await import(
-      "../src/brand-brain/context"
+      "../src/Brand/brand-brain/context"
     );
     const app = express();
     app.use(cookieParser());

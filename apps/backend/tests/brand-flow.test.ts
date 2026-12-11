@@ -80,10 +80,10 @@ test(
     const { AnalysisService } = await import(
       "../src/analysis/analysis.service"
     );
-    const { brandRouter } = await import("../src/brands/brand.routes");
+    const { brandRouter } = await import("../src/Brand/brands/brand.routes");
     const { analysisRouter } = await import("../src/analysis/analysis.routes");
     const { uploadAsset, readAsset } = await import(
-      "../src/brand-brain/storage"
+      "../src/Brand/brand-brain/storage"
     );
     const originalRun = AnalysisService.prototype.run;
     let runs = 0;

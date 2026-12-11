@@ -35,8 +35,8 @@ const LARGE_SIZES: ComparisonTextSizes = {
   cell: "text-[17px] md:text-[18px]",
 };
 
-const DIVIDER_CLASS = "border-t border-black/[0.06]";
-const HIGHLIGHT_CLASS = "bg-[#171717] text-white";
+const DIVIDER_CLASS = "border-t border-black/[0.06] dark:border-white/[0.08]";
+const HIGHLIGHT_CLASS = "bg-[#171717] text-white dark:bg-[#2a2a2a]";
 
 /** Compares an agency, a freelancer, Superside and Kimp with Narrativee, row by row. `className` sets the section's width and spacing; `isLarge` uses the larger landing page text sizes. */
 export default function PricingComparison({
@@ -57,7 +57,7 @@ export default function PricingComparison({
       >
         {t("How Narrativee compares")}
       </h2>
-      <div className="mt-10 overflow-x-auto rounded-3xl bg-[#f7f7f7] p-3 md:mt-14 md:p-4">
+      <div className="mt-10 overflow-x-auto rounded-3xl bg-[#f7f7f7] dark:bg-[#1a1a1a] p-3 md:mt-14 md:p-4">
         <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left">
           <thead>
             <tr>
@@ -66,7 +66,7 @@ export default function PricingComparison({
                 <th
                   key={column.key}
                   scope="col"
-                  className={`${CELL_CLASS} ${sizes.columnHeader} font-semibold uppercase tracking-[0.06em] text-[#8a8a8a]`}
+                  className={`${CELL_CLASS} ${sizes.columnHeader} font-semibold uppercase tracking-[0.06em] text-[#8a8a8a] dark:text-zinc-500`}
                 >
                   {column.isTranslated ? t(column.label) : column.label}
                 </th>
@@ -91,7 +91,7 @@ export default function PricingComparison({
                 {COMPARISON_COLUMNS.map((column) => (
                   <td
                     key={column.key}
-                    className={`${CELL_CLASS} ${DIVIDER_CLASS} ${sizes.cell} text-[#6b6b6b]`}
+                    className={`${CELL_CLASS} ${DIVIDER_CLASS} ${sizes.cell} text-[#6b6b6b] dark:text-zinc-400`}
                   >
                     {t(row[column.key])}
                   </td>

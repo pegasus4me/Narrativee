@@ -9,7 +9,7 @@ import {
   removeAsset,
   StorageUnavailableError,
   uploadAsset,
-} from "../src/brand-brain/storage";
+} from "../src/Brand/brand-brain/storage";
 
 test("development image storage persists privately and rejects paths outside its directory", async () => {
   const variables = [

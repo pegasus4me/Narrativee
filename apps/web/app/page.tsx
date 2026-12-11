@@ -14,7 +14,7 @@ import {
 export default function Home(): React.ReactNode {
   const { t } = useLanguage();
   return (
-    <div className="min-h-dvh overflow-x-clip bg-white text-[#171717] font-sans antialiased">
+    <div className="dark min-h-dvh overflow-x-clip bg-[#141414] text-zinc-100 font-sans antialiased">
       <Header />
       <main className="mx-auto w-[calc(100%-48px)] max-w-[1040px]">
         <section

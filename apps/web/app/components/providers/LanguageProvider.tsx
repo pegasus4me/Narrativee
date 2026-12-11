@@ -684,7 +684,6 @@ const french: Record<string, string> = {
   "Connect your Meta ad account": "Connectez votre compte publicitaire Meta",
   "We read your ad results to learn what works for your brand. Read-only, and you can skip it for now.":
     "Nous lisons les résultats de vos publicités pour comprendre ce qui fonctionne pour votre marque. Lecture seule, et vous pouvez passer cette étape pour l’instant.",
-  "Connect Meta Ads": "Connecter Meta Ads",
   Connected: "Connecté",
   "Meta connection is not configured yet.":
     "La connexion Meta n’est pas encore configurée.",

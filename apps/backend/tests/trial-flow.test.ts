@@ -97,9 +97,9 @@ test(
     const { auth } = await import("../src/auth/auth");
     const { toNodeHandler } = await import("better-auth/node");
     const { usageRouter } = await import("../src/usage/usage.routes");
-    const { brandRouter } = await import("../src/brands/brand.routes");
+    const { brandRouter } = await import("../src/Brand/brands/brand.routes");
     const { brandBrainRouter } = await import(
-      "../src/brand-brain/brand-brain.routes"
+      "../src/Brand/brand-brain/brand-brain.routes"
     );
     const { analysisRouter } = await import("../src/analysis/analysis.routes");
     const { createStudioRouter } = await import("../src/studio/studio.routes");

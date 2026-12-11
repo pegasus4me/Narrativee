@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Square } from "lucide-react";
+import { Square } from "lucide-react";
 import {
   controlCreativeHarness,
   launchCreativeHarness,
@@ -76,12 +75,6 @@ export default function CampaignSession({
     <div className="mx-auto flex min-h-full w-full max-w-[1440px] flex-col px-6 pt-6 md:px-10">
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         <header className="space-y-2">
-          <Link
-            href="/workspace/home"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft size={16} /> {t("Back to Home")}
-          </Link>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h1 className="m-0 text-2xl font-semibold text-foreground">

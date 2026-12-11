@@ -63,7 +63,7 @@ test(
 
     const { auth, pool: authPool } = await import("../src/auth/auth");
     const { toNodeHandler } = await import("better-auth/node");
-    const { brandBrainRouter } = await import("../src/brand-brain/brand-brain.routes");
+    const { brandBrainRouter } = await import("../src/Brand/brand-brain/brand-brain.routes");
     const { createStudioRouter } = await import("../src/studio/studio.routes");
     const app = express();
     app.use(cookieParser());

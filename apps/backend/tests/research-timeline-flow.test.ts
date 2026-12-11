@@ -78,8 +78,8 @@ test(
 
     const { auth, pool: authPool } = await import("../src/auth/auth");
     const { toNodeHandler } = await import("better-auth/node");
-    const { brandBrainRouter } = await import("../src/brand-brain/brand-brain.routes");
-    const { brandRouter } = await import("../src/brands/brand.routes");
+    const { brandBrainRouter } = await import("../src/Brand/brand-brain/brand-brain.routes");
+    const { brandRouter } = await import("../src/Brand/brands/brand.routes");
     const app = express();
     app.use(cookieParser());
     app.all("/api/auth/*splat", toNodeHandler(auth));

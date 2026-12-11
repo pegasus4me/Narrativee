@@ -5,18 +5,18 @@ import sharp from "sharp";
 import {
   directionSchema,
   type BrandDirection,
-} from "../src/brand-board/board.schema";
+} from "../src/Brand/brand-board/board.schema";
 import {
   prepareBoardResearch,
   validateDirectionEvidence,
-} from "../src/brand-board/research";
+} from "../src/Brand/brand-board/research";
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   contrastRatio,
   renderBrandBoard,
   wrapText,
-} from "../src/brand-board/render";
+} from "../src/Brand/brand-board/render";
 
 const direction: BrandDirection = {
   name: "Quiet Signals",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { audienceBrief, checkAudienceInsights } from "../src/studio/harness/audience-insights";
-import type { BrandVoice } from "../src/brand-listening/brand-voice";
+import type { BrandVoice } from "../src/Brand/brand-listening/brand-voice";
 
 const brandVoice = {
   mentions: 3,

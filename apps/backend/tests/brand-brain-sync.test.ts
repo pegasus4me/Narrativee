@@ -72,13 +72,13 @@ test(
     const { auth } = await import("../src/auth/auth");
     const { toNodeHandler } = await import("better-auth/node");
     const { brandBrainRouter } = await import(
-      "../src/brand-brain/brand-brain.routes"
+      "../src/Brand/brand-brain/brand-brain.routes"
     );
     const { syncWebsiteBrain } = await import(
-      "../src/brand-brain/website-sync"
+      "../src/Brand/brand-brain/website-sync"
     );
     const { loadBrandBrainContext } = await import(
-      "../src/brand-brain/context"
+      "../src/Brand/brand-brain/context"
     );
     const { AnalysisService } = await import(
       "../src/analysis/analysis.service"

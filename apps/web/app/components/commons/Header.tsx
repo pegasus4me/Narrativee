@@ -55,7 +55,7 @@ export default function Header({
       {/* Masked so the blur fades out downward instead of ending on a hard edge. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/80 to-white/0 dark:from-[#0a0a0b]/80 dark:to-[#0a0a0b]/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${stuck ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/80 to-white/0 dark:from-[#141414]/80 dark:to-[#141414]/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_55%,transparent)] transition-opacity duration-300 motion-reduce:transition-none ${stuck ? "opacity-100" : "opacity-0"}`}
       />
       <div
         className={`mx-auto grid w-full max-w-[1504px] grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr] gap-3 px-3 py-3 text-[15px] font-medium text-[#292929] dark:text-zinc-200 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:px-4 ${stuck ? "lg:w-[90%]" : "lg:w-full"}`}

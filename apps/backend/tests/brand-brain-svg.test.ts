@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { BrainError } from "../src/brand-brain/brain-http";
+import { BrainError } from "../src/Brand/brand-brain/brain-http";
 import {
   SVG_RASTER_MAX_SIDE,
   rasterizeSvg,
-} from "../src/brand-brain/svg-rasterize";
+} from "../src/Brand/brand-brain/svg-rasterize";
 
 const svg = (
   body: string,

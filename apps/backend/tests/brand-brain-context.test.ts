@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compileBrandBrainContext } from "../src/brand-brain/context";
-import { businessContextKeys } from "../src/brand-brain/business-context.schema";
+import { compileBrandBrainContext } from "../src/Brand/brand-brain/context";
+import { businessContextKeys } from "../src/Brand/brand-brain/business-context.schema";
 
 test("agents receive user-provided customers and expectations separately from visual rules and website assumptions", () => {
   const context = compileBrandBrainContext(

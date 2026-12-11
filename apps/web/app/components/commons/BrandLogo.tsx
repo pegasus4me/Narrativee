@@ -19,7 +19,19 @@ export default function BrandLogo({
         className={`flex items-center gap-2 ${className ?? ""}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.svg" alt="" aria-hidden="true" className="h-6 w-auto" />
+        <img
+          src="/icon.svg"
+          alt=""
+          aria-hidden="true"
+          className="h-6 w-auto dark:hidden"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/icon_white.svg"
+          alt=""
+          aria-hidden="true"
+          className="hidden h-6 w-auto dark:block"
+        />
         {!iconOnly && (
           <>
             <span

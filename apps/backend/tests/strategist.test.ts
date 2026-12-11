@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { TimelineEvent } from "../src/brand-listening/research-timeline";
+import type { TimelineEvent } from "../src/Brand/brand-listening/research-timeline";
 import { findingLabel, findingSource } from "../src/strategist/finding-label";
 import { reviewBrand } from "../src/strategist/review-brand";
 import { proposalBrief } from "../src/strategist/start-proposal";

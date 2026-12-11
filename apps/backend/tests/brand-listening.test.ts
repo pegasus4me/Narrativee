@@ -1,20 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { postsWorthReading, readMentions } from "../src/brand-listening/brand-listening";
+import { postsWorthReading, readMentions } from "../src/Brand/brand-listening/brand-listening";
 import type {
   ListenedPost,
   ListeningReader,
   MentionAnalysis,
   RawMention,
-} from "../src/brand-listening/brand-listening.types";
-import { summarizeBrandVoice } from "../src/brand-listening/brand-voice";
-import { listeningPass, switchOnPass } from "../src/brand-listening/listen-for-owner";
-import { hourlyCron, nextRunAt } from "../src/brand-listening/research-schedule";
-import { buildResearchTimeline, timelineFeed } from "../src/brand-listening/research-timeline";
+} from "../src/Brand/brand-listening/brand-listening.types";
+import { summarizeBrandVoice } from "../src/Brand/brand-listening/brand-voice";
+import { listeningPass, switchOnPass } from "../src/Brand/brand-listening/listen-for-owner";
+import { hourlyCron, nextRunAt } from "../src/Brand/brand-listening/research-schedule";
+import { buildResearchTimeline, timelineFeed } from "../src/Brand/brand-listening/research-timeline";
 import {
   socialHandlesFromLinks,
   trustpilotDomain,
-} from "../src/brand-listening/social-handles";
+} from "../src/Brand/brand-listening/social-handles";
 import {
   normalizeInstagramComments,
   normalizeInstagramPosts,
@@ -22,7 +22,7 @@ import {
   normalizeTiktokComments,
   normalizeTrustpilotReviews,
   reviewText,
-} from "../src/brand-listening/treg-listening";
+} from "../src/Brand/brand-listening/treg-listening";
 
 const post: ListenedPost = {
   url: "https://www.instagram.com/p/Dga83v5lIpz/",

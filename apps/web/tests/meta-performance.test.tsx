@@ -92,7 +92,7 @@ test("campaign Meta status reflects connection, account selection, expiry, error
     assert.match(container.textContent!, /Meta connected/);
     assert.match(
       container.textContent!,
-      /Choose an ad account in Integrations/,
+      /Choose an ad account in Connections/,
     );
     status = { configured: true, connection: { ...connection, expired: true } };
     await refresh();

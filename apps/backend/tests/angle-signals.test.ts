@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { BrandVoice } from "../src/brand-listening/brand-voice";
+import type { BrandVoice } from "../src/Brand/brand-listening/brand-voice";
 import { hasGroundingData, knownSignals, withKnownSignals } from "../src/studio/harness/angle-signals";
 
 const brandVoice: BrandVoice = {

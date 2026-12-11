@@ -4,12 +4,12 @@ import sharp from "sharp";
 import {
   normalizeWebsiteProfile,
   shouldImportWebsiteRecord,
-} from "../src/brand-brain/website-profile";
+} from "../src/Brand/brand-brain/website-profile";
 import {
   downloadWebsiteImage,
   isPublicAddress,
   normalizeWebsiteImage,
-} from "../src/brand-brain/website-image";
+} from "../src/Brand/brand-brain/website-image";
 
 const url = "https://brand.example/";
 const diagnosis = {

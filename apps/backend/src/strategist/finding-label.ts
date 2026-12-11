@@ -16,9 +16,9 @@ export function findingLabel(event: TimelineEvent): string {
     case "competitor-ads":
       return `Meta Ad Library · ${event.competitor} launched ${event.count} new ad${event.count === 1 ? "" : "s"}`;
     case "competitor-post":
-      return `TikTok : viral post${event.competitor ? ` by ${event.competitor}` : " in your category"} (${event.views.toLocaleString("en")} views)`;
+      return `TikTok · viral post${event.competitor ? ` by ${event.competitor}` : " in your category"} (${event.views.toLocaleString("en")} views)`;
     case "trend":
-      return `Google Trends : "${event.query}" ${event.isBreakout ? "Breakout" : `+${event.growth}%`}`;
+      return `Google Trends · "${event.query}" ${event.isBreakout ? "Breakout" : `+${event.growth}%`}`;
   }
 }
 

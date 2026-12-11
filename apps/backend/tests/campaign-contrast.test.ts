@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { BrandBrainContext } from "../src/brand-brain/context";
+import type { BrandBrainContext } from "../src/Brand/brand-brain/context";
 import {
   CampaignPaletteError,
   repairCampaignContrast,

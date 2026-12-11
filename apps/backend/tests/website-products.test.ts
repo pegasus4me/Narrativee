@@ -4,7 +4,7 @@ import {
   pageDescription,
   productPageUrls,
   websiteProducts,
-} from "../src/brand-brain/website-products";
+} from "../src/Brand/brand-brain/website-products";
 import { FirecrawlClient } from "../src/analysis/firecrawl.client";
 
 test("website products require real titles and descriptions and resolve safe product photos", () => {

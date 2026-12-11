@@ -84,12 +84,12 @@ test(
     const { auth } = await import("../src/auth/auth");
     const { toNodeHandler } = await import("better-auth/node");
     const { createStudioRouter } = await import("../src/studio/studio.routes");
-    const { brandRouter } = await import("../src/brands/brand.routes");
+    const { brandRouter } = await import("../src/Brand/brands/brand.routes");
     const { storeProjectImage, readProjectImage } = await import(
       "../src/studio/canvas/canvas.service"
     );
     const { uploadAsset, readAsset } = await import(
-      "../src/brand-brain/storage"
+      "../src/Brand/brand-brain/storage"
     );
     const app = express();
     app.use(cookieParser());

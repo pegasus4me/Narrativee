@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { TimelineEvent } from "../src/brand-listening/research-timeline";
+import type { TimelineEvent } from "../src/Brand/brand-listening/research-timeline";
 import { chatTurn, waitingChatProposal } from "../src/strategist/chat-with-strategist";
 import { checkCampaign, checkReply, type RawReply } from "../src/strategist/strategist-chat";
 import type { ReviewMaterials } from "../src/strategist/strategist-review";

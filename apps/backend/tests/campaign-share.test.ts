@@ -61,7 +61,7 @@ test(
     const { toNodeHandler } = await import("better-auth/node");
     const { createStudioRouter } = await import("../src/studio/studio.routes");
     const { createShareRouter } = await import("../src/studio/share.routes");
-    const { uploadAsset } = await import("../src/brand-brain/storage");
+    const { uploadAsset } = await import("../src/Brand/brand-brain/storage");
     const app = express();
     app.use(cookieParser());
     app.all("/api/auth/*splat", toNodeHandler(auth));
