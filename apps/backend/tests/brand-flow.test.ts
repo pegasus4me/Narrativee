@@ -64,6 +64,8 @@ test(
       "0038_brand_competitors.sql",
       "0041_competitor_spying.sql",
       "0042_social_spying.sql",
+      "0045_brand_listening.sql",
+      "0046_market_trends.sql",
       "0040_studio_asset_source.sql",
       "0024_trial_allowance.sql",
       "0026_studio_campaigns.sql",

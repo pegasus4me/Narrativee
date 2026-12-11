@@ -1,4 +1,4 @@
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { mcp } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { Pool } from "pg";
@@ -82,7 +82,9 @@ export const auth = betterAuth({
   },
   secret: process.env.BETTER_AUTH_SECRET,
   // Lets Claude and other MCP clients sign a user in with OAuth and call /mcp as that user.
-  plugins: [mcp({ loginPage: `${webAppOrigin()}/auth/signin` })],
+  plugins: [
+    mcp({ loginPage: `${webAppOrigin()}/auth/signin` }) as BetterAuthPlugin,
+  ],
   trustedOrigins: [
     "http://localhost:3000",
     "http://localhost:3010",
@@ -111,3 +113,11 @@ export const auth = betterAuth({
     },
   },
 });
+
+/**
+ * The MCP OAuth endpoints. `auth` itself is typed without the plugin: its inferred type could not be named
+ * from the web app's type check, which reads this file through shared imports.
+ */
+export const mcpApi = auth.api as unknown as ReturnType<
+  typeof mcp
+>["endpoints"];

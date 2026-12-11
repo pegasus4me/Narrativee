@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { callTreg } from "../treg/treg-call";
 import { searchMetaAds } from "./meta-ads.service";
+import { adSearchSchema, type AdSearchInput } from "./ad-search.schema";
 import { AdReferenceError, type AdReference } from "./ad-references.types";
 export { AdReferenceError, type AdReference } from "./ad-references.types";
 
-const MAX_COUNTRIES = 25;
 // ScrapeCreators' Ad Library endpoints, reached only through treg.
-const COMPANY_ADS_ENDPOINT = "scrapecreators.x.v1-facebook-adlibrary-company-ads";
+const COMPANY_ADS_ENDPOINT =
+  "scrapecreators.x.v1-facebook-adlibrary-company-ads";
 const SEARCH_ADS_ENDPOINT = "scrapecreators.x.v1-facebook-adlibrary-search-ads";
 // About $0.002 per call; the cap stops a repriced provider from charging more.
 const MAX_CALL_COST_USD = 0.01;
@@ -162,7 +163,12 @@ export async function searchCompanyAdsPage(
   };
   let raw: unknown;
   try {
-    raw = await callTreg(tregToken, COMPANY_ADS_ENDPOINT, { query }, MAX_CALL_COST_USD);
+    raw = await callTreg(
+      tregToken,
+      COMPANY_ADS_ENDPOINT,
+      { query },
+      MAX_CALL_COST_USD,
+    );
   } catch (cause) {
     throw new AdReferenceError(
       502,
@@ -180,50 +186,8 @@ export async function searchCompanyAdsPage(
   }
 }
 
-export const adSearchSchema = z
-  .object({
-    query: z.string().trim().min(2).max(100),
-    country: z
-      .string()
-      .regex(/^(ALL|[A-Z]{2})$/)
-      .default("ALL"),
-    /** Several countries at once; replaces country on Meta's own API. */
-    countries: z
-      .array(z.string().regex(/^(ALL|[A-Z]{2})$/))
-      .max(MAX_COUNTRIES)
-      .optional(),
-    cursor: z.string().max(20000).optional(),
-    mediaType: z.enum(["ALL", "IMAGE", "VIDEO", "MEME", "NONE"]).default("ALL"),
-    publisherPlatforms: z
-      .array(
-        z.enum([
-          "FACEBOOK",
-          "INSTAGRAM",
-          "AUDIENCE_NETWORK",
-          "MESSENGER",
-          "WHATSAPP",
-          "OCULUS",
-          "THREADS",
-          "STREAMING_SERVICES",
-        ]),
-      )
-      .max(8)
-      .default([]),
-    languages: z
-      .array(z.string().regex(/^[a-z]{2,3}$/))
-      .max(5)
-      .default([]),
-    dateMin: z.iso.date().optional(),
-    dateMax: z.iso.date().optional(),
-    exactPhrase: z.boolean().default(false),
-    pageIds: z.array(z.string().regex(/^\d+$/)).max(10).optional(),
-  })
-  .refine(
-    ({ dateMin, dateMax }) => !dateMin || !dateMax || dateMin <= dateMax,
-    { path: ["dateMax"], message: "End date must be on or after start date" },
-  );
-export type AdSearchInput = z.infer<typeof adSearchSchema>;
 type SearchInput = AdSearchInput;
+export { adSearchSchema, type AdSearchInput };
 const cachedSearches = new Map<
   string,
   { expires: number; result: ReturnType<typeof normalizeAdSearch> }

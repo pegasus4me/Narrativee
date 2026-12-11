@@ -36,7 +36,7 @@ function handle(
         response.status(404).json({ error: "Project not found" });
         return;
       }
-      
+
       await action(request, response, projectId);
     } catch (cause) {
       const status =

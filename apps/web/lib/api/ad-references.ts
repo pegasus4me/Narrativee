@@ -1,8 +1,8 @@
 import { API_URL } from "../api-config";
-import type { AdSearchInput } from "../../../backend/src/ad-references/ad-references.service";
-export type { AdSearchInput } from "../../../backend/src/ad-references/ad-references.service";
-export type { AdReference } from "../../../backend/src/ad-references/ad-references.service";
-import type { AdReference } from "../../../backend/src/ad-references/ad-references.service";
+import type { AdSearchInput } from "../../../backend/src/ad-references/ad-search.schema";
+export type { AdSearchInput } from "../../../backend/src/ad-references/ad-search.schema";
+export type { AdReference } from "../../../backend/src/ad-references/ad-references.types";
+import type { AdReference } from "../../../backend/src/ad-references/ad-references.types";
 
 async function request<T>(
   projectId: string,
