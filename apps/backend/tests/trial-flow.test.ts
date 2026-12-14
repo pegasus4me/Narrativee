@@ -6,6 +6,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import { Pool } from "pg";
 import { trialStatus } from "../src/usage/trial";
+import { APP_MIGRATIONS, BASE_MIGRATIONS } from "../scripts/app-migrations";
 
 test("trial expires with unused credits at the exact expiry boundary", () => {
   const trialEndsAt = new Date("2026-10-13T12:00:00Z");
@@ -29,7 +30,7 @@ test("trial expires with unused credits at the exact expiry boundary", () => {
 });
 
 test(
-  "new accounts receive 400 credits once and expired trials cannot start AI work",
+  "new accounts receive 2000 credits once and expired trials cannot start AI work",
   {
     skip: !process.env.TEST_DATABASE_URL,
   },
@@ -56,35 +57,8 @@ test(
     await pool.query(
       `INSERT INTO "user" (id, name, email, "emailVerified") VALUES ('legacy', 'Legacy', 'legacy@example.test', false)`,
     );
-    for (const file of [
-      "0004_site_analysis.sql",
-      "0005_competitor_analysis.sql",
-      "0006_brands.sql",
-      "0007_discovery_messages.sql",
-      "0008_studio_projects.sql",
-      "0010_brand_brain.sql",
-      "0011_brand_brain_discovery.sql",
-      "0012_studio_canvas.sql",
-      "0014_studio_message_agent.sql",
-      "0015_studio_agent_threads.sql",
-      "0016_studio_agent_settings.sql",
-      "0017_studio_media_models.sql",
-      "0018_studio_approvals.sql",
-      "0019_trial_credits.sql",
-      "0020_studio_project_title.sql",
-      "0021_billing.sql",
-      "0023_brand_products.sql",
-      "0038_brand_competitors.sql",
-      "0041_competitor_spying.sql",
-      "0042_social_spying.sql",
-      "0040_studio_asset_source.sql",
-      "0024_trial_allowance.sql",
-      "0026_studio_campaigns.sql",
-      "0027_campaign_workflow_state.sql",
-      "0028_studio_project_product.sql",
-      "0031_campaign_goal.sql",
-      "0032_campaign_context.sql",
-    ])
+    // 0000 already ran above, before the legacy user was inserted.
+    for (const file of [...BASE_MIGRATIONS.slice(1), ...APP_MIGRATIONS])
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     const legacy = (
       await pool.query(
@@ -150,13 +124,13 @@ test(
       assert.equal(usageResponse.status, 200);
       assert.equal(usageResponse.headers.get("cache-control"), "no-store");
       const usage = await usageResponse.json();
-      assert.equal(usage.trialCreditsRemaining, 400);
+      assert.equal(usage.trialCreditsRemaining, 2000);
       assert.equal(usage.trialStatus, "active");
       const trialDuration =
         new Date(usage.trialEndsAt).getTime() - beforeSignup;
       assert.ok(
-        trialDuration >= 168 * 60 * 60 * 1000 &&
-          trialDuration < 168 * 60 * 60 * 1000 + 10000,
+        trialDuration >= 14 * 24 * 60 * 60 * 1000 &&
+          trialDuration < 14 * 24 * 60 * 60 * 1000 + 10000,
       );
       const scratch = await call("/brands", cookie, {
         name: "Trial Brand",
@@ -169,7 +143,7 @@ test(
       const projectId = (await project.json()).id;
 
       await pool.query(
-        `UPDATE credit_bucket SET spent=3880000 WHERE id='trial:'||$1`,
+        `UPDATE credit_bucket SET spent=19880000 WHERE id='trial:'||$1`,
         [userId],
       );
       await pool.query(
@@ -177,6 +151,10 @@ test(
       );
       await pool.query(
         await readFile("drizzle/0024_trial_allowance.sql", "utf8"),
+      );
+      // Production replays every migration on start, so 0052 restores the 2000-credit default after 0024.
+      await pool.query(
+        await readFile("drizzle/0052_trial_twenty_dollars.sql", "utf8"),
       );
       const login = await call("/auth/sign-in/email", "", {
         email: "trial@example.test",
@@ -195,7 +173,7 @@ test(
       assert.equal(
         (await (await call("/usage", cookieOf(second))).json())
           .trialCreditsRemaining,
-        400,
+        2000,
       );
       const override = await call("/auth/update-user", cookie, {
         trialCreditsRemaining: 99999,
@@ -244,7 +222,7 @@ test(
       for (const status of ["exhausted", "expired"] as const) {
         await pool.query(
           status === "exhausted"
-            ? `UPDATE credit_bucket SET spent=4000000 WHERE id='trial:'||$1`
+            ? `UPDATE credit_bucket SET spent=20000000 WHERE id='trial:'||$1`
             : `UPDATE credit_bucket SET spent=3880000,starts_at=now()-interval '168 hours',expires_at=now()-interval '1 second' WHERE id='trial:'||$1`,
           [userId],
         );
@@ -311,7 +289,7 @@ test(
             `SELECT trial_credits_remaining FROM "user" WHERE id = 'provider-user'`,
           )
         ).rows[0].trial_credits_remaining,
-        400,
+        2000,
       );
       const decline = await call(
         `/studio/projects/${projectId}/approvals/${randomUUID()}/stream`,
