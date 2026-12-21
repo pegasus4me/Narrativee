@@ -1,5 +1,18 @@
 # SEO autopilot log
 
+## 2026-12-21 (ISO week 52, even: guide week)
+
+- Health check still blocked: narrativee.com and www.api.narrativee.com return HTTP 403 from this session's network policy. Nothing was checked.
+- `TREG_TOKEN` is still not set: no Search Console, no keyword volumes, no Facebook page lookups. Spent: $0.00.
+- Still no pet ad gallery on `main` (no `/pet-ads`, no `pet-ad-brands.ts`, no `tests/pet-ad-gallery.test.ts`). Step 3 skipped again.
+- Shipped: new guide `/guides/pet-food-advertising` (about 1,000 words, no statistics), added to `sitemap.ts` and linked from the footer (French label added). It targets "pet food advertising" (90/mo); it is not linked from `/pets` copy beyond a closing link.
+- Checks: web `tsc` passes; `pnpm docs:sync` run. Backend `tsc` fails on a config deprecation (`moduleResolution=node10`, TS5107) unrelated to this change; the gallery test file does not exist.
+
+### Next week's plan
+1. Unblock network and `TREG_TOKEN`, then run the health check and a Search Console pull.
+2. Week 1 of 2027 is odd: improve titles and descriptions of `/pets`, `/meta-ad-sizes` and the new guide from Search Console data.
+3. Gallery: once its code is on `main`, add up to 2 brands.
+
 ## 2026-12-14 (ISO week 51, odd: on-page week)
 
 **Status: blocked, log only.**
