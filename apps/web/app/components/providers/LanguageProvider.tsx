@@ -7,6 +7,7 @@ import { LanguageContext, type AppLanguage } from "./language-context";
 const french: Record<string, string> = {
   "Pet ad examples": "Exemples de pubs pour animaux",
   "Meta ad sizes": "Formats des pubs Meta",
+  "Pet food advertising guide": "Guide de la publicité pour aliments animaux",
   "Competitor ad check": "Pubs de vos concurrents",
   Main: "Principal",
   "Where will you run this campaign?":

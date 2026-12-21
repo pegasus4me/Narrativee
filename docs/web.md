@@ -31,6 +31,7 @@ See also `apps/web/AGENTS.md` for framework notes that apply to coding agents.
 | `/auth/signup` | [apps/web/app/auth/signup/page.tsx](../apps/web/app/auth/signup/page.tsx) |
 | `/auth` | [apps/web/app/auth/page.tsx](../apps/web/app/auth/page.tsx) |
 | `/competitor-ad-check` | [apps/web/app/competitor-ad-check/page.tsx](../apps/web/app/competitor-ad-check/page.tsx) |
+| `/guides/pet-food-advertising` | [apps/web/app/guides/pet-food-advertising/page.tsx](../apps/web/app/guides/pet-food-advertising/page.tsx) |
 | `/meta-ad-sizes` | [apps/web/app/meta-ad-sizes/page.tsx](../apps/web/app/meta-ad-sizes/page.tsx) |
 | `/pets` | [apps/web/app/pets/page.tsx](../apps/web/app/pets/page.tsx) |
 | `/pricing` | [apps/web/app/pricing/page.tsx](../apps/web/app/pricing/page.tsx) |
