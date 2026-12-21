@@ -10,6 +10,7 @@ import { Pool } from "pg";
 import sharp from "sharp";
 import type { CampaignPlan } from "../src/studio/campaign/campaign.types";
 import type { CampaignOutput } from "../src/studio/campaign/campaign.output";
+import { APP_MIGRATIONS, BASE_MIGRATIONS } from "../scripts/app-migrations";
 
 test(
   "campaign generation uses visual references, optional research, bounded calls and private revision-safe saving",
@@ -47,39 +48,7 @@ test(
         .rows[0].existing,
       null,
     );
-    for (const file of [
-      "0000_windy_toxin.sql",
-      "0004_site_analysis.sql",
-      "0005_competitor_analysis.sql",
-      "0006_brands.sql",
-      "0007_discovery_messages.sql",
-      "0008_studio_projects.sql",
-      "0010_brand_brain.sql",
-      "0011_brand_brain_discovery.sql",
-      "0012_studio_canvas.sql",
-      "0014_studio_message_agent.sql",
-      "0015_studio_agent_threads.sql",
-      "0016_studio_agent_settings.sql",
-      "0017_studio_media_models.sql",
-      "0018_studio_approvals.sql",
-      "0019_trial_credits.sql",
-      "0020_studio_project_title.sql",
-      "0021_billing.sql",
-      "0023_brand_products.sql",
-      "0038_brand_competitors.sql",
-      "0041_competitor_spying.sql",
-      "0042_social_spying.sql",
-      "0040_studio_asset_source.sql",
-      "0024_trial_allowance.sql",
-      "0026_studio_campaigns.sql",
-      "0027_campaign_workflow_state.sql",
-      "0028_studio_project_product.sql",
-      "0031_campaign_goal.sql",
-      "0032_campaign_context.sql",
-      "0035_creative_ad_copy.sql",
-      "0036_creative_favorites.sql",
-      "0037_campaign_share.sql",
-    ])
+    for (const file of [...BASE_MIGRATIONS, ...APP_MIGRATIONS])
       await pool.query(await readFile(`drizzle/${file}`, "utf8"));
     const { auth } = await import("../src/auth/auth");
     const { toNodeHandler } = await import("better-auth/node");

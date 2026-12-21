@@ -5,47 +5,9 @@ import test from "node:test";
 import express from "express";
 import cookieParser from "cookie-parser";
 import { Pool } from "pg";
+import { APP_MIGRATIONS, BASE_MIGRATIONS } from "../scripts/app-migrations";
 
-const MIGRATIONS = [
-  "0000_windy_toxin.sql",
-  "0004_site_analysis.sql",
-  "0005_competitor_analysis.sql",
-  "0006_brands.sql",
-  "0007_discovery_messages.sql",
-  "0008_studio_projects.sql",
-  "0010_brand_brain.sql",
-  "0011_brand_brain_discovery.sql",
-  "0012_studio_canvas.sql",
-  "0014_studio_message_agent.sql",
-  "0015_studio_agent_threads.sql",
-  "0016_studio_agent_settings.sql",
-  "0017_studio_media_models.sql",
-  "0018_studio_approvals.sql",
-  "0019_trial_credits.sql",
-  "0020_studio_project_title.sql",
-  "0021_billing.sql",
-  "0023_brand_products.sql",
-  "0038_brand_competitors.sql",
-  "0041_competitor_spying.sql",
-  "0042_social_spying.sql",
-  "0040_studio_asset_source.sql",
-  "0024_trial_allowance.sql",
-  "0026_studio_campaigns.sql",
-  "0027_campaign_workflow_state.sql",
-  "0028_studio_project_product.sql",
-  "0030_creative_harness.sql",
-  "0031_campaign_goal.sql",
-  "0032_campaign_context.sql",
-  "0033_creative_attribution.sql",
-  "0035_creative_ad_copy.sql",
-  "0036_creative_favorites.sql",
-  "0037_campaign_share.sql",
-  "0045_brand_listening.sql",
-  "0046_market_trends.sql",
-  "0047_strategist.sql",
-  "0050_strategist_chat.sql",
-  "0051_strategist_campaign_setup.sql",
-] as const;
+const MIGRATIONS = [...BASE_MIGRATIONS, ...APP_MIGRATIONS] as const;
 
 test(
   "the strategist's proposals are owner-only, starting one makes its campaign and creative once, setting one aside hides it, and campaigns report their progress",
@@ -187,7 +149,7 @@ test(
 
 
       const listed = async () => (await (await call(`/studio/projects/campaigns?brandId=${brandId}`, owner.cookie)).json())[0].progress;
-      assert.deepEqual(await listed(), { runStatus: null, adsMade: 0, adsLive: 0 });
+      assert.deepEqual(await listed(), { runStatus: null, adsMade: 0, adsLive: 0, latestRound: null });
       await pool.query(
         `INSERT INTO creative_run (project_id, user_id, objective, status, context, budget_micro) VALUES ($1, $2, 'Fish for small dogs test', 'awaiting_review', '{}', 100000)`,
         [projectId, owner.id],
@@ -197,7 +159,12 @@ test(
         [projectId],
       );
       await pool.query("INSERT INTO creative_ad_link (asset_id, brand_id, meta_ad_id, method) VALUES ($1, $2, '123', 'manual')", [asset.id, brandId]);
-      assert.deepEqual(await listed(), { runStatus: "awaiting_review", adsMade: 1, adsLive: 1 });
+      assert.deepEqual(await listed(), {
+        runStatus: "awaiting_review",
+        adsMade: 1,
+        adsLive: 1,
+        latestRound: { projectId, adsWaitingDays: null, activity: null, adsFailed: 0, results: null },
+      });
     } finally {
       await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
       await authPool.end();
